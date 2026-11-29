@@ -6997,7 +6997,8 @@
             { group:'Squadra', icon:'groups' },
             { id:'req', icon:'assignment', label:'Richieste', desc:'Ferie, permessi, cambi turno, cessioni', color: MN_COLORS.link, run: () => window.openRichiestePanel && window.openRichiestePanel() },
             { id:'as', icon:'open_in_new', label:'Turni autisti', desc:'Apre la prova degli autisti (con il tuo accesso)', color: MN_COLORS.link, run: () => acctOpenOther(ACCT_OTHER_URL) },
-            { id:'svago', icon:'celebration', label:'Tempo libero', desc:'Uscite di gruppo e ruota della sfiga', color: MN_COLORS.svago, children: [
+            { id:'svago', icon:'celebration', label:'Tempo libero', desc:'Derby con gli autisti, uscite, ruota della sfiga', color: MN_COLORS.svago, children: [
+                { id:'derby', icon:'sports_esports', label:'Derby del 118', desc:'Infermieri contro autisti: chi risponde meglio al centralino?', color:'#dc2626', run: () => openGioco() },
                 { id:'dinner', icon:'restaurant', label:'Organizza un’uscita', desc:'Chi è libero per colazione, pranzo, cena…', color: MN_COLORS.svago, run: () => openDinnerModal() },
                 { id:'wheel', icon:'casino', label:'La ruota della sfiga', desc:'Estrai a sorte chi tocca', color: MN_COLORS.svago, run: () => openWheelModal() },
             ] },
@@ -19276,5 +19277,28 @@
         }, true);
     })();
 </script>
+<!-- ══════════════ DERBY DEL 118 (Tempo libero, 29/11/2026) ══════════════
+     Stesso gioco dell'app autisti di prova (gioco/gioco.js = js/19-gioco.js degli autisti).
+     Il tabellone è UNO solo per le due squadre: sta nel Firebase degli AUTISTI,
+     documento admin_config/prova_gioco. Qui ci si collega a quel Firebase come seconda app
+     (accesso anonimo) solo quando si apre il gioco. -->
+<link rel="stylesheet" href="gioco/gioco.css?v=1">
+<script>
+    window.GIOCO_SQUADRA = 'I';
+    window.GIOCO_REF = (function() {
+        const CFG = { apiKey: "AIzaSyAMX2ycf_6P3AcBvarVX4XNKbdposkuqgE", authDomain: "area-personale-autsocc-118-rsm.firebaseapp.com", projectId: "area-personale-autsocc-118-rsm", storageBucket: "area-personale-autsocc-118-rsm.firebasestorage.app", messagingSenderId: "910283994567", appId: "1:910283994567:web:d9c45b5f4b5a83b92595e2" };
+        let ready = null;
+        return async function() {
+            if(!ready) ready = (async () => {
+                const app = firebase.apps.find(a => a.name === 'derby118') || firebase.initializeApp(CFG, 'derby118');
+                const auth = app.auth();
+                if(!auth.currentUser) { try { await auth.signInAnonymously(); } catch(e) { console.warn('Derby: accesso anonimo', e && e.code); } }
+                return app.firestore().collection('admin_config').doc('prova_gioco');
+            })().catch(e => { ready = null; throw e; });
+            return ready;
+        };
+    })();
+</script>
+<script src="gioco/gioco.js?v=1"></script>
 </body>
 </html>
