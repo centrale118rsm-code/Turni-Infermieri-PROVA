@@ -1059,6 +1059,19 @@
         .ab-leg i { width:18px; height:8px; border-radius:4px; display:inline-block; }
         .ab-leg i.done { background:#64748b; } .ab-leg i.plan { background:repeating-linear-gradient(135deg, #64748b 0 3px, #cbd5e1 3px 6px); } .ab-leg i.free { background:var(--border); }
         .abd-counters2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; padding:8px 16px 4px; }
+        /* revisione 2/12: assenze su un riposo che non contano; le mie cifre in cima al conteggio assenze */
+        .abd-off { display:flex; gap:10px; margin:8px 16px 4px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #0ea5e9 10%, var(--surface, #fff)); border:1px solid color-mix(in srgb, #0ea5e9 30%, transparent); font-size:13px; line-height:1.45; color:var(--text-main); }
+        .abd-off .material-icons-round { color:#0284c7; font-size:20px; }
+        .ab-mine { grid-column:1 / -1; padding:12px 14px; border-radius:14px; background:var(--surface, #fff); border:2px solid var(--primary); cursor:pointer; }
+        .ab-mine-h { display:flex; align-items:center; justify-content:space-between; font-size:15px; margin-bottom:8px; color:var(--text-main); }
+        .ab-mine-g { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px 12px; }
+        .ab-mine-g > div { display:flex; flex-direction:column; border-left:4px solid var(--pc); padding-left:8px; }
+        .ab-mine-g small { font-size:12.5px; color:var(--text-sec); font-weight:700; }
+        .ab-mine-g b { font-size:17px; color:var(--text-main); }
+        .ab-mine-g em { font-style:normal; font-size:13px; font-weight:700; color:#15803d; }
+        .ab-mine-g em.over { color:#dc2626; }
+        .ab-team-lbl { grid-column:1 / -1; font-size:12.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--text-sec); margin:6px 2px -2px; }
+        @media (min-width: 700px) { .ab-mine-g { grid-template-columns:repeat(4, 1fr); } }
         @media (min-width:760px) { .abd-counters2 { grid-template-columns:repeat(4, 1fr); } }
         .abd-c2 { display:flex; align-items:center; gap:10px; background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:10px 12px; cursor:pointer; box-shadow:0 8px 22px -18px rgba(15,23,42,.5); }
         .abd-c2 svg { flex:none; }
@@ -1605,7 +1618,8 @@
         .hc-subnav-btn { background:var(--bg); border:1.5px solid var(--border); color:var(--text-sec); cursor:pointer; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
         .hc-subnav-label { font-weight:700; font-size:0.85rem; color:var(--text-main); text-align:center; flex:1; }
         .hc-subnav select { flex:1; padding:9px 10px; border-radius:10px; border:1.5px solid var(--border); background:var(--bg); color:var(--text-main); font-weight:700; font-size:0.85rem; }
-        .hc-summary-row { display:flex; gap:10px; padding:0 18px 14px; }
+        .hc-summary-row { display:flex; flex-wrap:wrap; gap:10px; padding:0 18px 14px; }
+        .hc-summary-note { flex-basis:100%; font-size:12.5px; color:var(--text-sec); text-align:center; line-height:1.4; }
         .hc-summary-box { flex:1; background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:12px; text-align:center; }
         .hc-summary-num { font-size:1.35rem; font-weight:900; color:var(--text-main); }
         .hc-summary-lbl { font-size:0.62rem; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-sec); margin-top:2px; }
@@ -2980,6 +2994,7 @@
         .acct-fld input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.18); background:var(--bg-card); }
         .acct-eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:38px; height:38px; border:0; border-radius:8px; background:transparent; color:var(--text-sec); cursor:pointer; display:flex; align-items:center; justify-content:center; }
         .acct-err { min-height:18px; margin:-4px 0 8px; font-size:.8rem; font-weight:700; color:#dc2626; }
+        .acct-err .acct-err-help { display:block; margin-top:4px; font-size:.82rem; font-weight:600; color:var(--text-main, #0f172a); line-height:1.4; }
         .acct-ok { width:100%; height:52px; border:0; border-radius:8px; background:var(--primary); color:#fff; font:800 .95rem 'Plus Jakarta Sans',sans-serif; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; box-shadow:0 8px 20px rgba(37,99,235,.28); }
         .acct-ok:disabled { opacity:.6; }
         .acct-ok .material-icons-round { font-size:20px; }
@@ -3758,6 +3773,7 @@ body.dark-mode { --wk-gap-a: #1e3a8a; --wk-gap-b: #3b82f6; }
     #bnav-notif-badge { display: none; position: absolute; top: 3px; left: 50%; margin-left: 6px; width: 9px; height: 9px; border-radius: 50%; background: #fb7185; border: 2px solid #0b2257; }
     #bnav-notif-badge.visible { display: block; }
     html.acct-ro #bnav .bn-notif { display: none; }
+    html.acct-ro #bnav .bn-req, html.acct-fam #bnav .bn-req { display: none; }
     /* senza barra in alto la scritta PROVA scende sopra la barra in basso, così non copre i turni di adesso */
     body:not(.coord-session) #prova-frame span { top: auto; bottom: calc(var(--bnav-h) - 5px); border-radius: 6px 6px 0 0; }
     /* il menu ☰ si apre dal basso, sopra la barra */
@@ -3767,6 +3783,8 @@ body.dark-mode { --wk-gap-a: #1e3a8a; --wk-gap-b: #3b82f6; }
     #dd-view, #ov-view, #des-view { bottom: var(--bnav-h) !important; }
     #coord-edit-strip { bottom: var(--bnav-h) !important; }
     #acct-ro-bar { bottom: calc(var(--bnav-h) + 10px) !important; }
+    /* revisione 2/12: con le Richieste (o l'esempio) aperte la barra in basso sparisce, se no copre + e INVIA RICHIESTA */
+    body.rp-open #bnav, body:has(#esempio-panel.open) #bnav { display: none; }
     #menu-dropdown { max-height: calc(100vh - var(--header-h) - var(--bnav-h) - 20px) !important; }
     #driver-filter-dropdown, #month-select-dropdown { max-height: calc(100vh - var(--header-h) - var(--bnav-h) - 24px); }
 }
@@ -3869,6 +3887,7 @@ body:not(.coord-edit-mode) #main-table thead th { height: var(--th-h); padding-t
 #main-table thead th { background: var(--bg-card) !important; border-bottom: 2px solid var(--border) !important; }
 #main-table thead th .th-nm { font-size: .78rem; text-transform: uppercase; font-weight: 900; color: var(--text-main); letter-spacing: .02em; }
 #main-table thead th.me-col .th-nm { color: var(--primary); }
+#main-table thead th .th-nm.th-nm-fit { font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; letter-spacing: 0; text-overflow: clip; font-weight: 600; }
 #main-table thead th:first-child { font-size: .66rem; }
 
 /* ══ Mia pagina: schede in fondo e chat stile WhatsApp (28/11/2026) ══════════ */
@@ -4039,6 +4058,15 @@ body:not(.cal-compact) #main-table tr.today .td-date .day-staff-counts { display
 #main-table tbody tr.today > td.td-date, #main-table tbody tr.today.week-end > td.td-date { background-color: #ea580c !important; }
 #main-table tbody tr.today.week-end > td.td-date { background-image: linear-gradient(180deg, #fb923c, #ea580c), linear-gradient(180deg, var(--wk-gap-a), var(--wk-gap-b)) !important; background-size: 100% calc(100% - 14px), 100% 14px !important; background-position: top, bottom !important; background-repeat: no-repeat !important; }
 #main-table tbody tr.we-fest.week-end > td.td-date { background-color: #dc2626 !important; }
+/* Mia pagina: riga delle ore (revisione 2/12) */
+.me-ore { display:flex; align-items:center; gap:12px; cursor:pointer; padding:14px 16px !important; }
+.me-ore > .material-icons-round:first-child { font-size:28px; color:#16a34a; }
+.me-ore.low > .material-icons-round:first-child { color:#dc2626; }
+.me-ore div { flex:1; display:flex; flex-direction:column; }
+.me-ore small { font-size:13px; color:var(--text-sec); font-weight:600; }
+.me-ore b { font-size:17px; color:#15803d; }
+.me-ore.low b { color:#b91c1c; }
+.me-ore .me-ore-go { color:var(--text-sec); }
 /* Mia pagina: assenze come barre orizzontali */
 .me4-list { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .me4-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -5270,6 +5298,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 <nav id="bnav" aria-label="Navigazione">
     <button onclick="vibrate();scrollToToday()"><span class="material-icons-round">today</span>Oggi</button>
     <button data-k="me" onclick="event.stopPropagation();openMyPage()"><span class="material-icons-round">person</span>Mia pagina</button>
+    <button data-k="req" class="bn-req" onclick="event.stopPropagation();vibrate();window.openRichiestePanel && window.openRichiestePanel()"><span class="material-icons-round">assignment</span>Richieste</button>
     <button data-k="notif" class="bn-notif" onclick="openNotifCenter()"><span class="material-icons-round">notifications</span>Avvisi<i id="bnav-notif-badge"></i></button>
     <button data-k="menu" class="bn-menu" onclick="event.stopPropagation();toggleMenu()"><span class="material-icons-round">menu</span>Menu</button>
 </nav>
@@ -5997,7 +6026,10 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     }
     function acctBack() { vibrate(); acctSel = null; acctShowStep('list'); }
     function acctBad(msg) {
-        document.getElementById('acct-err').textContent = msg;
+        // revisione 2/12: a chi sbaglia la password si dice cosa fare se l'ha dimenticata
+        const err = document.getElementById('acct-err');
+        err.textContent = msg;
+        if(msg === 'Password sbagliata' && acctStep !== 'shared') { const h = document.createElement('small'); h.className = 'acct-err-help'; h.textContent = 'L’hai dimenticata? Chiedi al coordinatore: la riporta a quella provvisoria e poi ne scegli una nuova.'; err.appendChild(h); }
         const c = document.getElementById('acct-step-pw'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
         vibrate();
     }
@@ -6621,6 +6653,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         "permesso_studio":        "Permesso Studio",
         "permesso_sportivo":      "Permesso Sportivo",
         "permesso_notte":         "Permesso straordinario Notte",
+        "permesso_legge":         "Permesso legge",
         "permesso_lutto":         "Permesso Lutto",
         "aspettativa":            "Aspettativa",
         "permesso_sindacale":     "Permesso Sindacale"
@@ -7709,6 +7742,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(k === 'theme') applyTheme();
         else if(k === 'calView') calViewApply(true);
         else if(k === 'ticker') asBuildTicker();
+        else if(k === 'bigText') minFsAll();
         else if(['myColFirst','highlightMe','showTimes','showTimesD','showRepBars','lite','textSize'].includes(k)) {
             applyBodyPrefClasses();
             if(k === 'lite') liteFrom = null;
@@ -7716,6 +7750,30 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         }
     }
     prefs = loadPrefs(); applyTheme(); applyBodyPrefClasses();
+    // ═══ SCRITTE MINIME (revisione 2/12) ═══════════════════════════════════
+    // Nelle finestre nessuna scritta sotto i 12 px (14 px con "Scritte più grandi" in Opzioni › Aspetto).
+    // Il calendario resta fuori: lì decide "Grandezza del testo".
+    const MINFS_ROOTS = '.modal-content, #me-body, #mn-head, #mn-body, #bnav, #guide-view, #ch-body, #acct-gate, #notif-center, .nc-panel';
+    function minFsFix(root) {
+        const min = prefs && prefs.bigText && root.id !== 'bnav' ? 14 : 12;   // la barra in basso resta a 12: sei tasti devono starci
+        root.querySelectorAll('[data-mfs]').forEach(el => { el.style.fontSize = ''; delete el.dataset.mfs; });
+        root.querySelectorAll('*').forEach(el => {
+            if(el instanceof SVGElement || el.closest('svg, canvas, .th-av')) return;
+            let txt = false; for(const n of el.childNodes) if(n.nodeType === 3 && n.textContent.trim()) { txt = true; break; }
+            if(!txt) return;
+            const fs = parseFloat(getComputedStyle(el).fontSize);
+            if(fs && fs < min - 0.05) { el.style.fontSize = min + 'px'; el.dataset.mfs = '1'; }
+        });
+    }
+    function minFsAll() { document.querySelectorAll(MINFS_ROOTS).forEach(minFsFix); }
+    let minFsQ = new Set(), minFsT = null;
+    try {
+        new MutationObserver(list => {
+            for(const m of list) { const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; const r = t && t.closest && t.closest(MINFS_ROOTS); if(r && !(m.type === 'attributes')) minFsQ.add(r); }
+            if(minFsQ.size && !minFsT) minFsT = setTimeout(() => { const q = [...minFsQ]; minFsQ.clear(); minFsT = null; q.forEach(r => { try { minFsFix(r); } catch(e) {} }); }, 80);
+        }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    } catch(e) {}
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(minFsAll, 300)); else setTimeout(minFsAll, 300);
     if(window.matchMedia) { try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if(prefs.theme === 'auto') applyTheme(); }); } catch(e) {} }
 
     function vibrate() { if(prefs && prefs.haptics === false) return; if(navigator.vibrate) navigator.vibrate(10); }
@@ -8692,6 +8750,12 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         let rawU = raw.toUpperCase().replace(/\s+/g,'');
         if(rawU === "M+N" || rawU === "MN") return minutesFromRange(SCHEDULE["M"]) + minutesFromRange(SCHEDULE["N"]);
         let sub = (cell.subV||"").toString().trim().toLowerCase();
+        if(sub === 'pl') {   // permesso legge a giornata intera (revisione 2/12): 6 ore, o le ore scritte se meno; su un riposo 0, anche di domenica conta
+            const own = (cell.v||"").toString().split('/')[0].trim();
+            if(/^r(iposo)?$/i.test(own)) return 0;
+            const hh = cell.perm && Number(cell.perm.h) > 0 ? Number(cell.perm.h) : 0, full = 6;
+            return Math.round((hh && hh < full ? hh : full) * 60);
+        }
         if(Object.prototype.hasOwnProperty.call(SPECIAL_SUBCODES, sub)) {
             // assenza giustificata: copre la giornata (6 h con 36 h/sett.), la domenica 0; il permesso notte le ore della notte
             if(sub === 'pn') return minutesFromRange(SCHEDULE["N"]);
@@ -9190,6 +9254,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             <div class="opt-block"><div class="opt-txt"><span>Tema</span><small>Automatico segue l’impostazione del telefono.</small></div>
                 ${seg('theme', [['light', 'Chiaro', 'light_mode'], ['dark', 'Scuro', 'dark_mode'], ['auto', 'Automatico', 'brightness_auto']])}</div>
             ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
+            ${sw('bigText', 'Scritte più grandi', 'Nelle finestre (Mia pagina, conteggi, menu, chat, richieste…) le scritte piccole diventano più grandi e più facili da leggere. Per il calendario c’è “Grandezza del testo” qui sopra.')}
             ${sw('ticker', 'Striscia dei turni di oggi', 'In alto, sotto la barra: chi fa mattina, pomeriggio e notte oggi.')}
             ${sw('haptics', 'Vibrazione al tocco', 'Una breve vibrazione quando tocchi i pulsanti.')}`)}
 
@@ -12290,7 +12355,13 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 <div class="ab3-bar"><i class="done" style="width:${(done / max * 100).toFixed(1)}%"></i><i class="plan" style="width:${(Math.max(0, used - done) / max * 100).toFixed(1)}%"></i></div>
                 <em>restano ${absFmtQ(left, unit)} su ${absFmtQ(max, unit)} · ${absFmtQ(Math.round(done * 100) / 100, unit)} già fatti</em></div>`; };
         const kc = (k, label, n, sub) => `<div class="ab-kpi2" style="--pc:${typeColor(k)}"><small>${label}</small><b>${n}<span> ${sub}</span></b><em>${year ? 'nell’anno' : 'in ' + MONTH_NAMES_IT[absMonth]}</em></div>`;
-        document.getElementById('ab-kpis').innerHTML = (Q.length ? kq('co', 'Ferie (C.O.)', '') + kq('sp', 'Permessi straordinari', '') + kq('pl', 'Permesso legge', 'h') : '')
+        // revisione 2/12: chi non è coordinatore vede in cima le SUE cifre; i totali sotto sono della squadra
+        const meRow = !isCoordLoggedIn() && rows.find(r => r.isMe), meQ = meRow ? absQuota(year ? meRow : absCountFor(meRow.d, buildDaysIndex())) : null;
+        const mineHtml = meQ ? `<div class="ab-mine" onclick="absOpenDetail(${meRow.d.idx})" role="button"><div class="ab-mine-h"><b>Le tue assenze ${SHIFT_YEAR}</b><span class="material-icons-round">chevron_right</span></div>
+            <div class="ab-mine-g">${['co', 'sp', 'pn', 'pl'].map(k => { const q = meQ[k], left = Math.round((q.max - q.used) * 100) / 100;
+                return `<div style="--pc:${typeColor(q.k)}"><small>${q.label}</small><b>${absFmtQ(q.used, q.unit)} / ${q.max}${q.unit}</b><em class="${left < 0 ? 'over' : ''}">${left < 0 ? 'oltre di ' + absFmtQ(-left, q.unit) : 'restano ' + absFmtQ(left, q.unit)}</em></div>`; }).join('')}</div></div>
+            <div class="ab-team-lbl">Tutta la squadra</div>` : '';
+        document.getElementById('ab-kpis').innerHTML = mineHtml + (Q.length ? kq('co', 'Ferie (C.O.)', '') + kq('sp', 'Permessi straordinari', '') + kq('pl', 'Permesso legge', 'h') : '')
             + kc('m', 'Malattia', sum('m'), 'giorni') + kc('r', 'Recuperi', sum('r'), 'giorni')
             + `<div class="ab-kpi2 today"><small>Assenti oggi</small><b>${absentToday.length}<span> ${absentToday.length === 1 ? 'persona' : 'persone'}</span></b><em>${esc(absentToday.slice(0, 4).join(', ') || 'nessuno')}${absentToday.length > 4 ? '…' : ''}</em></div>`;
         const otherKeys = ABS_OTHER, otherShown = rows.some(r => otherKeys.some(k => r.counts[k])), psShown = rows.some(r => r.hours.ps > 0);
@@ -12328,8 +12399,14 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             return `<div class="abd-c2" onclick="absToggle('${q.k}')">${ring(q)}<div class="abd-c2-t"><small>${q.label}</small><b>${absFmtQ(q.used, q.unit)} / ${q.max}${q.unit}</b>
                 <span class="abd-c2-s"><i class="done"></i>${absFmtQ(q.done, q.unit)} fatti <i class="plan"></i>${absFmtQ(plan, q.unit)} in programma</span>
                 <em class="${left < 0 ? 'over' : 'ok'}">${left < 0 ? 'oltre di ' + absFmtQ(-left, q.unit) : 'restano ' + absFmtQ(left, q.unit)}</em>${note ? `<small class="abd-c2-n">${note}</small>` : ''}</div></div>`; };
+        // revisione 2/12: le assenze messe su un riposo (del ciclo P M N SM R o una R scritta) non contano: lo si dice
+        const offDays = [];
+        buildDaysIndex().forEach(dd => { const cell = finalData[dd.rowIdx][d.idx] || {}, sb = String(cell.subV || '').trim().toLowerCase();
+            if(SPECIAL_SUBCODES[sb] === undefined || PERM_HOURLY[sb]) return;
+            if(!(r.dates[sb] || []).some(x => +x === +dd.date)) offDays.push(dd.date.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) + ' (' + ((ABS_TYPES[sb] || {}).short || sb) + ')'); });
+        const offHtml = offDays.length ? `<div class="abd-off"><span class="material-icons-round">info</span><div><b>${offDays.length} ${offDays.length === 1 ? 'giorno non conta' : 'giorni non contano'}</b> perché l’assenza cade su un giorno di riposo (nel giro P, M, N, smonto, riposo ogni 5 giorni uno è riposo): ${esc(offDays.slice(0, 12).join(', '))}${offDays.length > 12 ? '…' : ''}.</div></div>` : '';
         const counters = det.querySelector('.abd-counters');
-        if(counters) counters.outerHTML = `<div class="abd-counters2">${card(Q.co, r.nextF ? `di cui ${r.nextF} ${r.nextF === 1 ? 'giorno' : 'giorni'} nel ${SHIFT_YEAR + 1}` : '')}${card(Q.sp, (r.counts.pn || 0) ? `di cui ${r.counts.pn} per permessi notte` : '')}${card(Q.pn)}${card(Q.pl)}</div>${absMonthChart(r)}`;
+        if(counters) counters.outerHTML = `<div class="abd-counters2">${card(Q.co, r.nextF ? `di cui ${r.nextF} ${r.nextF === 1 ? 'giorno' : 'giorni'} nel ${SHIFT_YEAR + 1}` : '')}${card(Q.sp, (r.counts.pn || 0) ? `di cui ${r.counts.pn} per permessi notte` : '')}${card(Q.pn)}${card(Q.pl)}</div>${offHtml}${absMonthChart(r)}`;
     }
     // grafico mese per mese: colonne impilate per tipo di assenza
     function absMonthChart(r) {
@@ -13527,19 +13604,23 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function stableJson(o) { return JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v); }
     function publishSaldi() {
         if(SERVER_MODE || !fbReady || !appBooted || isViewingArchive() || !finalData.length || !fbMonthsReady()) return;
-        const all = buildDaysIndex(), operatori = {};
+        const all = buildDaysIndex(), operatori = {}, plOre = {};
         drivers.forEach(d => {
             if(d.test) return;
             const a = absCountFor(d, all);
             operatori[d.originalName] = { name: d.name, co:{ used:a.allow.co, max:a.max.co }, str:{ used:a.allow.sp, max:a.max.sp }, pn:{ used:a.allow.pn, max:a.max.pn } };
+            plOre[d.originalName] = { used: a.hours.pl || 0, max: PERM_HOURLY.pl.max };   // revisione 2/12: ore di permesso legge per le Richieste
         });
-        const json = stableJson({ year: SHIFT_YEAR, operatori });
-        if(json === saldiLast) return;
+        // plOre sta in un campo a parte (scritto con merge): l'app ufficiale scrive lo stesso documento senza
+        // questo campo e così non lo confronta, niente scritture avanti e indietro tra le due app
+        const json = stableJson({ year: SHIFT_YEAR, operatori }), plJson = stableJson(plOre);
+        if(json + plJson === saldiLast) return;
         cfgRef('saldi').get().then(doc => {
             const cur = doc.exists ? stableJson({ year: doc.data().year, operatori: doc.data().operatori }) : null;
-            saldiLast = json;
-            if(cur === json) return;
-            return cfgRef('saldi').set({ year: SHIFT_YEAR, operatori, updatedAt: new Date().toISOString() });
+            const curPl = doc.exists ? stableJson(doc.data().plOre || null) : null;
+            saldiLast = json + plJson;
+            if(cur !== json) return cfgRef('saldi').set({ year: SHIFT_YEAR, operatori, plOre, updatedAt: new Date().toISOString() });
+            if(curPl !== plJson) return cfgRef('saldi').set({ plOre }, { merge: true });
         }).catch(e => console.warn('Saldi non pubblicati:', e));
     }
 
@@ -13553,6 +13634,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function closeMyPage(e) {
         if(e && e.target !== e.currentTarget) return;
         const m = document.getElementById('me-modal'); m.classList.remove('open'); setTimeout(() => m.style.display = 'none', 300);
+        if(meTab === 'chat') { meTab = 'rep'; meConv = null; }   // la conversazione di una nota si riapre solo dalla Chat
     }
     function renderMyPage() {
         const body = document.getElementById('me-body');
@@ -13562,12 +13644,15 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         // quelle che restano, e le note come una chat. Niente pallino con le iniziali.
         const all = buildDaysIndex(), today = new Date(); today.setHours(0, 0, 0, 0);
         const ab = absCountFor(d, all);
+        // revisione 2/12: "fatti" solo fino a oggi, il resto "in programma" (prima contava come fatti anche i giorni futuri)
+        const past = ks => ks.reduce((a, k) => a + (ab.dates[k] || []).filter(x => x <= today).length, 0);
+        const plPast = Math.round(((ab.hdates && ab.hdates.pl) || []).filter(x => x.date <= today).reduce((a, x) => a + x.h, 0) * 100) / 100;
         const rows = [
             // ferie gialle; in arancione la parte messa nell'anno dopo come ferie residue (conta sempre sulle ferie)
-            { l: 'Ferie', u: ab.allow.co, m: ab.max.co, c: '#ca8a04', bar: '#facc15', res: ab.nextF || 0 },
-            { l: 'Permessi straordinari', u: ab.allow.sp, m: ab.max.sp, c: '#16a34a' },
-            { l: 'Permessi notte', u: ab.allow.pn, m: ab.max.pn, c: '#166534' },
-            { l: 'Permesso legge', u: (ab.hours && ab.hours.pl) || 0, m: 14, c: '#92400e', bar: '#b45309', h: true }
+            { l: 'Ferie', u: ab.allow.co, m: ab.max.co, c: '#ca8a04', bar: '#facc15', res: ab.nextF || 0, done: past(['f']) },
+            { l: 'Permessi straordinari', u: ab.allow.sp, m: ab.max.sp, c: '#16a34a', done: past(['p', 'pn']), note: ab.allow.pn ? `di cui ${ab.allow.pn} per ${ab.allow.pn === 1 ? 'il permesso notte' : 'i permessi notte'}` : '' },
+            { l: 'Permessi notte', u: ab.allow.pn, m: ab.max.pn, c: '#166534', done: past(['pn']) },
+            { l: 'Permesso legge', u: (ab.hours && ab.hours.pl) || 0, m: 14, c: '#92400e', bar: '#b45309', h: true, done: plPast }
         ];
         // barre orizzontali (29/11/2026, richiesta di Mat: niente cerchi). La parte piena è quanto hai fatto,
         // il resto chiaro è quanto ti resta; nelle ferie la parte arancione sono le residue messe nell'anno dopo.
@@ -13575,10 +13660,17 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             const col = r.bar || r.c, unit = r.h ? 'ore' : (Math.abs(left) === 1 ? 'giorno' : 'giorni');
             return `<div class="me4-row"><div class="me4-top"><span>${r.l}</span><b style="color:${left < 0 ? '#dc2626' : r.c}">${left < 0 ? '+' + (-left) + ' oltre' : 'restano ' + left + ' ' + unit}</b></div>
                 <div class="me4-bar" style="background:color-mix(in srgb, ${col} 18%, transparent)"><i style="width:${pc(r.u - res)}%;background:${col}"></i>${res ? `<i style="width:${pc(res)}%;background:#f97316"></i>` : ''}</div>
-                <small>fatti ${r.u}${r.h ? ' ore' : ''} su ${r.m}${res ? ` · <em>${res} residue nel ${SHIFT_YEAR + 1}</em>` : ''}</small></div>`; };
+                <small>${r.u}${r.h ? ' ore' : ''} su ${r.m}: ${r.done === r.u ? 'tutti fatti' : `${r.done} fatti, <b>${Math.round((r.u - r.done) * 100) / 100} in programma</b>`}${res ? ` · <em>${res} residue nel ${SHIFT_YEAR + 1}</em>` : ''}${r.note ? ` · ${r.note}` : ''}</small></div>`; };
+        // revisione 2/12: le ore (credito o debito ad oggi) anche qui, con un tocco si apre il dettaglio
+        const bal = computeDriverBalance(d.idx), balOk = bal >= 0;
+        const oreCard = `<div class="me-card me2-card me-ore ${balOk ? 'ok' : 'low'}" onclick="closeMyPage();setTimeout(()=>{openHoursModal();setTimeout(()=>openHoursDetail(${d.idx}),300);},260)" role="button">
+                <span class="material-icons-round">${balOk ? 'trending_up' : 'trending_down'}</span>
+                <div><small>Le mie ore ad oggi</small><b>${balOk ? 'In credito' : 'In debito'} di ${formatHM(Math.abs(bal))}</b></div>
+                <span class="material-icons-round me-ore-go">chevron_right</span></div>`;
         const extra = [['Malattia', ab.counts.m], ['Recuperi', ab.counts.r], ['Festivi non lavorati', ab.counts.nl]].filter(x => x[1]);
         body.innerHTML = `
             <div class="me2-head"><b>${esc(d.name)}</b><small>${today.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small></div>
+            ${oreCard}
             <div class="me-card me2-card"><h4><span class="material-icons-round">beach_access</span>Le mie assenze ${SHIFT_YEAR}</h4>
                 <div class="me4-list">${rows.map(absRow).join('')}</div>
                 ${extra.length ? `<div class="me2-extra">${extra.map(x => `<span>${x[0]} <b>${x[1]}</b> ${x[1] === 1 ? 'giorno' : 'giorni'}</span>`).join('')}</div>` : ''}
@@ -13589,8 +13681,11 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // ── Schede in fondo alla mia pagina (28/11/2026, richiesta di Mat) ──────────
     // Chat (come WhatsApp: elenco delle conversazioni, poi la conversazione), Turni,
     // Reperibilità e Ore. Le note e le loro risposte sono i messaggi della chat.
-    let meTab = 'chat', meConv = null;
-    const ME_TABS = [['chat', 'forum', 'Messaggi'], ['rep', 'phone_in_talk', 'Reperibilità'], ['note', 'sticky_note_2', 'Note']];   // 29/11/2026: tolta la scheda Turni (Mat)
+    // revisione 2/12: i messaggi stanno in un posto solo, la Chat. Qui resta un tasto che ci porta;
+    // la conversazione di una nota si apre ancora qui (dalla Chat) e con la freccia si torna alla Chat.
+    let meTab = 'rep', meConv = null;
+    function meGoChat() { vibrate(); meConv = null; meTab = 'rep'; closeMyPage(); setTimeout(() => { try { openChat(); } catch(e) {} }, 300); }
+    const ME_TABS = [['rep', 'phone_in_talk', 'Reperibilità'], ['note', 'sticky_note_2', 'Note']];   // 29/11/2026: tolta la scheda Turni (Mat)
     function meSetTab(t) { vibrate(); meTab = t; meConv = null; meRefreshTabs(); }
     function meOpenConv(k) { vibrate(); meConv = k; meRefreshTabs(); meChatScrollEnd(); }
     function meRefreshTabs() { const w = document.getElementById('me-tabs-wrap'), d = myCalDriver && myCalDriver(); if(w) w.innerHTML = meTabsHtml(d || meDriverNow()); }
@@ -13598,12 +13693,13 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function meChatScrollEnd() { setTimeout(() => { const l = document.querySelector('.me3-thread'); if(l) l.scrollTop = l.scrollHeight; }, 30); }
     function meTabsHtml(d) {
         if(!d) return '';
-        const unread = meConvs().reduce((a, c) => a + c.unread, 0);
-        const bar = `<div class="me3-tabs">${ME_TABS.map(([k, ic, l]) => `<button class="${meTab === k ? 'on' : ''}" onclick="meSetTab('${k}')"><span class="material-icons-round">${ic}</span>${l}${k === 'chat' && unread ? `<i>${unread}</i>` : ''}</button>`).join('')}</div>`;
+        let unread = meConvs().reduce((a, c) => a + c.unread, 0);
+        try { unread += chatMyConvs().reduce((a, c) => a + (chatUnread(c.id) || 0), 0); } catch(e) {}
+        const bar = `<div class="me3-tabs"><button onclick="meGoChat()"><span class="material-icons-round">forum</span>Chat${unread ? `<i>${unread}</i>` : ''}</button>${ME_TABS.map(([k, ic, l]) => `<button class="${meTab === k ? 'on' : ''}" onclick="meSetTab('${k}')"><span class="material-icons-round">${ic}</span>${l}${k === 'chat' && unread ? `<i>${unread}</i>` : ''}</button>`).join('')}</div>`;
         let body = '';
-        if(meTab === 'chat') body = meConv ? meConvHtml(meConv) : meConvListHtml();
+        if(meTab === 'chat' && meConv) body = meConvHtml(meConv);
         else if(meTab === 'turni') body = meTurniHtml(d);
-        else if(meTab === 'rep') body = meRepHtml(d);
+        else if(meTab === 'rep' || meTab === 'chat') body = meRepHtml(d);
         else body = meNoteHtml();
         return bar + `<div class="me3-pane">${body}</div>`;
     }
@@ -13650,7 +13746,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             if(dk && dk !== prevDay) { prevDay = dk; sep = `<div class="me3-day">${esc(new Date(m.at).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }))}</div>`; }
             return sep + `<div class="me3-msg ${m.mine ? 'out' : 'in'}">${!m.mine && k === 'ALL' ? `<b>${esc(m.who)}</b>` : ''}${m.day ? `<span class="me3-note" onclick="noteGo('${m.n.id}')"><span class="material-icons-round">event</span>nota per ${esc(noteWhen(m.day))}</span>` : ''}<div>${esc(m.text)}</div><small>${esc(m.at ? new Date(m.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '')}${m.mine ? ' <span class="material-icons-round">done_all</span>' : ''}</small></div>`; }).join('');
         const can = last && noteReplyAs(last);
-        return `<div class="me3-chat"><div class="me3-top"><button onclick="meOpenConv(null)" aria-label="Indietro"><span class="material-icons-round">arrow_back</span></button><b>${esc(meConvName(k))}</b>${k === 'ALL' ? '<small>la vedono tutti</small>' : ''}</div>
+        return `<div class="me3-chat"><div class="me3-top"><button onclick="meGoChat()" aria-label="Torna alla chat"><span class="material-icons-round">arrow_back</span></button><b>${esc(meConvName(k))}</b>${k === 'ALL' ? '<small>la vedono tutti</small>' : ''}</div>
             <div class="me3-thread">${rows}</div>
             ${can ? `<div class="me3-foot"><textarea id="me3-text" rows="1" maxlength="500" placeholder="Scrivi un messaggio" oninput="this.style.height='auto';this.style.height=Math.min(110,this.scrollHeight)+'px'"></textarea><button onclick="meChatSend('${last.id}')" aria-label="Invia"><span class="material-icons-round">send</span></button></div>` : ''}</div>`;
     }
@@ -14271,21 +14367,25 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         </div>`;
 
         // proiezione prossime settimane, in base ai turni già pianificati a calendario
+        // revisione 2/12: settimane intere (lunedì-domenica), come nella tabella delle ore: anche quella in corso
+        // conta i giorni già passati, così il +/- è lo stesso che si vede nella tabella
         let futureDays = days.filter(dd => dd.date > refDate);
         let weeksMap = {};
-        futureDays.forEach(dd => { let wk = getISOWeek(dd.date); (weeksMap[wk]=weeksMap[wk]||[]).push(dd); });
-        let weekKeys = Object.keys(weeksMap).sort((a,b)=>a-b).slice(0,4);
+        const wkKey = dd => ymd(getWeekRange(dd.date).start);
+        const wanted = new Set(futureDays.map(wkKey));
+        days.forEach(dd => { const k = wkKey(dd); if(wanted.has(k)) (weeksMap[k]=weeksMap[k]||[]).push(dd); });
+        let weekKeys = Object.keys(weeksMap).sort().slice(0,4);
         let projEl = document.getElementById('hc-projection');
         if(!weekKeys.length) { projEl.innerHTML = ''; return; }
         let rows = weekKeys.map(wk => {
             let group = weeksMap[wk];
             let tot = group.reduce((s,dd)=>s+computeDayInfo(dd.rowIdx,driverIdx).minutes,0);
             let d2 = tot - contractMinutesFor(getContractHours(driverIdx), group.map(dd => dd.date), driverIdx);
-            let startLbl = group[0].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
-            let cls2 = d2>=0?'pos':'neg';
-            return `<div class="hc-bd-row"><div><div class="hc-bd-main">Settimana dal ${startLbl}</div><div class="hc-bd-sub">${group.length} giorni già pianificati</div></div><div style="text-align:right"><div class="hc-bd-hours">${formatHM(tot)}</div><div class="hc-bd-delta ${cls2}">${d2>=0?'+':''}${formatHM(d2)}</div></div></div>`;
+            let startLbl = group[0].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}), endLbl = group[group.length-1].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+            let cls2 = d2>=0?'pos':'neg', nPast = group.filter(dd => dd.date <= refDate).length;
+            return `<div class="hc-bd-row"><div><div class="hc-bd-main">Settimana ${startLbl} \u2013 ${endLbl}</div><div class="hc-bd-sub">${nPast ? 'settimana in corso, turni già messi' : 'turni già messi'}</div></div><div style="text-align:right"><div class="hc-bd-hours">${formatHM(tot)}</div><div class="hc-bd-delta ${cls2}">${d2>=0?'+':''}${formatHM(d2)}</div></div></div>`;
         }).join('');
-        projEl.innerHTML = `<div class="admin-section-label" style="margin:0 18px 8px;"><span class="material-icons-round" style="font-size:14px">insights</span> Prossime settimane pianificate</div><div style="margin:0 18px;">${rows}</div>`;
+        projEl.innerHTML = `<div class="admin-section-label" style="margin:0 18px 8px;"><span class="material-icons-round" style="font-size:14px">insights</span> Prossime settimane, con i turni già messi</div><div style="margin:0 18px;">${rows}</div>`;
     }
     function renderMonthCalendarGrid(monthIdx, driverIdx) {
         const el = document.getElementById('hc-calendar-grid');
@@ -14375,10 +14475,15 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         let discrepancy = Math.abs(totalMinutesA - totalMinutesB);
 
         let deltaTotal = totalMinutesA - targetHoursTotal*60;
+        // revisione 2/12: se il periodo arriva oltre oggi i numeri contano anche i turni già messi: lo si dice,
+        // così non si confonde con il saldo "ad oggi" scritto sopra
+        const hcRef = refDateForBalance(), hcFut = periodDays.some(dd => dd.date > hcRef);
+        const hcPer = hoursPeriod === 'anno' ? 'a fine anno' : hoursPeriod === 'mese' ? 'a fine mese' : 'a fine settimana';
         document.getElementById('hc-summary-row').innerHTML = `
-            <div class="hc-summary-box"><div class="hc-summary-num">${formatHM(totalMinutesA)}</div><div class="hc-summary-lbl">Ore lavorate</div></div>
+            <div class="hc-summary-box"><div class="hc-summary-num">${formatHM(totalMinutesA)}</div><div class="hc-summary-lbl">${hcFut ? 'Ore previste' : 'Ore lavorate'}</div></div>
             <div class="hc-summary-box"><div class="hc-summary-num">${formatHM(targetHoursTotal*60)}</div><div class="hc-summary-lbl">Contrattuali</div></div>
-            <div class="hc-summary-box ${deltaTotal>=0?'ok':'low'}"><div class="hc-summary-num">${deltaTotal>=0?'+':''}${formatHM(deltaTotal)}</div><div class="hc-summary-lbl">Differenza</div></div>`;
+            <div class="hc-summary-box ${deltaTotal>=0?'ok':'low'}"><div class="hc-summary-num">${deltaTotal>=0?'+':''}${formatHM(deltaTotal)}</div><div class="hc-summary-lbl">${hcFut ? 'Previsto ' + hcPer : 'Differenza'}</div></div>
+            ${hcFut ? `<div class="hc-summary-note">Previsto ${hcPer} se i turni restano questi. Il saldo vero di oggi è quello in alto (“Ad oggi”).</div>` : ''}`;
 
         let badgeEl = document.getElementById('hc-check-badge');
         if(discrepancy > 1 || unrecognizedCodes.size) {
@@ -17832,7 +17937,23 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const nice = txt.charAt(0) + txt.slice(1).toLowerCase();
         th.innerHTML = `<span class="th-av" style="background:${TH_AV_COLORS[h % TH_AV_COLORS.length]}">${esc(full.replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 2).toUpperCase())}</span><span class="th-nm">${esc(nice)}</span>`;
     }
+    // Nomi che non ci stanno (revisione 2/12): sul telefono "CAPI." diventava "CA…" e due colonne
+    // sembravano uguali. Se il nome non entra: via il punto, carattere stretto, poi più piccolo (min 9,5 px).
+    function thFitNames() {
+        document.querySelectorAll('#table-head .th-nm').forEach(el => {
+            el.classList.remove('th-nm-fit'); el.style.fontSize = '';
+            if(el.dataset.t) el.textContent = el.dataset.t;
+            if(el.scrollWidth <= el.clientWidth + 1) return;
+            el.dataset.t = el.textContent;
+            el.textContent = el.textContent.replace(/\.$/, '');
+            el.classList.add('th-nm-fit');
+            let fs = parseFloat(getComputedStyle(el).fontSize);
+            while(el.scrollWidth > el.clientWidth + 1 && fs > 9.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+        });
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(thFitNames));
     function renderTableHead() {
+        requestAnimationFrame(thFitNames);
         const thead = document.getElementById('table-head'); if(!thead) return;
         const frag = document.createDocumentFragment();
         let thD = document.createElement('th');
@@ -19004,6 +19125,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             panel.style.transform = `translateX(${px}px)`;
             icon.parentElement.classList.toggle('is-open', isOpen);
             panelOpen = isOpen;
+            document.body.classList.toggle('rp-open', isOpen);   // revisione 2/12: la barra in basso non copre + e INVIA delle Richieste
         }
         function currentTranslate() {
             const m = new DOMMatrixReadOnly(getComputedStyle(panel).transform);
@@ -19358,6 +19480,11 @@ function chatListHtml() {
         .sort((a, b) => String((b.last && b.last.at) || b.c.at).localeCompare(String((a.last && a.last.at) || a.c.at)));
     const self = selfId && chatData.conv[selfId] ? Object.assign({ id: selfId }, chatData.conv[selfId]) : { id: selfId, members: [chatMyDriverKey() || 'COORD'] };
     const selfLast = chatMsgs(selfId).pop(), nn = chatNotesUnread();
+    // revisione 2/12: le note scritte sui giorni sono conversazioni come le altre, qui in elenco
+    let noteRows = '';
+    try { noteRows = meConvs().map(x => `<div class="ch-row" onclick="chatOpenNoteConv('${esc(x.k)}')"><span class="ch-av cal"><span class="material-icons-round">${x.k === 'ALL' ? 'groups' : x.k === 'COORD' ? 'support_agent' : 'event_note'}</span></span>
+        <div class="ch-rc"><div class="ch-r1"><b>${esc(meConvName(x.k))}</b><small class="${x.unread ? 'new' : ''}">${esc(chatWhen(x.last && x.last.at))}</small></div>
+        <div class="ch-r2"><span>${x.last && x.last.mine ? '<span class="material-icons-round ch-tick">done_all</span>' : ''}${esc(x.last ? x.last.text : '')}</span>${x.unread ? `<em>${x.unread}</em>` : ''}</div></div></div>`).join(''); } catch(e) {}
     const row = (c, last, n) => `<div class="ch-row" onclick="chatOpen('${esc(c.id)}')">${chatAvatar(c)}
         <div class="ch-rc"><div class="ch-r1"><b>${esc(chatTitle(c))}</b><small class="${n ? 'new' : ''}">${esc(chatWhen(last ? last.at : c.at))}</small></div>
         <div class="ch-r2"><span>${last ? (chatIsMe(last.a) ? '<span class="material-icons-round ch-tick">done_all</span>' : chatIsGroup(c) ? esc(chatName(last.a).split(' ')[0]) + ': ' : '') + esc(last.t) : '<i>nessun messaggio</i>'}</span>${n ? `<em>${n}</em>` : ''}</div></div></div>`;
@@ -19365,15 +19492,16 @@ function chatListHtml() {
         <div class="ch-pins">
             <div class="ch-row pin" onclick="chatOpen('${esc(selfId)}')"><span class="ch-av self"><span class="material-icons-round">edit_note</span></span>
                 <div class="ch-rc"><div class="ch-r1"><b>Le mie note</b></div><div class="ch-r2"><span>${selfLast ? esc(selfLast.t) : 'Appunti che vedi solo tu'}</span></div></div></div>
-            <div class="ch-row pin" onclick="chatOpenNotes()"><span class="ch-av cal"><span class="material-icons-round">event_note</span></span>
-                <div class="ch-rc"><div class="ch-r1"><b>Note dal calendario</b></div><div class="ch-r2"><span>Le note scritte toccando un giorno</span>${nn ? `<em>${nn}</em>` : ''}</div></div></div>
         </div>
-        ${convs.length ? `<div class="ch-sec">Conversazioni</div>` + convs.map(x => row(x.c, x.last, x.n)).join('') : `<div class="ch-empty small"><span class="material-icons-round">chat_bubble_outline</span>Ancora nessuna conversazione.<small>Tocca il tasto qui sotto e scegli una o più persone.</small></div>`}
+        ${convs.length ? `<div class="ch-sec">Conversazioni</div>` + convs.map(x => row(x.c, x.last, x.n)).join('') : ''}
+        ${noteRows ? `<div class="ch-sec">Note sui giorni del calendario</div>` + noteRows : ''}
+        ${!convs.length && !noteRows ? `<div class="ch-empty small"><span class="material-icons-round">chat_bubble_outline</span>Ancora nessun messaggio.<small>Tocca il tasto qui sotto e scegli una o più persone.</small></div>` : ''}
         ${chatReady ? '' : '<div class="ch-load">Collegamento…</div>'}
     </div>
     <button class="ch-fab" onclick="chatNew()"><span class="material-icons-round">add_comment</span>Nuova chat</button>`;
 }
 function chatOpen(cid) { if(!cid) return; chatOpenId = cid; chatView = 'conv'; chatMenu = false; chatSelMsg = null; chatRender(); chatScrollEnd(true); }
+function chatOpenNoteConv(k) { closeChat(); setTimeout(() => { try { meTab = 'chat'; meConv = k; } catch(e) {} openMyPage(); meChatScrollEnd(); setTimeout(() => { const w = document.getElementById('me-tabs-wrap'); if(w) w.scrollIntoView({ block: 'start' }); }, 350); }, 260); }
 function chatOpenNotes() { closeChat(); setTimeout(() => { try { meTab = 'chat'; meConv = null; } catch(e) {} openMyPage(); }, 260); }
 function chatConvHtml() {
     const cid = chatOpenId, selfId = chatSelfId();
@@ -20566,7 +20694,7 @@ function moChatThanks(holder, k) {
         { sec:'Inserite a: Novembre', ic:'calendar_month' }, { req:['swap_horiz', '#2563eb', 'LUCA', 'Cambio Turno • 20/11 ↔ ANNA'], ok:true }] }, extra || {}));
     T(cRq, { id:'req-apri', t:'Aprire l’area Richieste', icon:'assignment',
         sub:'Il portale delle richieste è dentro l’app dei turni.',
-        steps:['Tocca la <b>maniglia viola</b> sul bordo destro dello schermo (oppure trascinala verso sinistra).',
+        steps:['Sul telefono tocca <b>Richieste</b> nella barra in basso. Oppure tocca la <b>linguetta blu</b> sul bordo destro dello schermo (o trascinala verso sinistra).',
             'Oppure <b>' + mp('req') + '</b>.',
             'Entri già con il tuo nome (quello scelto in “Chi sei?”). Con la freccia in alto a sinistra torni ai turni.'],
         anim:[CAL({ hit:'handle', st:0, say:'Tocca la maniglia a destra' }), REQ_LIST(null, { enter:'r', st:0, say:'Ecco le richieste', hold:1800 }), MENU(['link', 'req'], 1)],
