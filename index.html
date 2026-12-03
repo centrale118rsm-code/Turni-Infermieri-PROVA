@@ -19450,42 +19450,111 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         'driver-filter-dropdown': closeDriverFilterDropdown,
         'menu-dropdown': toggleMenu
     };
-    let modalHistoryPushed = false;
-    let currentBackButtonModalId = null;
-
-    function findOpenTrackedModal() {
-        for(const id in BACK_BUTTON_CLOSERS) {
-            const el = document.getElementById(id);
-            if(el && el.classList.contains('open')) return id;
-        }
-        return null;
+    // ── TASTO INDIETRO (rifatto il 03/12/2026, Mat: "indietro deve andare indietro, non chiudere l'app") ──
+    // Sopra la pagina dell'app c'è sempre UNA voce di cronologia "guardia". Ogni indietro la consuma e
+    // l'app fa un passo indietro: chiude la finestra più in alto (o torna alla schermata precedente dentro
+    // quella finestra), poi rimette la guardia. Sul calendario senza niente aperto il primo indietro mostra
+    // "Premi di nuovo per uscire": solo il secondo, entro 2,5 secondi, esce dall'app.
+    // Le finestre in BACK_BUTTON_CLOSERS hanno la loro funzione; tutte le altre si chiudono col loro
+    // pulsante di chiusura (X, Chiudi, Indietro) trovato da solo.
+    let modalHistoryPushed = false, currentBackButtonModalId = null;   // compatibilità con il codice che li legge
+    let backGuard = false, backExitTimer = null;
+    function backPushGuard() {
+        if(backGuard || backExitTimer || (typeof SERVER_MODE !== 'undefined' && SERVER_MODE)) return;
+        try { history.pushState({ backGuard: 1 }, ''); backGuard = true; } catch(e) {}
     }
-    function syncModalHistoryState() {
-        const openId = findOpenTrackedModal();
-        if(openId && !modalHistoryPushed) {
-            history.pushState({ modalId: openId }, '');
-            modalHistoryPushed = true;
-            currentBackButtonModalId = openId;
-        } else if(!openId && modalHistoryPushed) {
-            // Il popup è stato chiuso dal codice (es. tap sulla X), non dal tasto
-            // indietro: consumiamo la voce di cronologia aggiunta senza riaprire nulla.
-            modalHistoryPushed = false;
-            currentBackButtonModalId = null;
-            history.back();
-        }
+    function syncModalHistoryState() { backPushGuard(); }
+    ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if(!backGuard) backPushGuard(); }, { capture: true, passive: true }));
+    function backVisible(el) {
+        if(!el || !el.isConnected) return false;
+        const cs = getComputedStyle(el);
+        if(cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return false;
+        const r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+        const w = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0)), h = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+        return w * h > 0.06 * vw * vh;
+    }
+    function backZ(el) { let z = 0; for(let x = el; x && x !== document.body; x = x.parentElement) { const v = parseInt(getComputedStyle(x).zIndex); if(!isNaN(v) && v > z) z = v; } return z; }
+    const BACK_SKIP = /^(bottom-nav|bnav|app-header|side-drag-handle|loader|toast|cc-toast|install-banner)/;
+    function backOverlays() {
+        const out = new Set();
+        Object.keys(BACK_BUTTON_CLOSERS).forEach(id => { const el = document.getElementById(id); if(!el) return;
+            const on = id === 'menu-dropdown' ? el.style.display === 'flex' : el.classList.contains('open');
+            if(on && (id === 'menu-dropdown' || backVisible(el) || getComputedStyle(el).display !== 'none')) out.add(el); });
+        document.querySelectorAll('body > *, .open, [id$="-modal"], [id$="-popup"], [id$="-sheet"], [id$="-overlay"], [id$="-view"], [role="dialog"]').forEach(el => {
+            if(out.has(el) || (el.id && BACK_SKIP.test(el.id)) || ['SCRIPT', 'STYLE', 'LINK', 'MAIN', 'HEADER', 'NAV'].includes(el.tagName)) return;
+            if(el.id && BACK_BUTTON_CLOSERS[el.id]) return;   // ha la sua regola qui sopra
+            const cs = getComputedStyle(el); if(cs.position !== 'fixed') return;
+            if(el.id === 'richieste-panel' || el.id === 'esempio-panel') { if(backVisible(el)) out.add(el); return; }
+            if(!el.classList.contains('open') && !/(display:\s*(flex|block|grid))/.test(el.getAttribute('style') || '')) return;   // solo finestre aperte dal codice
+            if(backVisible(el)) out.add(el);
+        });
+        return [...out];
+    }
+    function backTop() {
+        const list = backOverlays(); if(!list.length) return null;
+        return list.sort((a, b) => { if(a.contains(b)) return 1; if(b.contains(a)) return -1; const d = backZ(b) - backZ(a); if(d) return d; return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1; })[0];
+    }
+    // pulsante di chiusura dentro la finestra: X, Chiudi, Indietro, Annulla
+    function backCloseButton(el) {
+        const cands = [...el.querySelectorAll('button, [onclick], a[role="button"], .close, [class*="close"]')].filter(b => b.offsetParent !== null || getComputedStyle(b).position === 'fixed');
+        const score = b => {
+            const t = ((b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + (b.textContent || '')).toLowerCase().trim(), oc = (b.getAttribute('onclick') || '').toLowerCase(), cl = (b.className && b.className.baseVal === undefined ? b.className : '').toLowerCase();
+            if(/^(arrow_back|chevron_left|arrow_back_ios)/.test(t) || /indietro/.test(t) || /back\(/.test(oc)) return 4;
+            if(/open|apri|go\(|show/.test(oc)) return 0;   // apre qualcos'altro: non è una chiusura
+            if(/^close\b|^×$|^✕$|chiudi/.test(t) || /close|chiudi/.test(oc) || /(^|[\s-])close/.test(cl)) return 3;
+            if(/annulla$|più tardi$|^ok$|^fatto$/.test(t)) return 1;
+            return 0;
+        };
+        let best = null, bs = 0; cands.forEach(b => { const s = score(b); if(s > bs) { bs = s; best = b; } });
+        return best;
+    }
+    function backGenericClose(el) {
+        if(el.id === 'richieste-panel' && window.closeRichiestePanel) { window.closeRichiestePanel(); return true; }
+        if(el.id === 'esempio-panel' && window.closeEsempioPanel) { window.closeEsempioPanel(); return true; }
+        const b = backCloseButton(el);
+        if(b) { b.click(); return true; }
+        if(el.getAttribute('onclick')) { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); if(!backVisible(el)) return true; }
+        el.classList.remove('open'); el.style.display = 'none'; return true;
+    }
+    // passi indietro dentro una finestra (prima di chiuderla)
+    const BACK_INNER = [];
+    // Menu: da un sottomenu si torna al menu di prima
+    BACK_INNER.push(el => { if(el.id !== 'menu-dropdown' || typeof menuPath === 'undefined' || !menuPath.length) return false; menuBack(); return true; });
+    // Avvisi: dal dettaglio si torna alla lista
+    BACK_INNER.push(el => { const d = document.getElementById('av-det'); if(el.id !== 'notif-center-modal' || !d || !d.classList.contains('open') || !window.avClose) return false; window.avClose(); return true; });
+    // Area coordinatore: si torna alla sezione di prima
+    const ccBackHist = [];
+    (function() {
+        if(typeof ccGo !== 'function') return;
+        const orig = ccGo; let skip = false;
+        ccGo = function(sec) {
+            const c = document.getElementById('coord-console'), open = c && c.classList.contains('open');
+            if(!open) ccBackHist.length = 0;
+            else if(!skip && typeof ccSection !== 'undefined' && ccSection && ccSection !== sec) { ccBackHist.push(ccSection); if(ccBackHist.length > 30) ccBackHist.shift(); }
+            return orig.apply(this, arguments);
+        };
+        BACK_INNER.push(el => { if(el.id !== 'coord-console' || !ccBackHist.length || !document.getElementById('cc-app').classList.contains('show')) return false; skip = true; try { ccGo(ccBackHist.pop()); } finally { skip = false; } return true; });
+    })();
+    function backHandle() {
+        const el = backTop(); if(!el) return false;
+        for(const f of BACK_INNER) { try { if(f(el)) return true; } catch(e) {} }
+        const fn = el.id && BACK_BUTTON_CLOSERS[el.id];
+        if(fn) { try { fn(); } catch(e) { console.warn('Indietro:', e); backGenericClose(el); } return true; }
+        return backGenericClose(el);
+    }
+    function backToast(msg) {
+        let t = document.getElementById('back-toast');
+        if(!t) { t = document.createElement('div'); t.id = 'back-toast'; t.style.cssText = 'position:fixed;left:50%;bottom:calc(var(--bnav-h, 64px) + 18px);transform:translateX(-50%);z-index:100000;background:rgba(15,23,42,.92);color:#fff;padding:10px 18px;border-radius:999px;font:600 14px/1.3 inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;transition:opacity .2s;white-space:nowrap'; document.body.appendChild(t); }
+        t.textContent = msg; t.style.opacity = '1'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 2200);
     }
     window.addEventListener('popstate', () => {
-        if(currentBackButtonModalId && BACK_BUTTON_CLOSERS[currentBackButtonModalId]) {
-            modalHistoryPushed = false;
-            const fn = BACK_BUTTON_CLOSERS[currentBackButtonModalId];
-            currentBackButtonModalId = null;
-            fn();
-        }
-    });
-    Object.keys(BACK_BUTTON_CLOSERS).forEach(id => {
-        const el = document.getElementById(id);
-        if(!el) return;
-        new MutationObserver(syncModalHistoryState).observe(el, { attributes:true, attributeFilter:['class'] });
+        if(!backGuard) return;   // non è la nostra guardia (es. pagina aperta da un link)
+        backGuard = false;
+        let done = false; try { done = backHandle(); } catch(e) { console.warn('Indietro:', e); }
+        if(done) { if(navigator.vibrate) try { navigator.vibrate(8); } catch(e) {} backPushGuard(); return; }
+        // calendario senza finestre aperte: il prossimo indietro (entro 2,5 s) esce davvero
+        backToast('Premi di nuovo indietro per uscire');
+        backExitTimer = setTimeout(() => { backExitTimer = null; backPushGuard(); }, 2500);
     });
 
     // ══════════════════════════════════════════════════════════════════
@@ -22268,11 +22337,12 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
     function auOn(type) {
         const x = auCfg && auCfg.tipi && auCfg.tipi[type];
         if(x && typeof x.on === 'boolean') return x.on;
-        if(type === 'copertura_reperibilita') return !(typeof asBibbia !== 'undefined' && asBibbia.autoSyncReperibilita === false);
-        if(type === 'cambio_turno' || type === 'cambio_riposo') return !!(typeof asBibbia !== 'undefined' && asBibbia.autoApplyCambioTurno);
-        return false;
+        // scelta di Mat (03/12/2026): di base passano da soli solo cessioni di reperibilità e cambi turno/riposo
+        return type === 'copertura_reperibilita' || type === 'cambio_turno' || type === 'cambio_riposo';
     }
-    function auSince(type) { const x = auCfg && auCfg.tipi && auCfg.tipi[type]; return (x && x.since) || ''; }
+    // cambi turno: di base valgono quelli arrivati da questa scelta in poi (quelli di prima li ha già messi il coordinatore)
+    const AU_DEFAULT_SINCE = { cambio_turno: '2026-12-03T20:40:00.000Z', cambio_riposo: '2026-12-03T20:40:00.000Z' };
+    function auSince(type) { const x = auCfg && auCfg.tipi && auCfg.tipi[type]; return (x && x.since) || (!(x && typeof x.on === 'boolean') && AU_DEFAULT_SINCE[type]) || ''; }
     const auTs = v => typeof v === 'string' ? v : v && typeof v.toDate === 'function' ? v.toDate().toISOString() : '';
     // la richiesta entra nei turni? (annullata dal coordinatore = no, inserita a mano = sì; con la spunta
     // accesa passano da sole quelle arrivate da quando è stata accesa)
@@ -22362,7 +22432,8 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
         m.innerHTML = `<div class="au-card" onclick="event.stopPropagation()"><div class="au-head"><span class="material-icons-round">bolt</span><b id="au-m-title"></b></div><div class="au-body" id="au-m-body"></div><div class="au-foot" id="au-m-foot"></div></div>`;
         m.onclick = auCloseModal; document.body.appendChild(m); return m;
     }
-    function auCloseModal() { const m = document.getElementById('au-modal'); if(m) m.classList.remove('open'); }
+    function auCloseModal() { const m = document.getElementById('au-modal'); if(!m) return; m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 200); }
+    try { BACK_BUTTON_CLOSERS['au-modal'] = auCloseModal; } catch(e) {}
     function auShowModal(list) {
         const m = auModalEl(), ok = list.filter(x => x.how === 'auto'), ko = list.filter(x => x.how === 'bloccata');
         document.getElementById('au-m-title').textContent = ok.length && !ko.length ? (ok.length === 1 ? 'Passata in automatico' : ok.length + ' richieste passate in automatico') : !ok.length ? (ko.length === 1 ? 'Richiesta da inserire a mano' : ko.length + ' richieste da inserire a mano') : 'Richieste automatiche';
@@ -22618,7 +22689,7 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
                     ${T.k === 'man' ? '<span class="au-pill">a mano</span>' : `<label class="cc-switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="auToggle('${T.t}', this.checked)"><span></span></label>`}</div>`; }).join('')}</div>`;
             body = `<div class="au-intro"><span class="material-icons-round">bolt</span><div><b>Spunta le richieste che vuoi far passare da sole.</b> Quando un collega ne manda una dal portale entra subito nei turni, senza aspettare te. <b>Ogni volta ti arriva la conferma</b> (avviso nell’app e notifica sul telefono) e puoi annullarla con un tocco.</div></div>
                 ${grp('rep', 'Reperibilità e cambi', 'Sono scambi fra due colleghi: le ore non cambiano.')}
-                ${grp('abs', 'Ferie e permessi', 'Passano da sole solo se va tutto bene: <b>non</b> passano se superano le spettanze, se quel giorno c’è già un’altra assenza o se lasciano un turno con meno ambulanze del minimo. In quel caso ti arriva l’avviso e la inserisci tu. Nei giorni di riposo la casella resta com’è.' + (AU_NURSES ? ' Se la richiesta ha il consenso della caposala “no”, resta a te.' : ''))}
+                ${grp('abs', 'Ferie e permessi', 'Passano da sole solo se va tutto bene: <b>non</b> passano se superano le spettanze, se quel giorno c’è già un’altra assenza o se lasciano un turno con meno ambulanze del minimo. In quel caso ti arriva l’avviso e la inserisci tu. Nei giorni di riposo la casella resta com’è.' + (AU_NURSES ? ' <b>Serve il consenso della caposala</b>: se nella richiesta c’è “no”, resta a te.' : ' <b>Serve prima il consenso</b> della figura di coordinamento nel portale: finché è “in attesa” la richiesta aspetta, appena diventa “sì” passa da sola; se è “no” resta a te.'))}
                 ${grp('man', 'Sempre a mano', '')}
                 <div class="cc-legend"><span>Accendendo una spunta passano da sole solo le richieste che arrivano da quel momento: quelle già arrivate le trovi in “Da inserire”. Le inserisce il telefono del coordinatore appena le vede, oppure il motore su GitHub entro mezz’ora anche ad app chiusa.</span></div>`;
         } else if(auTab === 'fatte') {
@@ -22629,7 +22700,7 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
                     ${canUndo ? `<button class="cc-btn sm" onclick="auUndo('${x.id}')"><span class="msym">undo</span>Annulla</button>` : canIns ? `<button class="cc-btn sm primary" onclick="auInsertNow('${x.id}')"><span class="msym">add_task</span>Inserisci</button>` : ''}</div>`; }).join('')}</div>`
                 : `<div class="cc-empty"><span class="msym">bolt</span>Ancora nessuna richiesta passata in automatico.</div>`;
         } else {
-            body = todo.length ? `<div class="au-list">${todo.map(r => { const T = AU_BY[r.type], bl = auDone[r.id] && auDone[r.id].how === 'bloccata' ? auDone[r.id].reason : '';
+            body = todo.length ? `<div class="au-list">${todo.map(r => { const T = AU_BY[r.type], bl = auDone[r.id] && auDone[r.id].how === 'bloccata' ? auDone[r.id].reason : r.headNurseApproval === 'attesa' ? 'Aspetta il consenso' + (AU_NURSES ? ' della caposala' : ' nel portale') : r.headNurseApproval === 'no' || r.headNurseApproval === 'rifiutata' ? 'Consenso: no' : '';
                 return `<div class="au-it ${bl ? 'warn' : ''}"><span class="material-icons-round">${T.i}</span><div><b>${esc(r.name || '—')}</b> · ${esc(auWhat(r))}<small>${esc(auPeriod(r))}${r.swapWith ? ' · con ' + esc(r.swapWith) : ''}</small>${bl ? `<em>${esc(bl)}</em>` : ''}</div>
                     <button class="cc-btn sm primary" onclick="auInsertNow('${r.id}')"><span class="msym">add_task</span>Inserisci</button></div>`; }).join('')}</div>`
                 : `<div class="cc-empty"><span class="msym">task_alt</span>Nessuna richiesta da inserire.</div>`;
