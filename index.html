@@ -6875,6 +6875,11 @@
     // iPhone/iPad (anche iPad che si presenta come Mac): stile alleggerito, vedi html.ios nel CSS
     var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if(IS_IOS) document.documentElement.classList.add('ios');
+    // Telefoni Android: il calendario intero (15 mesi, ~16.000 caselle) su un telefono lento impiega
+    // 20-30 secondi a disegnarsi e altri 10 a ogni modifica. Qui la modalità leggera è accesa di base,
+    // solo su questo telefono (non passa al PC con le preferenze); se la si spegne resta spenta.
+    var IS_ANDROID_PHONE = /Android/i.test(navigator.userAgent) && /Mobile/i.test(navigator.userAgent);
+    function liteDevice() { if(!IS_ANDROID_PHONE) return false; try { return localStorage.getItem('lite_dev') !== 'off'; } catch(e) { return true; } }
     var PREF_DEFAULTS = {
         theme:'auto', startPage:'calendario', startToday:true, lite: IS_IOS,
         myColFirst:false, highlightMe:true, showTimes:true, showTimesD:true, showRepBars:true, filter:null,
@@ -6923,7 +6928,7 @@
         document.body.classList.toggle('pref-no-times', !prefs.showTimes);
         document.body.classList.toggle('pref-no-times-d', prefs.showTimesD === false);
         document.body.classList.toggle('pref-no-repbar', !prefs.showRepBars);
-        document.body.classList.toggle('lite', !!prefs.lite);
+        document.body.classList.toggle('lite', liteOn());
     }
     function prefsApplyFilter() {
         if(ACCT_RO && ACCT_RO.view === 'fam') { selectedDrivers = new Set(drivers.filter(d => d.name === ACCT_RO.famOf || d.originalName === ACCT_RO.famOf).map(d => d.idx)); return; }   // familiare: solo la sua colonna
@@ -6937,6 +6942,7 @@
         if(finalData.length && drivers.length) { prefsApplyFilter(); renderDriverFilterDropdown(); updateDriverFilterBadge(); renderTable(); }
     }
     function setPref(k, v, noApply) {
+        if(k === 'lite' && IS_ANDROID_PHONE) { try { localStorage.setItem('lite_dev', v ? 'on' : 'off'); } catch(e) {} }
         prefs[k] = v; prefs.updatedAt = Date.now(); savePrefsLocal(); prefsSaveRemoteSoon();
         if(noApply) return;
         if(k === 'theme') applyTheme();
@@ -8355,7 +8361,7 @@
         const named = !!(userIdentity && userIdentity !== 'Ospite');
         const nm = named ? userIdentity : 'Ospite';
         const seg = (key, opts) => `<div class="opt-seg">${opts.map(([v, l, ic]) => `<button class="${prefs[key] === v ? 'on' : ''}" onclick="optSet('${key}','${v}')">${ic ? `<span class="material-icons-round">${ic}</span>` : ''}${l}</button>`).join('')}</div>`;
-        const sw = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${prefs[key] ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
+        const sw = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${(key === 'lite' ? liteOn() : prefs[key]) ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
         const nSel = selectedDrivers.size;
         // interruttore acceso se la preferenza non è stata spenta (per le voci nuove senza valore salvato)
         const swOff = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${prefs[key] !== false ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
@@ -8391,7 +8397,7 @@
             ${card('palette', 'Aspetto e velocità', 'Colori, animazioni e vibrazione', `
             <div class="opt-block"><div class="opt-txt"><span>Tema</span><small>Automatico segue l’impostazione del telefono.</small></div>
                 ${seg('theme', [['light', 'Chiaro', 'light_mode'], ['dark', 'Scuro', 'dark_mode'], ['auto', 'Automatico', 'brightness_auto']])}</div>
-            ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
+            ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : IS_ANDROID_PHONE ? ' · consigliata sui telefoni' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
             ${sw('haptics', 'Vibrazione al tocco', 'Una breve vibrazione quando tocchi i pulsanti.')}`)}
 
             ${card('notifications', 'Notifiche', named ? 'Gli avvisi che arrivano sul tuo telefono' : 'Solo per chi ha scelto il suo nome', `
@@ -17077,7 +17083,7 @@
         }
         mbCache = list; mbFor = finalData; mbLen = finalData.length; return list;
     }
-    function liteOn() { return !!(prefs && prefs.lite); }
+    function liteOn() { return !!(prefs && (prefs.lite || liteDevice())); }
     function liteBlockOf(r) { return monthBlocks().findIndex(b => r >= b.start && r <= b.end); }
     function liteTodayRow() { const t = new Date(); t.setHours(0, 0, 0, 0); const d = buildDaysIndex().find(x => x.date.getTime() === t.getTime()); return d ? d.rowIdx : null; }
     function liteCheckRange() {
