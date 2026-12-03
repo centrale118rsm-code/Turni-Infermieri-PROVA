@@ -4670,6 +4670,49 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
 }
 
     </style>
+<style>
+/* ══ Vista "Come l'Excel" (29/11/2026) ══ */
+#xl-view { position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; z-index: 940; background: #fff; display: none; flex-direction: column; }
+#xl-view.open { display: flex; }
+@media (max-width: 700px) { #xl-view { bottom: var(--bnav-h); } }
+.xl-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
+.xl-t { border-collapse: separate; border-spacing: 0; font: 600 12px/1.1 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #0f172a; }
+.xl-t th, .xl-t td { border-right: 1px solid #94a3b8; border-bottom: 1px solid #cbd5e1; padding: 0 3px; height: 22px; text-align: center; white-space: nowrap; }
+.xl-t thead th { position: sticky; z-index: 3; background: #fff; }
+.xl-r1 th { top: 0; height: 20px; background: #f1f5f9 !important; } .xl-r2 th { top: 20px; height: 20px; background: #f1f5f9 !important; } .xl-r3 th { top: 40px; height: 34px; }
+.xl-r1 th:not(.xl-d):not(.xl-rep), .xl-r2 th:not(.xl-d):not(.xl-rep) { background: color-mix(in srgb, var(--pc) 14%, #fff) !important; }
+.xl-lab { font-size: 10px; font-weight: 900; color: #fff !important; background: #15803d !important; letter-spacing: .02em; }
+.xl-n, .xl-h { display: inline-block; min-width: 18px; font-weight: 900; color: #0f172a; }
+.xl-pn, .xl-gg { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; font-weight: 800; color: #166534; background: #dcfce7; }
+.xl-name { background: var(--pc) !important; color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .02em; min-width: 62px; max-width: 74px; white-space: normal; line-height: 1.05; }
+.xl-name.xl-me { box-shadow: inset 0 -3px 0 #facc15; }
+.xl-d { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 46px; text-align: left !important; color: #1d4ed8; font-size: 12px; }
+.xl-t thead .xl-d { z-index: 4; }
+.xl-t .xl-d.xl-d2 { position: static; border-left: 2px solid #94a3b8; }
+.xl-t thead th.xl-d.xl-d2 { position: sticky; }
+.xl-t, .xl-t th, .xl-t td { text-transform: none; letter-spacing: 0; }
+.xl-lab { padding-left: 7px !important; text-transform: uppercase !important; }
+.xl-name { text-transform: uppercase !important; }
+.xl-d b { display: inline-block; min-width: 16px; text-align: right; font-weight: 900; }
+.xl-d span { font-weight: 700; }
+.xl-d.xl-red { background: #fce7f3; color: #be185d; }
+.xl-d.xl-hol { background: #fecaca; color: #b91c1c; }
+.xl-c { background: color-mix(in srgb, var(--pc) 9%, #fff); min-width: 62px; max-width: 74px; font-weight: 700; }
+.xl-c.xa { background: var(--ab); color: #1f2937; font-size: 10.5px; white-space: normal; line-height: 1; font-weight: 700; }
+.xl-c.xm { color: #0f172a; } .xl-c.xp { color: #c026d3; } .xl-c.xn { color: #ea580c; font-weight: 800; } .xl-c.xs { color: #7c3aed; } .xl-c.xr { color: #0e7490; }
+.xl-c.xrep { font-weight: 900; text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; }
+.xl-c.xl-me { box-shadow: inset 2px 0 0 #facc15, inset -2px 0 0 #facc15; }
+.xl-rep { min-width: 66px; background: #f0fdf4; color: #14532d; font-size: 11px; font-weight: 800; border-left: 3px solid #15803d; }
+.xl-rep-h { background: #15803d !important; color: #fff; font-size: 9.5px; }
+.xl-month td { position: sticky; left: 0; height: 28px; background: #fdf4ff; color: #a21caf; font: 900 18px/28px Calibri, Carlito, 'Segoe UI', sans-serif; text-align: left; padding-left: 8px; letter-spacing: .06em; border-bottom: 2px solid #a21caf; }
+.xl-month td span { text-transform: uppercase; }
+.xl-sun td { border-bottom: 3px solid #64748b; }
+.xl-today td { box-shadow: inset 0 2px 0 #f97316, inset 0 -2px 0 #f97316; }
+.xl-today td.xl-d { background: #f97316; color: #fff; }
+body.dark-mode #xl-view { background: #fff; }
+.xl-t thead th.xl-lab { background: #15803d !important; color: #fff !important; }
+@media (min-width: 701px) { #xl-view { right: 30px; } }
+</style>
 </head>
 <body>
 <div id="acct-gate" role="dialog" aria-modal="true" aria-label="Accesso">
@@ -7051,6 +7094,7 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
             // senza rete un documento che manca dalla copia sul dispositivo non vuol dire che non esista: niente copia iniziale
             if(!doc.exists) { if(!doc.metadata.fromCache) { gateWaitEnd(); seedNamespaceSettings(); } resolveConfigReady(); return; }
             const data = doc.data();
+            if(!doc.metadata.fromCache) snapSettingsOk = true;
             if(!SERVER_MODE) acctApply(data[ACCT_FIELD] || null, doc.metadata.fromCache);
             if(!SERVER_MODE && !doc.metadata.fromCache) gateApply(data[GATE_FIELD] || null);
             else if(!SERVER_MODE && data[GATE_FIELD]) gateApply(data[GATE_FIELD]);
@@ -9121,6 +9165,7 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
         setCurrentView("Tabella Turni");
         if(prefs.startToday !== false) startAtToday();
         setTimeout(loadOtherTeam, 3000);   // turni dell'altra squadra per il riepilogo del turno
+        autoSnapshotsAtBoot();             // copia del giorno e della settimana
         setTimeout(async () => {
             if(SERVER_MODE) return;
             acctRosterSync();
@@ -10270,7 +10315,7 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
             <div class="opt-block"><div class="opt-txt"><span>All’apertura mostra</span><small>La schermata con cui parte l’app.</small></div>
                 ${seg('startPage', [['calendario', 'Calendario', 'view_agenda'], ['me', 'La mia pagina', 'person']])}</div>
             <div class="opt-block"><div class="opt-txt"><span>Come vedere il calendario</span><small>Tabella: come sempre. Compatta: caselle piccole con la sigla. Giorni: una scheda per giorno, comoda sul telefono.</small></div>
-                ${seg('calView', [['normale', 'Tabella', 'table_chart'], ['compatta', 'Compatta', 'view_compact'], ['giorni', 'Giorni', 'view_day']])}</div>
+                ${seg('calView', [['normale', 'Tabella', 'table_chart'], ['compatta', 'Compatta', 'view_compact'], ['giorni', 'Giorni', 'view_day'], ['excel', 'Excel', 'grid_on']])}</div>
             ${sw('startToday', 'Parti dal giorno di oggi', 'All’apertura il calendario scorre fino a oggi.')}
             <div class="option-item"><div class="opt-txt"><span>Colleghi visibili</span><small>${nSel ? `Ne vedi ${nSel} su ${drivers.filter(d => !d.hidden).length}` : 'Vedi tutti i colleghi'}</small></div>
                 <button class="btn-change-identity" onclick="closeOptionsModal();setTimeout(() => toggleDriverFilterDropdown(), 240)"><span class="material-icons-round" style="font-size:16px">groups</span> SCEGLI</button></div>`)}
@@ -15236,8 +15281,8 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
             if(HOLIDAYS[`${dd.date.getMonth()}-${dd.date.getDate()}`]) add('fest', dd);
             if(info.code === 'N' || info.code === 'M+N') add('notti', dd);
         });
-        // conteggio dell'anno intero: le ferie (C.O.) messe a gennaio-marzo dell'anno dopo contano su quest'anno,
-        // e così le "ferie residue" messe già ora in qualsiasi mese dell'anno dopo (sono ferie di quest'anno godute dopo)
+        // conteggio dell'anno intero: contano su quest'anno le ferie (C.O.) messe a gennaio-marzo
+        // dell'anno dopo e le "ferie residue" segnate nell'anno dopo (sono ferie di quest'anno)
         let nextF = 0;
         const lastDay = days[days.length - 1];
         if(lastDay && lastDay.monthIdx === 11 && lastDay.day === 31) {
@@ -15245,7 +15290,7 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
                 if(shiftRowYear(r) !== SHIFT_YEAR + 1) continue;
                 const cell = finalData[r][d.idx] || {}, sub = (cell.subV || '').toString().trim().toLowerCase();
                 let v = (cell.v || '').toString().trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim();
-                if(((sub === 'f' && !(+cell.coY > SHIFT_YEAR) && MONTH_MAP[finalData[r][0].v] < CO_CARRY_MONTHS) || sub === 'v') && absCycleCode(r, d.idx) !== 'R') { add('f', { date: new Date(SHIFT_YEAR + 1, MONTH_MAP[finalData[r][0].v], parseInt(finalData[r][1].v)) }); nextF++; }
+                if(!(+cell.coY > SHIFT_YEAR) && absCycleCode(r, d.idx) !== 'R' && !(!ABS_CYCLE[sub] && /^r(iposo)?$/i.test(v)) && (sub === 'v' || (sub === 'f' && MONTH_MAP[finalData[r][0].v] < CO_CARRY_MONTHS))) { add('f', { date: new Date(SHIFT_YEAR + 1, MONTH_MAP[finalData[r][0].v], parseInt(finalData[r][1].v)) }); nextF++; }
             }
         }
         const n = k => counts[k] || 0;
@@ -15868,10 +15913,10 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
         } else content.settings.manualOverrides = saved;
         return content;
     }
-    async function takeSnapshot(kind) {
+    async function takeSnapshot(kind, fixedId) {
         if(!fbReady || isViewingArchive()) return null;
         const now = new Date();
-        const id = kind === 'daily' ? 'snap_' + ymd(now) : 'snap_' + ymd(now) + '_' + String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0') + String(now.getSeconds()).padStart(2,'0');
+        const id = fixedId || (kind === 'daily' ? 'snap_' + ymd(now) : 'snap_' + ymd(now) + '_' + String(now.getHours()).padStart(2,'0') + String(now.getMinutes()).padStart(2,'0') + String(now.getSeconds()).padStart(2,'0'));
         const content = buildSnapshotContent(); content.kind = kind;
         const json = JSON.stringify(content);
         if(json.length > 950000) { console.warn('Istantanea troppo grande:', json.length); ccToast('Copia di sicurezza troppo grande per Firebase: scarica il backup completo da Dati e backup.', true); return null; }
@@ -15882,8 +15927,42 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
     }
     // Una copia al giorno (la prima volta che il coordinatore apre la console o salva) e pulizia
     // delle copie giornaliere più vecchie di 14 giorni.
+    // Le copie automatiche si fanno solo quando sono arrivati dal server sia le impostazioni sia la
+    // reperibilità (e, con i turni su Firebase, tutti i mesi): una copia a metà non deve mai finire tra le copie.
+    let snapSettingsOk = false, snapRepOk = false;
+    function snapDataReady() { return fbReady && appBooted && !SERVER_MODE && !isViewingArchive() && snapSettingsOk && snapRepOk && fbMonthsReady() && navigator.onLine !== false; }
+    function weekStartYmd(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return ymd(x); }
+    // Copia della settimana (una per settimana, dal lunedì), tenuta 12 settimane. La crea la prima
+    // apertura dell'app della settimana, di chiunque: non serve che il coordinatore entri.
+    function maybeWeeklySnapshot() {
+        if(!snapDataReady()) return;
+        const id = 'snap_w_' + weekStartYmd(new Date()), key = 'snap_done_' + DATA_NS + id;
+        try { if(localStorage.getItem(key)) return; } catch(e) {}
+        cfgRef(id).get().then(d => d.exists ? null : takeSnapshot('settimanale', id)).then(() => {
+            try { localStorage.setItem(key, '1'); } catch(e) {}
+            return cleanupWeeklySnapshots();
+        }).catch(e => console.warn('Copia settimanale non riuscita:', e));
+    }
+    async function cleanupWeeklySnapshots() {
+        const limit = new Date(); limit.setDate(limit.getDate() - 7 * 12); const cut = 'snap_w_' + weekStartYmd(limit);
+        const list = await listSnapshots();
+        for(const s of list.filter(s => /^snap_w_\d{4}-\d{2}-\d{2}$/.test(s.id) && s.id < cut)) {
+            await cfgRef(s.id).delete().catch(() => {});
+            await cfgRef('snapindex').update({ ['items.' + s.id]: firebase.firestore.FieldValue.delete() }).catch(() => {});
+        }
+    }
+    // All'apertura dell'app (chiunque sia): copia del giorno e della settimana, quando i dati sono arrivati.
+    function autoSnapshotsAtBoot() {
+        if(SERVER_MODE) return;
+        let tries = 0;
+        const go = () => {
+            if(snapDataReady()) { maybeDailySnapshot(); setTimeout(maybeWeeklySnapshot, 4000); return; }
+            if(++tries < 12) setTimeout(go, 15000);   // dati non ancora arrivati: si riprova per qualche minuto
+        };
+        setTimeout(go, 20000);
+    }
     function maybeDailySnapshot() {
-        if(!fbReady || isViewingArchive() || !appBooted) return;
+        if(!snapDataReady()) return;
         const key = 'snap_done_' + DATA_NS + ymd(new Date());
         try { if(localStorage.getItem(key)) return; } catch(e) {}
         const id = 'snap_' + ymd(new Date());
@@ -18720,6 +18799,7 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
     function listenReperibilita() {
         if(!fbReady) return;
         repDocRef().onSnapshot(doc => {
+            if(!doc.metadata.fromCache) snapRepOk = true;
             const data = doc.exists ? (doc.data() || {}) : {};
             const t = data.turni;
             repTurniSaved = (t && typeof t === 'object') ? Object.assign({}, t) : {};
@@ -23162,6 +23242,80 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
         if (AV.open) { e.stopPropagation(); avClose(); } else if (AV.sel.size) { e.stopPropagation(); avSelClear(); }
     }, true);
 })();
+</script>
+<script>
+// ═══ VISTA "COME L'EXCEL" (29/11/2026, richiesta di Mat) ══════════════════════
+// Il calendario disegnato il più possibile come il foglio dei turni infermieri:
+// in alto ferie e permessi che restano, i nomi con un colore per persona, le sigle del file
+// (MAT, POM, NOTT, SM, R, matt, pome, ripo, MAT/R…), il giorno anche a destra e la colonna
+// della reperibilità con il titolare. Si sceglie da ☰ › Calendario › Vista.
+(function() {
+    CAL_VIEWS.push(['excel', 'Come l’Excel', 'grid_on', 'Come il file Excel dei turni: sigle del file, un colore per persona, reperibile a destra.']);
+    const XL_COLS = ['#e11d48', '#0891b2', '#c026d3', '#f59e0b', '#2563eb', '#64748b', '#7c3aed', '#0f172a', '#475569', '#16a34a', '#db2777', '#0d9488'];
+    const XL_WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+    const XL_CODE = { M: ['MAT', 'xm'], P: ['POM', 'xp'], N: ['NOTT', 'xn'], S: ['SM', 'xs'], SM: ['SM', 'xs'], R: ['R', 'xr'],
+        m: ['matt', 'xm'], p: ['pome', 'xp'], r: ['ripo', 'xr'], 'M+N': ['MAT+N', 'xn'] };
+    // assenze (riga sotto il turno nel file): scritte intere e colore pieno come nell'Excel
+    const XL_ABS = { f: ['congedo', '#fde047'], v: ['ferie residue', '#fdba74'], m: ['malattia', '#f9a8d4'], p: ['permesso', '#86efac'],
+        pn: ['permesso notte', '#4ade80'], pl: ['permesso legge', '#5eead4'], r: ['recupero', '#f0abfc'], nl: ['festivo non lavorato', '#a5f3fc'],
+        ng: ['festivo non goduto', '#a5f3fc'], k: ['distacco', '#cbd5e1'], c: ['permesso studio', '#bbf7d0'], x: ['', '#e2e8f0'] };
+    function xlOn() { return !!(prefs && prefs.calView === 'excel') && !coordEditModeActive && !SERVER_MODE && !calOverview; }
+    function xlCell(c) {
+        let v = String((c && c.v) || '').trim(), sub = String((c && c.subV) || '').trim();
+        let rep = /\/R$/i.test(v); if(rep) v = v.replace(/\/R$/i, '').trim();
+        const ab = sub ? (XL_ABS[sub] || XL_ABS[sub.toLowerCase()] || [(typeof SPECIAL_SUBCODES !== 'undefined' && SPECIAL_SUBCODES[sub.toLowerCase()] || sub).toLowerCase(), '#e2e8f0']) : null;
+        if(ab) return { t: (ab[0] || '') + (rep ? '/R' : ''), cls: 'xa', bg: ab[1] };
+        if(!v || v === '-') return { t: '', cls: '' };
+        const k = XL_CODE[v] || XL_CODE[v.toUpperCase()] || [v, ''];
+        return { t: k[0] + (rep ? '/R' : ''), cls: k[1] + (rep ? ' xrep' : '') };
+    }
+    function xlRender() {
+        const box = document.getElementById('xl-body'); if(!box) return;
+        if(!finalData.length) { box.innerHTML = '<div style="padding:20px;text-align:center">Sto caricando i turni…</div>'; return; }
+        const me = prefMe();
+        let act = drivers.filter(d => !d.hidden);
+        if(selectedDrivers && selectedDrivers.size) act = act.filter(d => selectedDrivers.has(d.idx) || (me && d.idx === me.idx));
+        const all = buildDaysIndex(), R = repData(), today = ymd(new Date());
+        const col = (d, i) => XL_COLS[i % XL_COLS.length];
+        const n0 = v => Math.max(0, v | 0);
+        const counts = act.map(d => { try { const a = absCountFor(d, all); return { co: a.max.co - a.allow.co, pn: a.max.pn - a.allow.pn, sp: a.max.sp - a.allow.sp, pl: 14 - ((a.hours && a.hours.pl) || 0) }; } catch(e) { return null; } });
+        let h = `<table class="xl-t"><thead>
+            <tr class="xl-r1"><th class="xl-d xl-lab">FERIE</th>${act.map((d, i) => { const c = counts[i]; return `<th style="--pc:${col(d, i)}"><span class="xl-n">${c ? n0(c.co) : ''}</span><span class="xl-pn">pn ${c ? n0(c.pn) : ''}</span></th>`; }).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep"></th></tr>
+            <tr class="xl-r2"><th class="xl-d xl-lab">PERMES</th>${act.map((d, i) => { const c = counts[i]; return `<th style="--pc:${col(d, i)}"><span class="xl-h">h${c ? n0(c.pl) : ''}</span><span class="xl-gg">gg ${c ? n0(c.sp) : ''}</span></th>`; }).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep"></th></tr>
+            <tr class="xl-r3"><th class="xl-d"></th>${act.map((d, i) => `<th class="xl-name${me && d.idx === me.idx ? ' xl-me' : ''}" style="--pc:${col(d, i)}">${esc(d.name)}</th>`).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep xl-rep-h">REPERIBILITÀ</th></tr>
+            </thead><tbody>`;
+        monthBlocks().forEach(b => {
+            h += `<tr class="xl-month" id="xl-m-${b.start}"><td colspan="${act.length + 3}"><span>${b.name}</span> ${shiftRowYear(b.start)}</td></tr>`;
+            for(let i = b.start; i <= b.end; i++) {
+                const row = finalData[i]; if(!row) continue;
+                const y = shiftRowYear(i), mi = MONTH_MAP[row[0].v], dn = parseInt(row[1].v), dt = new Date(y, mi, dn), wd = dt.getDay(), iso = ymd(dt);
+                const hol = HOLIDAYS[`${mi}-${dn}`], red = wd === 0 || wd === 6 || hol;
+                const dcell = `<td class="xl-d${red ? ' xl-red' : ''}${hol ? ' xl-hol' : ''}"${hol ? ` title="${esc(hol)}"` : ''}><b>${dn}</b> <span>${XL_WD[wd]}</span></td>`;
+                const tit = R.tit[iso] || '';
+                h += `<tr class="${iso === today ? 'xl-today' : ''}${wd === 0 ? ' xl-sun' : ''}" data-iso="${iso}">${dcell}${act.map((d, k) => { const c = xlCell(row[d.idx]);
+                    return `<td class="xl-c ${c.cls}${me && d.idx === me.idx ? ' xl-me' : ''}" style="--pc:${col(d, k)}${c.bg ? ';--ab:' + c.bg : ''}">${esc(c.t)}</td>`; }).join('')}${dcell.replace('class="xl-d', 'class="xl-d xl-d2')}<td class="xl-rep">${tit ? esc(repDisplayName(tit)) : ''}</td></tr>`;
+            }
+        });
+        box.innerHTML = h + '</tbody></table>';
+    }
+    function xlToday() { const sc = document.getElementById('xl-scroll'), r = document.querySelector('#xl-body tr.xl-today'); if(sc && r) { const th = document.querySelector('#xl-body thead'); sc.scrollTop = Math.max(0, r.offsetTop - (th ? th.offsetHeight : 74) - 2 * r.offsetHeight); } }
+    function xlSync() {
+        const v = document.getElementById('xl-view'); if(!v) return;
+        const on = xlOn(), was = v.classList.contains('open');
+        v.classList.toggle('open', on); document.body.classList.toggle('cal-xl', on);
+        if(on) { xlRender(); if(!was) setTimeout(xlToday, 30); }
+    }
+    const v = document.createElement('div'); v.id = 'xl-view'; v.setAttribute('aria-label', 'Calendario come l’Excel');
+    v.innerHTML = '<div class="xl-scroll" id="xl-scroll"><div id="xl-body"></div></div>';
+    document.body.appendChild(v);
+    const oldDd = window.ddSync;
+    window.ddSync = function() { const r = oldDd.apply(this, arguments); try { xlSync(); } catch(e) { console.warn(e); } return r; };
+    const oldToday = window.scrollToToday;
+    window.scrollToToday = function() { if(xlOn()) { xlToday(); return; } return oldToday.apply(this, arguments); };
+    window.xlRender = xlRender;
+    setTimeout(xlSync, 0);
+})();
+
 </script>
 <script>
 // ═══ Da js/20-vista-ancora.js dell'app autisti (03/12/2026) ═══
