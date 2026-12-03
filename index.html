@@ -150,6 +150,7 @@
         .hdr-coord-exit:hover { background: #b91c1c; }
         .hdr-coord-exit:active { transform: scale(0.97); }
         body.coord-session .hdr-coord-exit { display: inline-flex; }
+        body.is-tester #hdr-coord-exit { display: none; }   /* TESTER: è sempre coordinatore, uscire non serve */
         .hdr-coord-edit { background: #2563eb; box-shadow: 0 4px 12px -4px rgba(37,99,235,0.7); margin-left: 6px; }
         .hdr-coord-edit:hover { background: #1d4ed8; }
         body.coord-edit-mode .hdr-coord-edit { background: #fff; color: #1d4ed8; border-color: #fff; }
@@ -1835,12 +1836,20 @@
         .cc-archive-banner button { margin-left:auto; }
         .dat-status li .msym { font-size:20px; }
         .dat-log li { align-items:flex-start; }
+        .hist-form { align-items:flex-end; }
+        .hist-form .cc-field { flex:1 1 160px; }
+        .hist-form .hist-q { flex:2 1 220px; }
+        .hist-day { margin:14px 0 6px; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--cc-muted); }
+        .hist-day:first-child { margin-top:0; }
+        .hist-time { flex:none; min-width:44px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--cc-text); }
         .dat-log li small { margin-top:2px; }
 
         /* pannelli e sezioni */
         .cc-panel { background:var(--cc-surface); border:1px solid var(--cc-line); border-radius:var(--cc-r); margin-bottom:18px; }
         .cc-panel-head { display:flex; align-items:center; gap:12px; padding:13px 16px; border-bottom:1px solid var(--cc-line-2); }
         .cc-panel-head h3 { margin:0; font-size:14.5px; font-weight:600; flex:1; color:var(--cc-text); }
+        /* 03/12: titolo lungo + nota + link: sul telefono la nota va sotto invece di schiacciare il titolo */
+        .cc-panel-head { flex-wrap:wrap; row-gap:4px; } .cc-panel-head h3 { min-width:min(60%, 220px); }
         .cc-panel-head .cc-hint { font-size:12.5px; color:var(--cc-muted); }
         .cc-panel-body { padding:16px; }
         .cc-note { font-size:13px; color:var(--cc-muted); margin:0; }
@@ -4224,6 +4233,28 @@ body.dark-mode .conti-tabs button.on { background: #3b82f6; border-color: #3b82f
 .me3-tabs { grid-template-columns: repeat(3, 1fr); }
 /* 9 · vista Excel sul computer: lascia libero il bordo destro (linguetta Esempio e freccia Richieste) */
 @media (min-width: 701px) { #xl-view { right: 30px; } }
+/* Legenda dei colori (portata dall'app autisti, 03/12/2026) */
+        #legend-modal { display:none; position:fixed; inset:0; z-index:6300; background:rgba(0,0,0,.6); backdrop-filter:blur(6px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity .2s; }
+        #legend-modal.open { opacity:1; }
+        @media (min-width:700px) { #legend-modal { align-items:center; } }
+        .lg-card { width:100%; max-width:720px; max-height:92vh; display:flex; flex-direction:column; background:var(--bg-card); color:var(--text-main); border-radius:20px 20px 0 0; overflow:hidden; box-shadow:0 -10px 40px rgba(0,0,0,.3); }
+        @media (min-width:700px) { .lg-card { border-radius:18px; } }
+        .lg-head { display:flex; align-items:center; gap:12px; padding:16px 18px; background:var(--month-bar-bg); color:#fff; }
+        .lg-head > .material-icons-round { font-size:26px; color:#fbbf24; }
+        .lg-head b { display:block; font-size:1.05rem; font-weight:900; }
+        .lg-head small { display:block; font-size:.75rem; opacity:.75; }
+        .lg-head button { margin-left:auto; width:38px; height:38px; border-radius:11px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        .lg-body { overflow:auto; padding:6px 16px 22px; -webkit-overflow-scrolling:touch; }
+        .lg-group { margin:16px 2px 8px; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--text-sec); }
+        .lg-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px; }
+        .lg-row { display:flex; align-items:center; gap:10px; padding:7px 9px; border:1px solid var(--border); border-radius:12px; min-width:0; }
+        .lg-sw { flex:none; min-width:46px; height:34px; padding:0 6px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.8rem; border:1px solid rgba(0,0,0,.08); }
+        .lg-mark { flex:none; min-width:46px; display:flex; align-items:center; justify-content:center; }
+        .lg-txt { min-width:0; }
+        .lg-txt b { display:block; font-size:.85rem; font-weight:700; line-height:1.2; }
+        .lg-txt small { display:block; font-size:.72rem; color:var(--text-sec); line-height:1.25; margin-top:1px; }
+        .lg-bars { display:flex; gap:2px; } .lg-bars i { font-style:normal; font-size:.6rem; font-weight:800; color:#fff; background:#15803d; border-radius:4px; padding:3px 5px; }
+        .lg-date { display:flex; flex-direction:column; align-items:center; font-weight:900; font-size:1.2rem; color:#dc2626; line-height:1; } .lg-date small { font-size:.6rem; font-weight:700; }
 /* 10 · Legenda: intestazione chiara come le altre finestre; sul telefono stesso foglio di Opzioni */
 .lg-head { background: var(--bg-card); color: var(--text-main); border-bottom: 1px solid var(--border); padding: 14px 14px 14px 18px; }
 .lg-head > .material-icons-round { width: 40px; height: 40px; border-radius: 12px; background: rgba(29,78,216,.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; }
@@ -5032,6 +5063,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 <button data-sec="reperibilita" onclick="ccGo('reperibilita')"><span class="msym">phone_in_talk</span><span>Report reperibilità</span></button>
                 <button data-sec="ferie" onclick="ccGo('ferie')"><span class="msym">beach_access</span><span>Regole ferie</span></button>
                 <div class="cc-nav-group">Sistema</div>
+                <button data-sec="storico" onclick="ccGo('storico')"><span class="msym">history</span><span>Storico dei cambi</span></button>
                 <button data-sec="dati" onclick="ccGo('dati')"><span class="msym">shield</span><span>Dati e backup</span></button>
                 <button data-sec="impostazioni" onclick="ccGo('impostazioni')"><span class="msym">settings</span><span>Impostazioni</span></button>
             </nav>
@@ -5897,7 +5929,12 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // COORDINATORE: account del coordinatore (invece di "Ospite"). TEST: operatore finto per le prove,
     // con una colonna sua che vede solo chi entra come TEST, fuori da ogni conteggio.
     // Tutti e due si scelgono con la password del coordinatore (chiesta una volta sola su ogni telefono).
-    const COORD_ID = 'COORDINATORE', TEST_OP = 'TEST';
+    const COORD_ID = 'COORDINATORE', TEST_OP = 'TESTER';   // 03/12/2026 (Mat): l'account TEST diventa TESTER, con tutti i permessi
+    // telefoni che erano entrati come TEST: passano a TESTER
+    try { ['infermieri_identity_name'].forEach(k => { if(localStorage.getItem(k) === 'TEST') localStorage.setItem(k, TEST_OP); });
+        if(localStorage.getItem('id_pw_ok_TEST') === '1') localStorage.setItem('id_pw_ok_' + TEST_OP, '1');
+        ['acct118_prova', 'acct118'].forEach(k => { const a = JSON.parse(localStorage.getItem(k) || 'null'); if(a && a.name === 'TEST') { a.name = TEST_OP; localStorage.setItem(k, JSON.stringify(a)); } }); } catch(e) {}
+    function isTester() { return typeof userIdentity !== 'undefined' && userIdentity === TEST_OP; }
     const PW_IDENTITIES = [COORD_ID, TEST_OP];
     const ID_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // password del coordinatore (03/12/2026: una sola, la stessa ovunque)
     function identityPwOk(pw) { return pwMatch(String(pw || '').trim().toLowerCase(), ID_PW_H); }
@@ -6673,7 +6710,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     async function selectIdentity(name) {
         vibrate();
         if(name !== userIdentity && PW_IDENTITIES.includes(name) && !identityPwRemembered(name)) {
-            const ok = await pwAsk({ icon: name === COORD_ID ? 'supervisor_account' : 'science', title: name, text: name === COORD_ID ? 'Account del coordinatore: inserisci la password.' : 'Operatore di prova, fuori da ogni conteggio: inserisci la password.', check: identityPwOk, cancel: true });
+            const ok = await pwAsk({ icon: name === COORD_ID ? 'supervisor_account' : 'science', title: name, text: name === COORD_ID ? 'Account del coordinatore: inserisci la password.' : 'Account tester: tutti i permessi (coordinatore compreso), fuori da ogni conteggio. Inserisci la password.', check: identityPwOk, cancel: true });
             if(!ok) return;
             try { localStorage.setItem('id_pw_ok_' + name, '1'); } catch(e) {}
         }
@@ -6813,7 +6850,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     }
     let richiesteListenerStarted = false;
     function checkIfIAmCoordinator() {
-        isCoordinator = userIdentity === COORD_ID || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
+        if(userIdentity === 'TEST') userIdentity = TEST_OP;
+        isCoordinator = userIdentity === COORD_ID || userIdentity === TEST_OP || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
         if(isCoordinator && !richiesteListenerStarted && fbReady) { richiesteListenerStarted = true; listenIncomingRequests(); }
         if(opNotesVer) { notesAfterChange(); noteNotify(); }
     }
@@ -8176,9 +8214,10 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 { id:'desid', icon:'beach_access', label:'Ferie desiderate', desc:'Scrivi le ferie e i permessi che vorresti, nella tua colonna', color:'#16a34a', run: () => openDesiderate() },
                 { id:'ferie', icon:'tips_and_updates', label:'Quando fare ferie', desc:'Giorni e periodi consigliati per ferie e permessi', color:'#16a34a', run: () => openFerieAdvice() }
             ] },
-            { id:'cal', icon:'calendar_month', label:'Calendario', desc:'Mesi, vista, reperibili, stampa', color: MN_COLORS.cal, children: [
+            { id:'cal', icon:'calendar_month', label:'Calendario', desc:'Mesi, vista, legenda, reperibili, stampa', color: MN_COLORS.cal, children: [
                 { id:'mesi', icon:'date_range', label:'Vai a un mese', desc:'Scegli il mese (anche dell’anno dopo)', color: MN_COLORS.cal, run: () => toggleMonthDropdown() },
                 { id:'calview', icon:'view_day', label:'Vista', desc:'Ora: ' + ({ normale:'tabella', compatta:'compatta', giorni:'giorno per giorno', insieme:'anno intero', excel:'come l’Excel' })[vw] || 'tabella' + ' · scegli tu', color: MN_COLORS.cal, run: () => openCalViewPicker() },
+                { id:'legend', icon:'palette', label:'Legenda colori', desc:'Cosa vuol dire ogni colore e segno', color: MN_COLORS.cal, run: () => openColorLegend() },
                 { id:'replist', icon:'phone_in_talk', label:'Reperibili del mese', desc:'Chi è reperibile in ogni fascia, cessioni comprese', color:'#dc2626', run: () => openRepList() },
                 { id:'print', icon:'print', label:'Stampa del mese', desc:'PDF dei turni per la bacheca', color: MN_COLORS.cal, run: () => printMonthPick() },
                 { id:'phonecal', icon:'phone_iphone', label:'Turni nel calendario del telefono', desc:'I tuoi turni dentro il calendario del telefono, aggiornati da soli', color: MN_COLORS.cal, run: () => openOptionsCal() },
@@ -8438,6 +8477,47 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             processed.push(dataRow);
         }
         return processed;
+    }
+
+    // 03/12/2026 (controllo globale): legenda portata dall'app autisti
+    // ── Legenda dei colori del calendario ──────────────────────────────────
+    // Fatta con gli stessi colori delle caselle (anche quelli cambiati dall'admin e le caselle personalizzate).
+    function openColorLegend() {
+        vibrate();
+        let m = document.getElementById('legend-modal');
+        if(!m) {
+            m = document.createElement('div'); m.id = 'legend-modal';
+            m.onclick = e => { if(e.target === m) closeColorLegend(); };
+            document.body.appendChild(m);
+        }
+        const items = wheelPaletteItems();
+        const row = it => `<div class="lg-row"><span class="lg-sw" style="background:var(${it.colors ? it.colors.bg : '--bg-card'});color:var(${it.colors ? it.colors.fg : '--text-main'})">${esc(it.short)}</span><span class="lg-txt"><b>${esc(it.label)}</b>${it.time ? `<small>${esc(it.time)}</small>` : ''}</span></div>`;
+        const group = (title, arr) => arr.length ? `<div class="lg-group">${title}</div><div class="lg-grid">${arr.map(row).join('')}</div>` : '';
+        const sign = (html, title, txt) => `<div class="lg-row lg-sign"><span class="lg-mark">${html}</span><span class="lg-txt"><b>${title}</b><small>${txt}</small></span></div>`;
+        m.innerHTML = `<div class="lg-card" role="dialog" aria-label="Legenda dei colori">
+            <div class="lg-head"><span class="material-icons-round">palette</span><div><b>Legenda dei colori</b><small>Cosa vuol dire ogni casella del calendario</small></div><button onclick="closeColorLegend()" aria-label="Chiudi"><span class="material-icons-round">close</span></button></div>
+            <div class="lg-body">
+                ${group('Turni', items.filter(i => i.group === 0))}
+                ${group('Diurnisti e turni combinati', items.filter(i => i.group === 1))}
+                ${group('Assenze e permessi', items.filter(i => i.group === 2))}
+                ${group('Caselle personalizzate', items.filter(i => i.group === 3))}
+                <div class="lg-group">Segni nel calendario</div>
+                <div class="lg-grid">
+                    ${sign('<span class="cell" style="display:inline-flex;width:auto;height:auto;padding:2px 6px;cursor:default;box-shadow:none;background:var(--c-M);color:var(--t-M)">MATTINA<span class="rep-r">R</span></span>', 'Reperibile del giorno', 'La R rossa accanto al turno: il titolare della reperibilità (“/R” nel turno).')}
+                    ${sign('<span class="lg-bars"><i>13-20</i><i>20-00</i></span>', 'Fasce di reperibilità', 'Le fasce orarie che quell’infermiere copre.')}
+                    ${sign('<span class="day-staff-counts" style="margin:0"><span class="dsc-m">M<b>4</b></span><span class="dsc-p">P<b>4</b></span></span>', 'Infermieri del giorno', 'Quanti infermieri di mattina (M) e di pomeriggio (P).')}
+                    ${sign('<span class="day-staff-counts" style="margin:0"><span class="dsc-m dsc-alert-3" style="animation:none">M<b>3</b></span></span>', 'Solo 3 nel turno', 'Il numero diventa rosso e lampeggia.')}
+                    ${sign('<span class="day-staff-counts" style="margin:0"><span class="dsc-n">N<b>2</b></span></span>', 'Manca qualcuno di notte', 'Compare solo quando di notte mancano infermieri (N2 = 2 di notte).')}
+                    ${sign('<img src="graziella.jpg" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover">', 'Graziella', 'In quel turno ci sono solo 3 infermieri: toccala!')}
+                    ${sign('<span class="lg-date">7<small>SAB</small></span>', 'Giorno in rosso', 'Sabato, domenica o festivo.')}
+                </div>
+            </div></div>`;
+        m.style.display = 'flex';
+        requestAnimationFrame(() => m.classList.add('open'));
+    }
+    function closeColorLegend() {
+        const m = document.getElementById('legend-modal'); if(!m) return;
+        m.classList.remove('open'); setTimeout(() => { m.style.display = 'none'; }, 200);
     }
 
     function closeWelcomeModal() {
@@ -9597,7 +9677,9 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             ${swOff('showTimesD', 'Orari dei diurnisti', 'Gli orari sotto i turni da diurnista (mattina e pomeriggio in minuscolo).')}
             ${sw('showRepBars', 'Fasce di reperibilità', 'Le barre verdi e rosse delle fasce sotto i turni.')}
             ${sw('highlightMe', 'Evidenzia la mia colonna', 'Colora leggermente la tua colonna per trovarla subito.')}
-            ${sw('myColFirst', 'La mia colonna per prima', named ? 'I tuoi turni sempre nella prima colonna, accanto alla data.' : 'Disponibile dopo aver scelto chi sei.')}`)}
+            ${sw('myColFirst', 'La mia colonna per prima', named ? 'I tuoi turni sempre nella prima colonna, accanto alla data.' : 'Disponibile dopo aver scelto chi sei.')}
+            <div class="option-item"><div class="opt-txt"><span>Legenda dei colori</span><small>Cosa vuol dire ogni colore e ogni segno.</small></div>
+                <button class="btn-change-identity" onclick="closeOptionsModal();setTimeout(openColorLegend,220)"><span class="material-icons-round" style="font-size:16px">palette</span> APRI</button></div>`)}
 
             ${card('calendar_month', 'Calendario', 'Come si apre e cosa mostra', `
             <div class="opt-block"><div class="opt-txt"><span>All’apertura mostra</span><small>La schermata con cui parte l’app.</small></div>
@@ -11498,7 +11580,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(st.dataSource !== 'firebase') return null;
         const year = SHIFT_YEAR, removed = oc.removed || {};
         const names = (Array.isArray(oc.baseNames) ? oc.baseNames : []).concat((Array.isArray(oc.added) ? oc.added : []).map(o => o && o.name))
-            .filter(n => n && !removed[n] && !['TEST', 'COORDINATORE'].includes(String(n).trim().toUpperCase()));
+            .filter(n => n && !removed[n] && !['TEST', 'TESTER', 'COORDINATORE'].includes(String(n).trim().toUpperCase()));
         const grid = buildBlankYearData(year, [...new Set(names.map(n => String(n).trim().toUpperCase()))], NEXT_YEAR_MONTHS);
         const repDoc = await autFbDoc(db, 'reperibilita').catch(() => null), rep = repDoc && repDoc.exists ? (repDoc.data().turni || {}) : {};
         const docs = await Promise.all(Array.from({ length: 12 }, (_, m) => autFbDoc(db, monthDocName(year, m)).catch(() => null)));
@@ -15108,7 +15190,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             const n = 0;   // il promemoria "riporta su Excel" non serve più
             ccToast(n ? `Salvato. Ricorda di riportare ${n} ${n===1?'modifica':'modifiche'} su Excel.` : 'Salvato: le modifiche sono visibili a tutti.');
         }
-        maybeDailySnapshot(); publishSaldiSoon();
+        logInvalidateToday(); maybeDailySnapshot(); publishSaldiSoon();
         return true;
     }
     function markLastSave() { try { localStorage.setItem('coord_last_save_' + DATA_NS, new Date().toISOString()); } catch(e) {} }
@@ -15294,13 +15376,71 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 
     // ── Storico delle modifiche ─────────────────────────────────────────────
     let ccLogCache = [];
+    const logDayCache = {};   // "AAAA-MM-GG" -> { at, list }: i giorni passati si leggono una volta sola
     async function loadRecentLogs(days) {
-        const out = [];
+        const today = ymd(new Date()), jobs = [];
         for(let i = 0; i < days; i++) {
-            const dt = new Date(); dt.setDate(dt.getDate() - i);
-            try { const d = await cfgRef('log_' + ymd(dt)).get(); if(d.exists) Object.entries(d.data().entries || {}).forEach(([id, e]) => out.push(Object.assign({ id }, e))); } catch(e) {}
+            const dt = new Date(); dt.setDate(dt.getDate() - i); const day = ymd(dt);
+            const c = logDayCache[day];
+            if(c && (day !== today || Date.now() - c.at < 30000)) { jobs.push(Promise.resolve(c.list)); continue; }
+            jobs.push(cfgRef('log_' + day).get().then(d => {
+                const list = d.exists ? Object.entries(d.data().entries || {}).map(([id, e]) => Object.assign({ id }, e)) : [];
+                logDayCache[day] = { at: Date.now(), list }; return list;
+            }).catch(() => []));
         }
+        const out = [].concat(...(await Promise.all(jobs)));
         return out.sort((a, b) => (b.t || '').localeCompare(a.t || ''));
+    }
+    function logInvalidateToday() { delete logDayCache[ymd(new Date())]; }
+    // ── Sezione "Storico dei cambi" dell'Area Coordinatore ──────────────────
+    let histDays = 7, histWho = '', histQuery = '';
+    function histMatches(e) {
+        if(histWho) {
+            const d = drivers.find(x => x.originalName === histWho), nm = (d ? d.name : histWho).toUpperCase();
+            const hit = (e.items || []).some(it => (it.k === 'cell' && it.key.startsWith(histWho + '__')) || describeLogItem(it).toUpperCase().includes(nm)) || (e.note || '').toUpperCase().includes(nm);
+            if(!hit) return false;
+        }
+        if(histQuery) {
+            const q = histQuery.toUpperCase();
+            const txt = [e.who, e.note].concat((e.items || []).map(describeLogItem)).join(' ').toUpperCase();
+            if(!txt.includes(q)) return false;
+        }
+        return true;
+    }
+    function histSet(k, v) { if(k === 'days') histDays = +v; else if(k === 'who') histWho = v; else histQuery = v; renderCcHistory(k === 'q'); }
+    let histQueryTimer = null;
+    function histQueryInput(v) { clearTimeout(histQueryTimer); histQueryTimer = setTimeout(() => histSet('q', v), 300); }
+    async function renderCcHistory(keepForm) {
+        const main = document.getElementById('cc-main');
+        if(!keepForm || !document.getElementById('hist-list')) {
+            const ops = drivers.filter(d => !d.removed && !d.test).map(d => `<option value="${esc(d.originalName)}" ${histWho === d.originalName ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
+            main.innerHTML = `
+                <div class="cc-panel"><div class="cc-panel-body">
+                    <div class="cc-inline-form hist-form">
+                        <label class="cc-field">Periodo<select class="cc-input" onchange="histSet('days', this.value)">${[[7, 'Ultimi 7 giorni'], [30, 'Ultimi 30 giorni'], [90, 'Ultimi 3 mesi']].map(([v, l]) => `<option value="${v}" ${histDays === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+                        <label class="cc-field">Infermiere<select class="cc-input" onchange="histSet('who', this.value)"><option value="">Tutti</option>${ops}</select></label>
+                        <label class="cc-field hist-q">Cerca<input class="cc-input" type="search" placeholder="es. ferie, notte, ROSSI, 12/11" value="${esc(histQuery)}" oninput="histQueryInput(this.value)"></label>
+                    </div>
+                    <p class="cc-note" style="margin-top:10px">Ogni salvataggio resta qui con chi l’ha fatto e da quale dispositivo. “Annulla” rimette i valori di prima come modifiche da salvare: le controlli e premi Salva.</p>
+                </div></div>
+                <div class="cc-panel"><div class="cc-panel-body" id="hist-list"><p class="cc-note">Carico…</p></div></div>`;
+        }
+        const list = await loadRecentLogs(histDays);
+        ccLogCache = list;
+        const el = document.getElementById('hist-list'); if(!el || ccSection !== 'storico') return;
+        const shown = list.map((e, i) => ({ e, i })).filter(x => histMatches(x.e));
+        if(!shown.length) { el.innerHTML = `<p class="cc-note">${list.length ? 'Nessun cambio con questi filtri.' : 'Nessun cambio salvato in questo periodo.'}</p>`; return; }
+        const dayLbl = iso => { const d = new Date(iso), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+            return ymd(d) === ymd(t) ? 'Oggi' : ymd(d) === ymd(y) ? 'Ieri' : d.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' }); };
+        let html = '', lastDay = '';
+        shown.slice(0, 300).forEach(({ e, i }) => {
+            const day = dayLbl(e.t);
+            if(day !== lastDay) { html += `${lastDay ? '</ul>' : ''}<div class="hist-day">${esc(day)}</div><ul class="cc-list dat-log">`; lastDay = day; }
+            const [who, dev] = String(e.who || '').split(' \u00b7 ');
+            const its = e.items || [];
+            html += `<li><span class="hist-time">${esc(new Date(e.t).toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' }))}</span><span class="cc-grow"><b style="font-weight:600">${esc(who || '')}</b>${dev ? ` <small style="display:inline">· ${esc(dev)}</small>` : ''}${e.note ? `<small>${esc(e.note)}</small>` : ''}${its.slice(0, 8).map(it => `<small>${esc(describeLogItem(it))}</small>`).join('')}${its.length > 8 ? `<small>… e altre ${its.length - 8}</small>` : ''}</span>${its.length ? `<button class="cc-btn sm" onclick="revertLogEntry(${i})"><span class="msym">undo</span>Annulla</button>` : ''}</li>`;
+        });
+        el.innerHTML = html + '</ul>' + (shown.length > 300 ? `<p class="cc-note">Mostrati i 300 cambi più recenti: restringi il periodo o cerca.</p>` : '');
     }
     function describeLogItem(it) {
         const val = v => v ? (v.v !== undefined ? (describeOverrideValue(v) || '—') : repDisplayName(v)) : '—';
@@ -15612,7 +15752,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 </div>
             </div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Copie automatiche</h3><span class="cc-hint">una al giorno, ultime 14</span></div><div class="cc-panel-body" id="dat-snaps"><p class="cc-note">Carico…</p></div></div>
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Storico modifiche</h3><span class="cc-hint">ultimi 7 giorni</span></div><div class="cc-panel-body" id="dat-log"><p class="cc-note">Carico…</p></div></div>
+            <div class="cc-panel"><div class="cc-panel-head"><h3>Storico dei cambi</h3></div><div class="cc-panel-body"><p class="cc-note" style="margin-bottom:12px">Chi ha cambiato cosa e quando, fino a 3 mesi indietro, con la ricerca per infermiere e il pulsante Annulla.</p><button class="cc-btn" onclick="ccGo('storico')"><span class="msym">history</span>Apri lo storico dei cambi</button></div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Origine dei turni e anni</h3></div><div class="cc-panel-body">
                 ${ccSourcePanelHtml()}
                 ${dataSourceMode === 'firebase' ? `<div style="margin-top:14px"><div class="cc-inline-form">
@@ -15628,11 +15768,6 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         listSnapshots().then(list => {
             const el = document.getElementById('dat-snaps'); if(!el) return;
             el.innerHTML = list.length ? `<ul class="cc-list">${list.map(sn => `<li><span class="msym">backup</span><span class="cc-grow">${esc(fmt(sn.createdAt))}<small>${esc({ daily:'copia giornaliera', manuale:'copia manuale' }[sn.kind] || (sn.kind || '').replace(/-/g, ' '))} · ${Math.round((sn.size || 0) / 1024)} KB</small></span><button class="cc-btn sm" onclick="downloadSnapshot('${sn.id}')" title="Scarica"><span class="msym">download</span></button><button class="cc-btn sm danger" onclick="restoreSnapshot('${sn.id}')"><span class="msym">restore</span>Ripristina</button></li>`).join('')}</ul>` : `<p class="cc-note">Ancora nessuna copia: la prima si crea oggi.</p>`;
-        });
-        loadRecentLogs(7).then(list => {
-            ccLogCache = list;
-            const el = document.getElementById('dat-log'); if(!el) return;
-            el.innerHTML = list.length ? `<ul class="cc-list dat-log">${list.slice(0, 60).map((e, i) => `<li><span class="cc-grow"><b style="font-weight:600">${esc(fmt(e.t))}</b> · ${esc(e.who || '')}${e.note ? `<small>${esc(e.note)}</small>` : ''}${(e.items || []).slice(0, 6).map(it => `<small>${esc(describeLogItem(it))}</small>`).join('')}${(e.items || []).length > 6 ? `<small>… e altre ${(e.items || []).length - 6}</small>` : ''}</span>${(e.items || []).length ? `<button class="cc-btn sm" onclick="revertLogEntry(${i})"><span class="msym">undo</span>Annulla</button>` : ''}</li>`).join('')}</ul>` : `<p class="cc-note">Nessuna modifica salvata negli ultimi 7 giorni.</p>`;
         });
     }
 
@@ -15674,8 +15809,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         updateCoordExitBtn();
         if(opNotesVer) notesAfterChange();   // le note degli operatori si vedono solo da coordinatore
     }
-    function isCoordLoggedIn() { try { return sessionStorage.getItem(COORD_SESSION_KEY) === coordToken('coord-ok-v2'); } catch(e) { return false; } }
-    function updateCoordExitBtn() { document.body.classList.toggle('coord-session', isCoordLoggedIn()); }
+    function isCoordLoggedIn() { if(isTester()) return true; try { return sessionStorage.getItem(COORD_SESSION_KEY) === coordToken('coord-ok-v2'); } catch(e) { return false; } }
+    function updateCoordExitBtn() { document.body.classList.toggle('coord-session', isCoordLoggedIn()); document.body.classList.toggle('is-tester', typeof isTester === 'function' && isTester()); }
     document.addEventListener('DOMContentLoaded', updateCoordExitBtn);
     // Pulsante rosso nella barra: esce subito (chiedendo prima delle modifiche non salvate).
     // Pulsante "Modifica turni" nella barra: apre subito il calendario in modifica
@@ -15724,6 +15859,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             for(let r=1; r<data.length; r++) data[r].push({ v:"", subV:"", supV:"" });
         });
         // colonna dell'operatore di prova TEST (sempre in fondo, non sta nelle impostazioni condivise)
+        const oldT = header.indexOf('TEST'); if(oldT >= 3 && !header.includes(TEST_OP)) header[oldT] = TEST_OP;   // vecchio nome
         if(!header.includes(TEST_OP)) { header.push(TEST_OP); for(let r=1; r<data.length; r++) data[r].push({ v:"", subV:"", supV:"" }); }
         return data;
     }
@@ -15858,7 +15994,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         reperibilita: { title:'Report reperibilità', sub:'Ore di reperibilità di ogni operatore, giorno per giorno, per l’ufficio personale.' },
         ferie:        { title:'Regole ferie e permessi', sub:'Quante persone in ferie insieme, assenze incompatibili e periodi bloccati: gli operatori vedono i periodi consigliati.' },
         riportare:    { title:'Da riportare su Excel', sub:'Modifiche fatte nell\u2019app che vanno inserite anche nel file infermieri.xlsx.' },
-        dati:         { title:'Dati e backup', sub:'Protezione dei turni: backup, copie automatiche, storico delle modifiche, anni e origine dei dati.' },
+        storico:      { title:'Storico dei cambi', sub:'Chi ha cambiato cosa e quando: turni, reperibilità e impostazioni, con la possibilità di annullare.' },
+        dati:         { title:'Dati e backup', sub:'Protezione dei turni: backup, copie automatiche, anni e origine dei dati.' },
         impostazioni: { title:'Impostazioni', sub:'Coordinatore designato, consigli sulle ore, ruota e sessione.' }
     };
     function ccGo(section) {
@@ -15879,7 +16016,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function ccRenderSection() {
         const main = document.getElementById('cc-main'); if(!main) return;
         if(!finalData.length) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Sto caricando il file dei turni…</div>`; return; }
-        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, importa:renderCcImport, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, automatiche:renderCcAuto, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, riportare:renderCcSync, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
+        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, importa:renderCcImport, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, automatiche:renderCcAuto, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, riportare:renderCcSync, storico:renderCcHistory, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
         ccUpdateNavCounts();
     }
     function ccRefreshIfOpen() {
@@ -20128,7 +20265,7 @@ function chatNew() { chatPick = {}; chatView = 'new'; chatRender(); }
 function chatAddPeople() { chatPick = {}; chatMenu = false; chatView = 'add'; chatRender(); }
 function chatPeople() {
     const seen = new Set(), out = [];
-    (drivers || []).forEach(d => { const k = String(d.originalName || d.name || '').toUpperCase(); if(!k || d.hidden || seen.has(k) || k === 'OSPITE' || k === 'TEST' || (typeof TEST_OP !== 'undefined' && k === String(TEST_OP).toUpperCase())) return; seen.add(k); out.push({ k, n: d.name || k }); });
+    (drivers || []).forEach(d => { const k = String(d.originalName || d.name || '').toUpperCase(); if(!k || d.hidden || seen.has(k) || k === 'OSPITE' || k === 'TEST' || k === 'TESTER' || (typeof TEST_OP !== 'undefined' && k === String(TEST_OP).toUpperCase())) return; seen.add(k); out.push({ k, n: d.name || k }); });
     out.sort((a, b) => a.n.localeCompare(b.n, 'it'));
     out.unshift({ k: 'COORD', n: 'Coordinatore' });
     return out;
@@ -20651,10 +20788,10 @@ function mobStyle() {
 .mob-w i { color:var(--text-sec); font-style:normal; font-weight:600; }
 .mob-c em { display:block; margin-top:3px; font-style:normal; font-weight:800; font-size:10px; line-height:1.15; }
 #mob-modal .mob-c.mine { box-shadow:inset 0 0 0 2px #2563eb; }
-#mob-modal .mob-c.vol { background:#dcfce7; } .mob-c.vol .mob-vol { color:#15803d; }
-#mob-modal .mob-c.ced { background:#fee2e2; } .mob-c.ced .mob-ced { color:#b91c1c; text-transform:uppercase; }
-#mob-modal .mob-c.ced.vol { background:linear-gradient(180deg,#fee2e2 55%,#dcfce7 55%); }
-.mob-c.iv .mob-vol { color:#166534; }
+#mob-modal .mob-c.vol { background:color-mix(in srgb, #22c55e 22%, transparent); } .mob-c.vol .mob-vol { color:#16a34a; }
+#mob-modal .mob-c.ced { background:color-mix(in srgb, #ef4444 20%, transparent); } .mob-c.ced .mob-ced { color:#dc2626; text-transform:uppercase; }
+#mob-modal .mob-c.ced.vol { background:linear-gradient(180deg,color-mix(in srgb, #ef4444 20%, transparent) 55%,color-mix(in srgb, #22c55e 22%, transparent) 55%); }
+.mob-c.iv .mob-vol { color:#15803d; }
 .mob-c.sel { outline:3px solid #f59e0b; outline-offset:-1px; }
 .mob-sheet { position:absolute; left:0; right:0; bottom:0; z-index:5; background:var(--bg-card); border-top:1px solid var(--border); border-radius:16px 16px 0 0; box-shadow:0 -12px 30px -12px rgba(15,23,42,.45); padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px)); }
 .mob-sh-h { display:flex; align-items:center; gap:8px; } .mob-sh-h b { flex:1; font-size:15px; text-transform:capitalize; }
@@ -21949,7 +22086,7 @@ function moChatThanks(holder, k, kind) {
     const avKind = n => { try { return notifKind(n); } catch (e) { return 'altro'; } };
     const avK = n => (typeof NT_KINDS !== 'undefined' && NT_KINDS[avKind(n)]) || { icon: 'notifications', color: '#64748b', title: 'Avviso' };
     const avTs = n => { try { return getNotifTs(n); } catch (e) { return n.ts || Date.now(); } };
-    const avPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+    const avPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h || '').replace(/<br\s*\/?>/gi, ' · '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
     const avDetailHtml = n => n.detail !== undefined ? esc(n.detail) : (n.text || '');
     const avSnippet = n => { const t = avPlain(avDetailHtml(n)); const l = (n.items || []).map(i => i.label + ' ' + i.value).join(' · '); return [t, l].filter(Boolean).join(' · '); };
     const avTitle = n => n.title || avK(n).title;
@@ -22689,7 +22826,7 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
                     ${T.k === 'man' ? '<span class="au-pill">a mano</span>' : `<label class="cc-switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="auToggle('${T.t}', this.checked)"><span></span></label>`}</div>`; }).join('')}</div>`;
             body = `<div class="au-intro"><span class="material-icons-round">bolt</span><div><b>Spunta le richieste che vuoi far passare da sole.</b> Quando un collega ne manda una dal portale entra subito nei turni, senza aspettare te. <b>Ogni volta ti arriva la conferma</b> (avviso nell’app e notifica sul telefono) e puoi annullarla con un tocco.</div></div>
                 ${grp('rep', 'Reperibilità e cambi', 'Sono scambi fra due colleghi: le ore non cambiano.')}
-                ${grp('abs', 'Ferie e permessi', 'Passano da sole solo se va tutto bene: <b>non</b> passano se superano le spettanze, se quel giorno c’è già un’altra assenza o se lasciano un turno con meno ambulanze del minimo. In quel caso ti arriva l’avviso e la inserisci tu. Nei giorni di riposo la casella resta com’è.' + (AU_NURSES ? ' <b>Serve il consenso della caposala</b>: se nella richiesta c’è “no”, resta a te.' : ' <b>Serve prima il consenso</b> della figura di coordinamento nel portale: finché è “in attesa” la richiesta aspetta, appena diventa “sì” passa da sola; se è “no” resta a te.'))}
+                ${grp('abs', 'Ferie e permessi', 'Passano da sole solo se va tutto bene: <b>non</b> passano se superano le spettanze, se quel giorno c’è già un’altra assenza o se lasciano un turno con meno ' + (AU_NURSES ? 'infermieri' : 'ambulanze') + ' del minimo. In quel caso ti arriva l’avviso e la inserisci tu. Nei giorni di riposo la casella resta com’è.' + (AU_NURSES ? ' <b>Serve il consenso della caposala</b>: se nella richiesta c’è “no”, resta a te.' : ' <b>Serve prima il consenso</b> della figura di coordinamento nel portale: finché è “in attesa” la richiesta aspetta, appena diventa “sì” passa da sola; se è “no” resta a te.'))}
                 ${grp('man', 'Sempre a mano', '')}
                 <div class="cc-legend"><span>Accendendo una spunta passano da sole solo le richieste che arrivano da quel momento: quelle già arrivate le trovi in “Da inserire”. Le inserisce il telefono del coordinatore appena le vede, oppure il motore su GitHub entro mezz’ora anche ad app chiusa.</span></div>`;
         } else if(auTab === 'fatte') {
