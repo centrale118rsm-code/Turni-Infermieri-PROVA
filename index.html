@@ -728,6 +728,7 @@
         .spl-tag { position:relative; align-self:flex-start; margin-top:14px; display:flex; font-weight:900; font-size:14px; letter-spacing:.1em; text-transform:uppercase; transform:skewX(-8deg); }
         .spl-tag span { padding:8px 12px; background:#fff; color:#8a0018; }
         .spl-tag span + span { background:#ffd400; color:#111; }
+        .spl-ver { position:relative; margin-top:16px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.7); }   /* versione dell'app sotto il nome (03/12, Mat): aggiornarla a ogni pubblicazione */
         #loader #manual-upload { position:relative; z-index:1; margin:auto 0; text-align:center; }
         #loader #manual-upload p { color:#fff !important; }
         @media (min-width:900px) { #loader { padding:44px 64px; } .spl-ecg { margin-left:-64px; width:calc(100% + 128px); height:120px; } }
@@ -4106,6 +4107,17 @@ body:not(.cal-compact) #main-table tr.today .td-date .day-staff-counts { display
 #main-table tbody tr.today.week-end > td.td-date { background-image: linear-gradient(180deg, #fb923c, #ea580c), linear-gradient(180deg, var(--wk-gap-a), var(--wk-gap-b)) !important; background-size: 100% calc(100% - 14px), 100% 14px !important; background-position: top, bottom !important; background-repeat: no-repeat !important; }
 #main-table tbody tr.we-fest.week-end > td.td-date { background-color: #dc2626 !important; }
 /* Mia pagina: riga delle ore (revisione 2/12) */
+.me-oggi h4 { display:flex; align-items:center; }
+.me-oggi .mo-tabs { margin-left:auto; display:flex; gap:4px; }
+.me-oggi .mo-tabs button { border:1px solid var(--border, #cbd5e1); background:transparent; color:var(--text-sec); font:700 12px/1 'Plus Jakarta Sans',sans-serif; padding:6px 10px; border-radius:999px; cursor:pointer; }
+.me-oggi .mo-tabs button.on { background:#2563eb; border-color:#2563eb; color:#fff; }
+.me-oggi .mo-day { display:block; margin:-4px 0 8px; color:var(--text-sec); font-weight:600; text-transform:capitalize; }
+.me-oggi .mo-row { display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid color-mix(in srgb, var(--text-sec) 18%, transparent); line-height:1.35; }
+.me-oggi .mo-row b { flex:none; width:92px; font-size:13px; padding:3px 0; text-align:center; border-radius:6px; color:#fff; }
+.me-oggi .mo-M b { background:#2563eb; } .me-oggi .mo-P b { background:#7c3aed; } .me-oggi .mo-N b { background:#1e3a8a; }
+.me-oggi .mo-row span { font-size:15px; font-weight:600; color:var(--text-main); }
+.me-oggi .mo-row em { font-style:normal; font-weight:900; text-decoration:underline; }
+.me-oggi .mo-row i, .me-oggi .mo-none { color:var(--text-sec); font-style:normal; }
 .me-ore { display:flex; align-items:center; gap:12px; cursor:pointer; padding:14px 16px !important; }
 .me-ore > .material-icons-round:first-child { font-size:28px; color:#16a34a; }
 .me-ore.low > .material-icons-round:first-child { color:#dc2626; }
@@ -4596,6 +4608,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         <h1 class="spl-name" id="splash-welcome-title">Turni Infermieri</h1>
         <svg class="spl-ecg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/><path class="l" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/></svg>
         <div class="spl-tag"><span id="splash-welcome-sub">Centrale 118</span><span>2026</span></div>
+        <div class="spl-ver" id="splash-ver">Versione 2026.12.03</div>
     </div>
     <div id="manual-upload">
         <p style="color:#ef4444;font-weight:bold;font-size:1.1rem;margin-bottom:10px">⚠️ File automatico non trovato</p>
@@ -9578,7 +9591,6 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 ${seg('theme', [['light', 'Chiaro', 'light_mode'], ['dark', 'Scuro', 'dark_mode'], ['auto', 'Automatico', 'brightness_auto']])}</div>
             ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : IS_ANDROID_PHONE ? ' · consigliata sui telefoni' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
             ${sw('bigText', 'Scritte più grandi', 'Nelle finestre (Mia pagina, conteggi, menu, chat, richieste…) le scritte piccole diventano più grandi e più facili da leggere. Per il calendario c’è “Grandezza del testo” qui sopra.')}
-            ${sw('ticker', 'Striscia dei turni di oggi', 'In alto, sotto la barra: chi fa mattina, pomeriggio e notte oggi.')}
             ${sw('haptics', 'Vibrazione al tocco', 'Una breve vibrazione quando tocchi i pulsanti.')}`)}
 
             ${card('notifications', 'Notifiche', named ? 'Gli avvisi che arrivano sul tuo telefono' : 'Solo per chi ha scelto il suo nome', `
@@ -14068,16 +14080,12 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             return `<div class="me4-row"><div class="me4-top"><span>${r.l}</span><b style="color:${left < 0 ? '#dc2626' : r.c}">${left < 0 ? '+' + (-left) + ' oltre' : 'restano ' + left + ' ' + unit}</b></div>
                 <div class="me4-bar" style="background:color-mix(in srgb, ${col} 18%, transparent)"><i style="width:${pc(r.u - res)}%;background:${col}"></i>${res ? `<i style="width:${pc(res)}%;background:#f97316"></i>` : ''}</div>
                 <small>${r.u}${r.h ? ' ore' : ''} su ${r.m}: ${r.done === r.u ? 'tutti fatti' : `${r.done} fatti, <b>${Math.round((r.u - r.done) * 100) / 100} in programma</b>`}${res ? ` · <em>${res} residue nel ${SHIFT_YEAR + 1}</em>` : ''}${r.note ? ` · ${r.note}` : ''}</small></div>`; };
-        // revisione 2/12: le ore (credito o debito ad oggi) anche qui, con un tocco si apre il dettaglio
-        const bal = computeDriverBalance(d.idx), balOk = bal >= 0;
-        const oreCard = `<div class="me-card me2-card me-ore ${balOk ? 'ok' : 'low'}" onclick="closeMyPage();setTimeout(()=>{openHoursModal();setTimeout(()=>openHoursDetail(${d.idx}),300);},260)" role="button">
-                <span class="material-icons-round">${balOk ? 'trending_up' : 'trending_down'}</span>
-                <div><small>Le mie ore ad oggi</small><b>${balOk ? 'In credito' : 'In debito'} di ${formatHM(Math.abs(bal))}</b></div>
-                <span class="material-icons-round me-ore-go">chevron_right</span></div>`;
+        // 03/12 (Mat): via "Le mie ore" da qui; al loro posto chi è in turno oggi (e domani), con i nomi interi
+        const oggiCard = `<div class="me-card me2-card me-oggi" id="me-oggi">${meOggiHtml(0)}</div>`;
         const extra = [['Malattia', ab.counts.m], ['Recuperi', ab.counts.r], ['Festivi non lavorati', ab.counts.nl]].filter(x => x[1]);
         body.innerHTML = `
             <div class="me2-head"><b>${esc(d.name)}</b><small>${today.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small></div>
-            ${oreCard}
+            ${oggiCard}
             <div class="me-card me2-card"><h4><span class="material-icons-round">beach_access</span>Le mie assenze ${SHIFT_YEAR}</h4>
                 <div class="me4-list">${rows.map(absRow).join('')}</div>
                 ${extra.length ? `<div class="me2-extra">${extra.map(x => `<span>${x[0]} <b>${x[1]}</b> ${x[1] === 1 ? 'giorno' : 'giorni'}</span>`).join('')}</div>` : ''}
@@ -19615,6 +19623,9 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
     }
     function asBuildTicker() {
         const bar = document.getElementById('as-ticker'); if(!bar) return;
+        // 03/12 (Mat): la striscia in alto è tolta (con i nomi abbreviati non si capiva). Chi è in turno oggi
+        // ora si vede in La mia pagina, con i nomi interi (meOggiHtml).
+        bar.style.display = 'none'; bar.innerHTML = ''; document.body.classList.remove('as-has-ticker'); return;
         const show = prefs.ticker !== false && !coordEditModeActive && finalData.length > 1;
         const t = new Date(); t.setHours(0, 0, 0, 0);
         const dd = show ? buildDaysIndex().find(x => x.date.getTime() === t.getTime()) : null;
@@ -19631,6 +19642,19 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         const tries = [html('long', cap), html('short', cap), html('short', n => short[n] || cap(n))];
         for(const h of tries) { bar.innerHTML = h; const f = bar.firstChild; f.classList.add('measure'); const fits = f.scrollWidth <= f.clientWidth + 1; f.classList.remove('measure'); if(fits) break; }
     }
+    // Chi è in turno in un giorno (0 = oggi, 1 = domani), con i nomi interi: card in La mia pagina (03/12, Mat)
+    function meOggiHtml(off) {
+        const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + off);
+        const dd = finalData.length > 1 ? buildDaysIndex().find(x => x.date.getTime() === t.getTime()) : null;
+        const by = { M: [], P: [], N: [] }, me = (typeof userIdentity !== 'undefined' && userIdentity) ? String(userIdentity).toUpperCase() : '';
+        if(dd) drivers.filter(d => !d.hidden && !d.test).forEach(d => { const c = workCode(dd.rowIdx, d.idx), n = d.name.toUpperCase(); if(c === 'M' || c === 'm' || c === 'M+N') by.M.push(n); if(c === 'P' || c === 'p') by.P.push(n); if(c === 'N' || c === 'M+N') by.N.push(n); });
+        const cap = n => n.toLowerCase().replace(/(^|[\s'])\S/g, c => c.toUpperCase());
+        const rows = [['M', 'Mattina'], ['P', 'Pomeriggio'], ['N', 'Notte']].map(([k, l]) => `<div class="mo-row mo-${k}"><b>${l}</b><span>${by[k].length ? by[k].map(n => n === me ? `<em>${esc(cap(n))}</em>` : esc(cap(n))).join(', ') : '<i>nessuno</i>'}</span></div>`).join('');
+        const tab = (o, l) => `<button type="button" class="${o === off ? 'on' : ''}" onclick="event.stopPropagation();document.getElementById('me-oggi').innerHTML=meOggiHtml(${o})">${l}</button>`;
+        return `<h4><span class="material-icons-round">groups</span>In turno ${off ? 'domani' : 'oggi'}<span class="mo-tabs">${tab(0, 'Oggi')}${tab(1, 'Domani')}</span></h4>
+            <small class="mo-day">${t.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small>${dd ? rows : '<p class="mo-none">Turni di questo giorno non disponibili.</p>'}`;
+    }
+    window.meOggiHtml = meOggiHtml;
     let asTickerRz = null;
     window.addEventListener('resize', () => { clearTimeout(asTickerRz); asTickerRz = setTimeout(() => { try { if(document.body.classList.contains('as-has-ticker')) asBuildTicker(); } catch(e) {} }, 200); });
 </script>
