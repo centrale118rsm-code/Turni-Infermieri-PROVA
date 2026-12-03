@@ -5897,7 +5897,12 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // COORDINATORE: account del coordinatore (invece di "Ospite"). TEST: operatore finto per le prove,
     // con una colonna sua che vede solo chi entra come TEST, fuori da ogni conteggio.
     // Tutti e due si scelgono con la password del coordinatore (chiesta una volta sola su ogni telefono).
-    const COORD_ID = 'COORDINATORE', TEST_OP = 'TEST';
+    const COORD_ID = 'COORDINATORE', TEST_OP = 'TESTER';   // 03/12/2026 (Mat): l'account TEST diventa TESTER, con tutti i permessi
+    // telefoni che erano entrati come TEST: passano a TESTER
+    try { ['infermieri_identity_name'].forEach(k => { if(localStorage.getItem(k) === 'TEST') localStorage.setItem(k, TEST_OP); });
+        if(localStorage.getItem('id_pw_ok_TEST') === '1') localStorage.setItem('id_pw_ok_' + TEST_OP, '1');
+        ['acct118_prova', 'acct118'].forEach(k => { const a = JSON.parse(localStorage.getItem(k) || 'null'); if(a && a.name === 'TEST') { a.name = TEST_OP; localStorage.setItem(k, JSON.stringify(a)); } }); } catch(e) {}
+    function isTester() { return typeof userIdentity !== 'undefined' && userIdentity === TEST_OP; }
     const PW_IDENTITIES = [COORD_ID, TEST_OP];
     const ID_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // password del coordinatore (03/12/2026: una sola, la stessa ovunque)
     function identityPwOk(pw) { return pwMatch(String(pw || '').trim().toLowerCase(), ID_PW_H); }
@@ -6673,7 +6678,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     async function selectIdentity(name) {
         vibrate();
         if(name !== userIdentity && PW_IDENTITIES.includes(name) && !identityPwRemembered(name)) {
-            const ok = await pwAsk({ icon: name === COORD_ID ? 'supervisor_account' : 'science', title: name, text: name === COORD_ID ? 'Account del coordinatore: inserisci la password.' : 'Operatore di prova, fuori da ogni conteggio: inserisci la password.', check: identityPwOk, cancel: true });
+            const ok = await pwAsk({ icon: name === COORD_ID ? 'supervisor_account' : 'science', title: name, text: name === COORD_ID ? 'Account del coordinatore: inserisci la password.' : 'Account tester: tutti i permessi (coordinatore compreso), fuori da ogni conteggio. Inserisci la password.', check: identityPwOk, cancel: true });
             if(!ok) return;
             try { localStorage.setItem('id_pw_ok_' + name, '1'); } catch(e) {}
         }
@@ -6813,7 +6818,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     }
     let richiesteListenerStarted = false;
     function checkIfIAmCoordinator() {
-        isCoordinator = userIdentity === COORD_ID || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
+        if(userIdentity === 'TEST') userIdentity = TEST_OP;
+        isCoordinator = userIdentity === COORD_ID || userIdentity === TEST_OP || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
         if(isCoordinator && !richiesteListenerStarted && fbReady) { richiesteListenerStarted = true; listenIncomingRequests(); }
         if(opNotesVer) { notesAfterChange(); noteNotify(); }
     }
@@ -11498,7 +11504,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(st.dataSource !== 'firebase') return null;
         const year = SHIFT_YEAR, removed = oc.removed || {};
         const names = (Array.isArray(oc.baseNames) ? oc.baseNames : []).concat((Array.isArray(oc.added) ? oc.added : []).map(o => o && o.name))
-            .filter(n => n && !removed[n] && !['TEST', 'COORDINATORE'].includes(String(n).trim().toUpperCase()));
+            .filter(n => n && !removed[n] && !['TEST', 'TESTER', 'COORDINATORE'].includes(String(n).trim().toUpperCase()));
         const grid = buildBlankYearData(year, [...new Set(names.map(n => String(n).trim().toUpperCase()))], NEXT_YEAR_MONTHS);
         const repDoc = await autFbDoc(db, 'reperibilita').catch(() => null), rep = repDoc && repDoc.exists ? (repDoc.data().turni || {}) : {};
         const docs = await Promise.all(Array.from({ length: 12 }, (_, m) => autFbDoc(db, monthDocName(year, m)).catch(() => null)));
@@ -15674,7 +15680,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         updateCoordExitBtn();
         if(opNotesVer) notesAfterChange();   // le note degli operatori si vedono solo da coordinatore
     }
-    function isCoordLoggedIn() { try { return sessionStorage.getItem(COORD_SESSION_KEY) === coordToken('coord-ok-v2'); } catch(e) { return false; } }
+    function isCoordLoggedIn() { if(isTester()) return true; try { return sessionStorage.getItem(COORD_SESSION_KEY) === coordToken('coord-ok-v2'); } catch(e) { return false; } }
     function updateCoordExitBtn() { document.body.classList.toggle('coord-session', isCoordLoggedIn()); }
     document.addEventListener('DOMContentLoaded', updateCoordExitBtn);
     // Pulsante rosso nella barra: esce subito (chiedendo prima delle modifiche non salvate).
@@ -15724,6 +15730,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             for(let r=1; r<data.length; r++) data[r].push({ v:"", subV:"", supV:"" });
         });
         // colonna dell'operatore di prova TEST (sempre in fondo, non sta nelle impostazioni condivise)
+        const oldT = header.indexOf('TEST'); if(oldT >= 3 && !header.includes(TEST_OP)) header[oldT] = TEST_OP;   // vecchio nome
         if(!header.includes(TEST_OP)) { header.push(TEST_OP); for(let r=1; r<data.length; r++) data[r].push({ v:"", subV:"", supV:"" }); }
         return data;
     }
@@ -20128,7 +20135,7 @@ function chatNew() { chatPick = {}; chatView = 'new'; chatRender(); }
 function chatAddPeople() { chatPick = {}; chatMenu = false; chatView = 'add'; chatRender(); }
 function chatPeople() {
     const seen = new Set(), out = [];
-    (drivers || []).forEach(d => { const k = String(d.originalName || d.name || '').toUpperCase(); if(!k || d.hidden || seen.has(k) || k === 'OSPITE' || k === 'TEST' || (typeof TEST_OP !== 'undefined' && k === String(TEST_OP).toUpperCase())) return; seen.add(k); out.push({ k, n: d.name || k }); });
+    (drivers || []).forEach(d => { const k = String(d.originalName || d.name || '').toUpperCase(); if(!k || d.hidden || seen.has(k) || k === 'OSPITE' || k === 'TEST' || k === 'TESTER' || (typeof TEST_OP !== 'undefined' && k === String(TEST_OP).toUpperCase())) return; seen.add(k); out.push({ k, n: d.name || k }); });
     out.sort((a, b) => a.n.localeCompare(b.n, 'it'));
     out.unshift({ k: 'COORD', n: 'Coordinatore' });
     return out;
