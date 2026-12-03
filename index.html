@@ -5670,6 +5670,10 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     try {
         fbApp = firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
+        // Collegamento "a richieste" (long polling) invece del flusso continuo: su alcune reti (Wi-Fi
+        // dell'ospedale, dati mobili con proxy, Chrome su Android) il flusso continuo resta appeso, Firebase
+        // aspetta 10 secondi, va in "offline" e i turni nuovi arrivano solo dopo circa un minuto.
+        try { db.settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true }); } catch(e) { console.warn('Impostazioni Firebase:', e); }
         liveInstall();   // gli ascolti Firebase passano da qui, così la pausa li può staccare e riattaccare
         // memoria offline: le scritture fatte senza rete restano in coda sul dispositivo
         // (anche chiudendo l'app) e partono appena torna la connessione
@@ -7639,6 +7643,11 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // iPhone/iPad (anche iPad che si presenta come Mac): stile alleggerito, vedi html.ios nel CSS
     var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if(IS_IOS) document.documentElement.classList.add('ios');
+    // Telefoni Android: il calendario intero (15 mesi, ~16.000 caselle) su un telefono lento impiega
+    // 20-30 secondi a disegnarsi e altri 10 a ogni modifica. Qui la modalità leggera è accesa di base,
+    // solo su questo telefono (non passa al PC con le preferenze); se la si spegne resta spenta.
+    var IS_ANDROID_PHONE = /Android/i.test(navigator.userAgent) && /Mobile/i.test(navigator.userAgent);
+    function liteDevice() { if(!IS_ANDROID_PHONE) return false; try { return localStorage.getItem('lite_dev') !== 'off'; } catch(e) { return true; } }
     var PREF_DEFAULTS = {
         theme:'auto', startPage:'calendario', startToday:true, lite: IS_IOS,
         myColFirst:false, highlightMe:true, showTimes:true, showTimesD:true, showRepBars:true, filter:null,
@@ -7687,7 +7696,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         document.body.classList.toggle('pref-no-times', !prefs.showTimes);
         document.body.classList.toggle('pref-no-times-d', prefs.showTimesD === false);
         document.body.classList.toggle('pref-no-repbar', !prefs.showRepBars);
-        document.body.classList.toggle('lite', !!prefs.lite);
+        document.body.classList.toggle('lite', liteOn());
         if(prefs.textSize === 'xbig') prefs.textSize = 'big';
         // scritte nelle caselle (vista normale): Piccolo = come prima, Medio (predefinito) e Grande; le caselle si adattano da sole
         document.body.style.setProperty('--cfs', ({ small: 1, normal: 1.22, big: 1.45 })[prefs.textSize] || 1.22);
@@ -7704,6 +7713,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(finalData.length && drivers.length) { prefsApplyFilter(); renderDriverFilterDropdown(); updateDriverFilterBadge(); renderTable(); }
     }
     function setPref(k, v, noApply) {
+        if(k === 'lite' && IS_ANDROID_PHONE) { try { localStorage.setItem('lite_dev', v ? 'on' : 'off'); } catch(e) {} }
         prefs[k] = v; prefs.updatedAt = Date.now(); savePrefsLocal(); prefsSaveRemoteSoon();
         if(noApply) return;
         if(k === 'theme') applyTheme();
@@ -8577,6 +8587,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const coc = absCycleCode(rowIdx, colIdx); if(coc) return absCycleMinutes(coc, rowIdx, colIdx);
         const sb = String((row[colIdx] || {}).subV || '').trim().toLowerCase();
         if(sb === 'k') return 0;   // distacco speciale: 0 ore, come nel file Excel
+        if(sb === 'pl') { const pm = permOfCell(rowIdx, colIdx); return pm ? Math.round(pm.h * 60) : 0; }   // permesso legge a giornata intera: 6 ore (o le ore scritte, se meno)
         if(sb === 'z') {           // sostituzione coordinatore: le ore del turno scritto sotto, se no una mattina da diurnista
             const own = String((row[colIdx] || {}).v || '').split('/')[0].trim();
             if(own && own !== '-') { const t = /^[a-z]/.test(own) ? diurniSched(own, repRowDate(rowIdx)) : SCHEDULE[own.toUpperCase()]; if(t !== undefined) return minutesFromRange(t); }
@@ -9150,7 +9161,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const named = !!(userIdentity && userIdentity !== 'Ospite');
         const nm = named ? userIdentity : 'Ospite';
         const seg = (key, opts) => `<div class="opt-seg">${opts.map(([v, l, ic]) => `<button class="${prefs[key] === v ? 'on' : ''}" onclick="optSet('${key}','${v}')">${ic ? `<span class="material-icons-round">${ic}</span>` : ''}${l}</button>`).join('')}</div>`;
-        const sw = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${prefs[key] ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
+        const sw = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${(key === 'lite' ? liteOn() : prefs[key]) ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
         const nSel = selectedDrivers.size;
         // interruttore acceso se la preferenza non è stata spenta (per le voci nuove senza valore salvato)
         const swOff = (key, title, sub) => `<div class="option-item"><div class="opt-txt"><span>${title}</span><small>${sub}</small></div><label class="switch"><input type="checkbox" ${prefs[key] !== false ? 'checked' : ''} onchange="optSet('${key}', this.checked)"><span class="slider"></span></label></div>`;
@@ -9188,7 +9199,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             ${card('palette', 'Aspetto e velocità', 'Colori, animazioni e vibrazione', `
             <div class="opt-block"><div class="opt-txt"><span>Tema</span><small>Automatico segue l’impostazione del telefono.</small></div>
                 ${seg('theme', [['light', 'Chiaro', 'light_mode'], ['dark', 'Scuro', 'dark_mode'], ['auto', 'Automatico', 'brightness_auto']])}</div>
-            ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
+            ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : IS_ANDROID_PHONE ? ' · consigliata sui telefoni' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
             ${sw('ticker', 'Striscia dei turni di oggi', 'In alto, sotto la barra: chi fa mattina, pomeriggio e notte oggi.')}
             ${sw('haptics', 'Vibrazione al tocco', 'Una breve vibrazione quando tocchi i pulsanti.')}`)}
 
@@ -11703,7 +11714,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // A ore dentro un turno: il turno resta com'è e la casella porta perm = { k, h }; le ore di
     // permesso sono retribuite, quindi il saldo delle ore non cambia: scalano solo dal monte ore.
     const PERM_HOURLY = {
-        pl: { label: 'Permesso legge', short: 'PL', max: 14, dayH: 7 },   // un giorno intero conta 7 ore
+        pl: { label: 'Permesso legge', short: 'PL', max: 14, dayH: 6 },   // un giorno intero conta 6 ore
         ps: { label: 'Permesso sindacale', short: 'PS', max: null }
     };
     function permHFmt(h) { const m = Math.round((Number(h) || 0) * 60); return Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); }
@@ -11719,7 +11730,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(PERM_HOURLY[sub]) {
             let v = (cell.v || '').toString().trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim();
             if(/^r(iposo)?$/i.test(v)) return null;   // su un riposo non conta
-            return { k: sub, h: h || PERM_HOURLY[sub].dayH || permDayHours(rowIdx, col), full: true };
+            const dH = PERM_HOURLY[sub].dayH;   // giornata intera = dayH (6h), anche se salvata prima a 7h; meno ore scritte restano quelle
+            return { k: sub, h: dH ? (h && h < dH ? h : dH) : (h || permDayHours(rowIdx, col)), full: true };
         }
         if(cell.perm && PERM_HOURLY[cell.perm.k] && h) return { k: cell.perm.k, h, full: false };
         return null;
@@ -11748,7 +11760,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 <div class="sep-perm-kinds">${Object.keys(PERM_HOURLY).map(k => `<button class="${sepPermKind === k ? 'on' : ''}" onclick="sepPermKind='${k}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this));document.getElementById('sep-perm-left').style.visibility='${k === 'pl' ? 'visible' : 'hidden'}'"><span class="cc-code" style="${swatchStyle(SUB_CODE_COLORS[k])}">${PERM_HOURLY[k].short}</span>${PERM_HOURLY[k].label}</button>`).join('')}</div>
                 <div class="sep-perm-row">
                     <label>Ore <input type="number" id="sep-perm-h" min="0.25" max="24" step="0.25" value="${hVal}" inputmode="decimal"></label>
-                    <small id="sep-perm-left" style="visibility:${sepPermKind === 'pl' ? 'visible' : 'hidden'}">Permesso legge: usate ${permHFmt(used)} su 14h (giornata intera = 7h) · ${left >= 0 ? 'restano ' + permHFmt(left) : 'oltre di ' + permHFmt(-left)}</small>
+                    <small id="sep-perm-left" style="visibility:${sepPermKind === 'pl' ? 'visible' : 'hidden'}">Permesso legge: usate ${permHFmt(used)} su 14h (giornata intera = 6h) · ${left >= 0 ? 'restano ' + permHFmt(left) : 'oltre di ' + permHFmt(-left)}</small>
                 </div>
                 <div class="sep-perm-row">
                     <button class="cc-btn primary" ${onShift ? '' : 'disabled title="Nella casella non c’è un turno"'} onclick="sepPermApply(false)"><span class="msym">schedule</span>Ore dentro il turno</button>
@@ -18021,7 +18033,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         }
         mbCache = list; mbFor = finalData; mbLen = finalData.length; return list;
     }
-    function liteOn() { return !!(prefs && prefs.lite); }
+    function liteOn() { return !!(prefs && (prefs.lite || liteDevice())); }
     function liteBlockOf(r) { return monthBlocks().findIndex(b => r >= b.start && r <= b.end); }
     function liteTodayRow() { const t = new Date(); t.setHours(0, 0, 0, 0); const d = buildDaysIndex().find(x => x.date.getTime() === t.getTime()); return d ? d.rowIdx : null; }
     function liteCheckRange() {
