@@ -101,10 +101,18 @@ function buildMessages(X, old) {
     const seen = new Set(old.reqIds);
     for (const r of X.requests.filter(r => !seen.has(r.id)).reverse()) {
       const when = r.dateFrom ? ' dal ' + dayLabel(r.dateFrom) + (r.dateTo && r.dateTo !== r.dateFrom ? ' al ' + dayLabel(r.dateTo) : '') : '';
+      // ferie/permessi/cambi automatici: la conferma arriva dopo l'inserimento (qui sotto)
+      if (r.autoCell) continue;
       // cessione di reperibilità: è già nel calendario, al coordinatore arriva solo come informazione
-      if (r.kind === 'copertura_reperibilita' && r.auto !== false) out.push({ owner: '*coord*', title: 'Cessione di reperibilità (già inserita)', body: `${r.name || '—'} cede a ${r.swapWith || '—'}${r.dateFrom ? ' il ' + dayLabel(r.dateFrom) : ''}${r.timeSlot ? ' (' + r.timeSlot + ')' : ''}. Inserita in automatico: non serve fare nulla.`, tag: 'req-' + r.id });
+      if (r.kind === 'copertura_reperibilita' && r.auto) out.push({ owner: '*coord*', title: 'Cessione di reperibilità (già inserita)', body: `${r.name || '—'} cede a ${r.swapWith || '—'}${r.dateFrom ? ' il ' + dayLabel(r.dateFrom) : ''}${r.timeSlot ? ' (' + r.timeSlot + ')' : ''}. Inserita in automatico: non serve fare nulla.`, tag: 'req-' + r.id });
       else out.push({ owner: '*coord*', title: 'Nuova richiesta dal portale', body: `${r.name || '—'}: ${r.type}${r.swapWith ? ' con ' + r.swapWith : ''}${when}`, tag: 'req-' + r.id });
     }
+  }
+  // 4. conferme delle richieste automatiche al coordinatore (una volta sola per chiave, ultimi 3 giorni)
+  const recent = Date.now() - 3 * 86400000;
+  for (const m of X.autoMsgs || []) {
+    if (!m || !m.key || sent[m.key] || (m.at && Date.parse(m.at) < recent)) continue;
+    out.push({ owner: '*coord*', title: m.title, body: m.line, tag: m.tag || 'automatiche', key: m.key });
   }
   return out;
 }
