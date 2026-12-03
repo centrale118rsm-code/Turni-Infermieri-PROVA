@@ -3095,6 +3095,7 @@
         #fam-modal h3 .material-icons-round { color:var(--primary); }
         .fam-code { margin:6px 0 12px; padding:14px; border-radius:8px; background:var(--bg); border:1.5px dashed var(--primary); text-align:center; font:900 2rem 'Plus Jakarta Sans',sans-serif; letter-spacing:.3em; color:var(--text-main); user-select:text; }
         .fam-acts { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+        .adm-fam-code { display:inline-block; padding:2px 8px; border-radius:6px; border:1.5px dashed var(--primary); font:900 1rem "Plus Jakarta Sans",sans-serif; letter-spacing:.18em; user-select:text; }
         .fam-acts .acct-ok.sec { background:var(--bg); color:var(--text-main); border:1px solid var(--border); box-shadow:none; }
         .adm-dev { display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--bg); border:1px solid var(--border); font-size:.68rem; font-weight:800; color:var(--text-sec); cursor:pointer; vertical-align:1px; }
         .adm-dev .material-icons-round { font-size:13px; }
@@ -6358,7 +6359,8 @@ body.dark-mode #xl-view { background: #fff; }
     // L'accesso vale per TUTTE E DUE le app (stessa memoria, chiave ACCT_KEY senza prefisso): chi è entrato
     // nell'altra app qui vede i turni in sola lettura. Sull'iPhone le app installate hanno memorie separate:
     // il tasto che apre l'altra app porta con sé l'accesso (#acct=…), oppure si entra col link in fondo.
-    // FAMILIARE: codice di 6 cifre creato dall'operatore dal suo menu: solo i suoi turni, in sola lettura.
+    // FAMILIARE: codice FISSO di 6 cifre per ogni operatore (01/12/2026, Mat): l'operatore lo rivede quando vuole dal menu,
+    // lo cambia solo l'admin (Area riservata › Account › Familiari). Il familiare vede solo i turni di quella persona, in sola lettura.
     // Elenco unico degli account (le due app) nel Firebase infermieri: infermieri26_config/prova_settings
     //   accountsProva = { inf:{NOME:rec}, aut:{NOME:rec}, roster:{inf:[nomi], aut:[nomi]} }
     //   rec = { h (impronta SHA-256, mai la password), at, by, first (nome), blocked, fam:{h, at} }
@@ -6445,7 +6447,7 @@ body.dark-mode #xl-view { background: #fff; }
             const a = acctRead(), k = acctKind(a);
             if(k === 'fam') { const r = acctRec(a.team, a.famOf); if(r.blocked || !r.fam || r.fam.at !== a.famAt) { acctLogout('fam'); return; } }
             else if((k === 'own' || k === 'other') && a.team !== 'all') { if(acctRec(a.team, a.name).blocked) { acctLogout('blocked'); return; } }
-            acctRosterSync(); acctLinkPrep(); acctTryHandoff(); acctRegisterDevice();
+            acctRosterSync(); acctLinkPrep(); acctTryHandoff(); acctRegisterDevice(); famEnsureMine();
         }
         if(acctNeed) acctRenderList();
         if(typeof admTab !== 'undefined' && admTab === 'account' && document.getElementById('adm-accounts') && !document.querySelector('#adm-accounts input:focus')) try { admRenderAccounts(); } catch(e) {}
@@ -6464,7 +6466,7 @@ body.dark-mode #xl-view { background: #fff; }
         document.querySelector('#acct-step-list h1').textContent = acctFamMode ? 'Di chi vuoi vedere i turni?' : own ? 'Chi sta entrando?' : `Sei un ${T.one}?`;
         document.querySelector('#acct-step-list .acct-kicker').textContent = acctFamMode ? 'Accesso familiare' : 'Accesso ' + T.many;
         const lt = document.getElementById('acct-list-text');
-        if(!lt.dataset.msg) lt.textContent = acctFamMode ? `Scegli il nome del tuo familiare: poi ti serve il codice che crea dal suo menu. Vedrai solo i suoi turni.`
+        if(!lt.dataset.msg) lt.textContent = acctFamMode ? `Scegli il nome del tuo familiare: poi ti serve il suo codice familiare (te lo dà lui). Vedrai solo i suoi turni.`
             : own ? 'Scegli il tuo nome. Lo fai una volta sola: poi questo telefono resta collegato e l’app si apre direttamente sui turni.'
             : `Entra con il tuo account degli ${T.many}: qui vedrai i turni degli ${ACCT_T.many} in sola lettura.`;
         document.getElementById('acct-alt').innerHTML = acctFamMode
@@ -6529,7 +6531,7 @@ body.dark-mode #xl-view { background: #fff; }
         info.hidden = false;
         if(mode === 'coord') { t.textContent = 'Inserisci la password del coordinatore.'; info.hidden = true; }
         else if(mode === 'shared') { t.textContent = 'Inserisci la password di questo accesso.'; info.innerHTML = 'Accesso completo, valido nell’app degli infermieri e in quella degli autisti. <b>Maiuscole e minuscole contano.</b>'; }
-        else if(mode === 'fam') { t.textContent = `Scrivi il codice che ti ha dato ${acctSel}.`; info.innerHTML = `Il codice lo crea l’${ACCT_T.one} dal suo menu <b>☰ › Altro › Accesso per un familiare</b>. Vedrai solo i suoi turni, senza poter cambiare nulla.`; }
+        else if(mode === 'fam') { t.textContent = `Scrivi il codice che ti ha dato ${acctSel}.`; info.innerHTML = `Ogni ${ACCT_T.one} ha il suo codice di 6 cifre: lo trova nel suo menu <b>☰ › Opzioni App › Condividi con un familiare</b>. Vedrai solo i suoi turni, senza poter cambiare nulla.`; }
         else if(mode === 'new') { t.textContent = 'Primo accesso fatto. Ora scegli la tua password personale (almeno 4 caratteri, diversa da quella provvisoria).'; info.innerHTML = 'Vale per l’app degli infermieri e per quella degli autisti. <b>Se la dimentichi</b>, chiedi al coordinatore: la riporta a quella provvisoria e ne scegli una nuova.'; }
         else { t.textContent = 'Inserisci la tua password.'; info.innerHTML = (r && r.h) ? '<b>Password dimenticata?</b> Chiedi al coordinatore di riportarla a quella provvisoria.' : '<b>Primo accesso?</b> Usa la password provvisoria che ti ha dato il coordinatore: subito dopo scegli la tua.'; }
         acctStep = mode;
@@ -6569,8 +6571,9 @@ body.dark-mode #xl-view { background: #fff; }
         if(!acctLoaded) { acctBad('Serve la connessione internet per entrare. Riprova tra poco.'); return; }
         const r = acctRec(t, n);
         if(acctStep === 'fam') {
-            if(r.blocked || !r.fam || !r.fam.h) { acctBad(`${n} non ha ancora creato un codice per i familiari`); return; }
-            if(await famHash(t, n, pw) !== r.fam.h) { acctBad('Codice sbagliato'); return; }
+            if(r.blocked || !r.fam || !(r.fam.h || r.fam.c)) { acctBad(`${n} non ha ancora il codice per i familiari: chiedigli di aprire l’app`); return; }
+            const pc = String(pw || '').replace(/\s+/g, '');
+            if(!(r.fam.c ? pc === String(r.fam.c) : await famHash(t, n, pc) === r.fam.h)) { acctBad('Codice sbagliato'); return; }
             acctFinish({ team: t, name: 'Ospite', view: 'fam', famOf: n, famAt: r.fam.at });
             return;
         }
@@ -6599,7 +6602,7 @@ body.dark-mode #xl-view { background: #fff; }
         try { writeIdentityToSession(); persistIdentityToUidBackup(); checkIfIAmCoordinator(); } catch(e) {}
         try { prefsEnsureOwner(); prefsPullRemote(); pushSyncOwner(); notifClaimLegacy(); updateBadge(); } catch(e) {}
         try { if(typeof desAfterIdentity === 'function') desAfterIdentity(); } catch(e) {}
-        acctDevSent = false; acctRegisterDevice(); acctLinkPrep();
+        acctDevSent = false; acctRegisterDevice(); acctLinkPrep(); famEnsureMine();
         // i tocchi sulla schermata d'accesso fermano il "parti da oggi": si riporta oggi in cima
         try { if(prefs.startToday !== false && !calOverview) startAtToday(); } catch(e) {}   // anche dopo che arrivano le preferenze della persona (ridisegno)
         if(acctStartupPending) { acctStartupPending = false; try { showStartupMessages(); if(prefs.startPage === 'me') setTimeout(openMyPage, 400); } catch(e) {} }
@@ -6651,46 +6654,68 @@ body.dark-mode #xl-view { background: #fff; }
         acctIdsCol().doc(acctUid()).set({ acctV: 1, acctTeam: a.team, acctName: a.view === 'fam' ? '' : a.name, acctView: a.view || '', famOf: a.famOf || '', acctApp: ACCT_TEAM, acctDevice: getDeviceLabel(), acctSeen: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }).catch(() => { acctDevSent = false; });
     }
     // ── "Accesso per un familiare" (menu dell'operatore) ──
-    function famCanUse() { const a = acctMine(); return !!(a && a.team !== 'all' && !ACCT_PW_NAMES.includes(a.name)); }
-    function famOpen(code) {
+    function famCanUse() { const a = acctMine(); return !!(a && a.team !== 'all' && !ACCT_PW_NAMES.includes(a.name) && !ACCT_EXTRA_NAMES.includes(a.name)); }
+    function famNewCode(avoid) {
+        const used = new Set(avoid || []);
+        for(let i = 0; i < 50; i++) {
+            const n = new Uint32Array(1); crypto.getRandomValues(n);
+            const c = String(n[0] % 1000000).padStart(6, '0');
+            if(!used.has(c) && !/^(\d)\1{5}$/.test(c) && c !== '123456' && c !== '654321') return c;
+        }
+        return String(Date.now() % 1000000).padStart(6, '0');
+    }
+    function famCodeOf(t, n) { const f = acctRec(t, n).fam; return f && f.c ? String(f.c) : ''; }
+    function famAllCodes() { const out = []; Object.keys(ACCT_TEAMS).forEach(k => Object.keys(acctMap(k)).forEach(n => { const c = famCodeOf(k, n); if(c) out.push(c); })); return out; }
+    // salva solo il campo fam (non riscrive il resto dell'account): items = [[team, nome, codice, nuovo?]]
+    async function famSaveMany(items) {
+        if(!items.length) return;
+        if(!acctRegOk()) throw new Error('offline');
+        const args = [], now = new Date().toISOString();
+        for(const [t, n, c, fresh] of items) {
+            const old = acctRec(t, n).fam;
+            // codice dato per la prima volta a chi aveva un vecchio codice nascosto: i telefoni già collegati restano collegati
+            const fam = { h: await famHash(t, n, c), c, at: (!fresh && old && old.at) ? old.at : now };
+            args.push(new firebase.firestore.FieldPath(ACCT_FIELD, t, n, 'fam'), fam);
+            if(!acctReg[t]) acctReg[t] = {}; acctReg[t][n] = Object.assign({}, acctRec(t, n), { fam });
+        }
+        await acctRegRef().update(...args);
+    }
+    let famEnsureBusy = false;
+    // ogni operatore deve avere il suo codice: chi non ce l'ha lo riceve (lo fa l'app dell'operatore stesso o l'area admin)
+    async function famEnsure(names) {
+        if(famEnsureBusy || !acctLoaded || !acctRegOk()) return 0;
+        const used = famAllCodes(), todo = [];
+        names.forEach(n => { if(!n || ACCT_PW_NAMES.includes(n) || ACCT_EXTRA_NAMES.includes(n) || famCodeOf(ACCT_TEAM, n) || acctRec(ACCT_TEAM, n).blocked) return; const c = famNewCode(used); used.push(c); todo.push([ACCT_TEAM, n, c, false]); });
+        if(!todo.length) return 0;
+        famEnsureBusy = true;
+        try { await famSaveMany(todo); return todo.length; } finally { famEnsureBusy = false; }
+    }
+    function famEnsureMine() { if(!famCanUse()) return; const a = acctMine(); famEnsure([a.name]).catch(() => {}); }
+    async function famOpen() {
         try { closeMenu(); } catch(e) {}
         const a = acctMine(); if(!a) return;
-        const r = acctRec(ACCT_TEAM, a.name), f = r.fam, box = document.getElementById('fam-box');
-        const when = f && f.at ? new Date(f.at).toLocaleDateString('it-IT', { day:'numeric', month:'long', year:'numeric' }) : '';
+        const box = document.getElementById('fam-box');
+        if(!famCodeOf(ACCT_TEAM, a.name)) {
+            box.innerHTML = `<h3><span class="material-icons-round">family_restroom</span>Accesso per un familiare</h3><p>Preparo il tuo codice…</p>`;
+            document.getElementById('fam-modal').style.display = 'flex';
+            try { if(!acctLoaded) await acctServerLoad(); await famEnsure([a.name]); } catch(e) {}
+        }
+        const code = famCodeOf(ACCT_TEAM, a.name);
         box.innerHTML = `<h3><span class="material-icons-round">family_restroom</span>Accesso per un familiare</h3>`
-            + (code ? `<p>Ecco il codice. Mandalo al tuo familiare: nella schermata d’accesso tocca <b>Sono un familiare</b>, sceglie <b>${esc(a.name)}</b> e scrive questo codice.</p><div class="fam-code">${esc(code)}</div><div class="acct-info">Vedrà solo i tuoi turni, senza poter cambiare nulla. Il codice si vede solo adesso: se lo perdi, ne crei uno nuovo.</div>`
-                : f ? `<p>Il codice per i familiari è <b>attivo</b> dal ${esc(when)}.</p><div class="acct-info">Per sicurezza il codice non si può rivedere. Se l’hai perso, creane uno nuovo: quello vecchio smette di funzionare e chi lo usava esce.</div>`
-                : `<p>Un parente può vedere i tuoi turni sul suo telefono, <b>in sola lettura</b> e senza vedere quelli dei colleghi. Crea un codice e mandaglielo.</p>`)
-            + `<div class="fam-acts">${code ? `<button class="acct-ok" style="background:#16a34a" onclick="famShareWhatsApp('${esc(code)}')"><span class="material-icons-round">share</span><span>Manda su WhatsApp</span></button>` : `<button class="acct-ok" onclick="famCreate()"><span class="material-icons-round">key</span><span>${f ? 'Crea un nuovo codice' : 'Crea il codice'}</span></button>`}
-                ${f && !code ? `<button class="acct-ok sec" onclick="famRemove()"><span class="material-icons-round">link_off</span><span>Disattiva l’accesso familiare</span></button>` : ''}
+            + (code ? `<p>Questo è il <b>tuo codice familiare</b>. Dallo a chi vuoi: nella schermata d’accesso tocca <b>Sono un familiare</b>, sceglie <b>${esc(a.name)}</b> e scrive il codice.</p><div class="fam-code">${esc(code)}</div><div class="acct-info">Vedrà solo i tuoi turni, senza poter cambiare nulla. Il codice resta sempre questo: lo ritrovi qui quando vuoi. Se vuoi cambiarlo (per esempio perché l’hai dato a chi non doveva averlo) chiedilo al coordinatore: i telefoni collegati col codice vecchio escono.</div>`
+                : `<p>Non riesco a leggere il tuo codice: controlla la connessione e riprova tra poco.</p>`)
+            + `<div class="fam-acts">${code ? `<button class="acct-ok" style="background:#16a34a" onclick="famShareWhatsApp()"><span class="material-icons-round">share</span><span>Manda su WhatsApp</span></button>` : ''}
                 <button class="acct-ok sec" onclick="famClose()"><span>Chiudi</span></button></div>`;
         document.getElementById('fam-modal').style.display = 'flex';
     }
     // 29/11/2026 (Mat): il codice appena creato si manda su WhatsApp insieme al link dell'app
-    function famShareWhatsApp(code) {
-        const a = acctMine(); if(!a) return; vibrate();
+    function famShareWhatsApp() {
+        const a = acctMine(); if(!a) return; const code = famCodeOf(ACCT_TEAM, a.name); if(!code) return; vibrate();
         const url = location.origin + location.pathname.replace(/index\.html$/, '');
         const msg = `Ciao! Così vedi i miei turni del 118 sul tuo telefono: ${url}\n\n1. Apri il link\n2. Tocca “Sono un familiare”\n3. Scegli ${a.name}\n4. Scrivi il codice: ${code}\n\nVedrai solo i miei turni, senza poter cambiare nulla.`;
         window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
     function famClose() { document.getElementById('fam-modal').style.display = 'none'; }
-    async function famCreate() {
-        const a = acctMine(); if(!a) return;
-        const n = new Uint32Array(1); crypto.getRandomValues(n);
-        const code = String(n[0] % 1000000).padStart(6, '0');
-        try {
-            const rec = Object.assign({}, acctRec(ACCT_TEAM, a.name), { fam: { h: await famHash(ACCT_TEAM, a.name, code), at: new Date().toISOString() } });
-            await acctSaveRec(ACCT_TEAM, a.name, rec);
-            if(!acctReg[ACCT_TEAM]) acctReg[ACCT_TEAM] = {}; acctReg[ACCT_TEAM][a.name] = rec;
-            vibrate(); famOpen(code);
-        } catch(e) { ccToast('Non riesco a salvare: controlla la connessione', true); }
-    }
-    async function famRemove() {
-        const a = acctMine(); if(!a) return;
-        if(!(await ccConfirm('Disattiva l’accesso familiare', 'Il codice smette di funzionare e chi lo usava esce subito.', 'Disattiva', 'danger'))) return;
-        try { const rec = Object.assign({}, acctRec(ACCT_TEAM, a.name)); delete rec.fam; await acctSaveRec(ACCT_TEAM, a.name, rec); acctReg[ACCT_TEAM][a.name] = rec; vibrate(); famOpen(); }
-        catch(e) { ccToast('Non riesco a salvare: controlla la connessione', true); }
-    }
 
     // ── area admin: account (tutte e due le app: l'elenco è unico) ──
     let admAcctTeam = ACCT_TEAM, admAcctDevs = null, admAcctDevAt = 0, admAcctOpen = {};
@@ -6740,10 +6765,10 @@ body.dark-mode #xl-view { background: #fff; }
                     'Se qualcuno apre l’altra app direttamente, in fondo all’elenco c’è “Sei un infermiere/autista? Entra con il tuo account”.',
                     '“Esci dall’account” (menu ☰ › Altro, o barra in basso) fa uscire da <b>tutte e due</b> le app su quel telefono.'])
                 + sec('family_restroom', 'Familiari', [
-                    'L’operatore crea un codice di 6 cifre da <b>☰ › Altro › Accesso per un familiare</b> e lo manda al parente.',
+                    'Ogni infermiere ha un <b>codice fisso di 6 cifre</b>, già pronto: lo trova quando vuole in <b>☰ › Opzioni App › Condividi con un familiare</b> e lo manda al parente.',
                     'Il parente, nella schermata d’accesso, tocca <b>Sono un familiare</b>, sceglie il nome e scrive il codice. Vede <b>solo i turni di quella persona</b>, in sola lettura.',
-                    'Il codice si vede solo quando viene creato. Se l’operatore ne crea uno nuovo o lo disattiva, i familiari collegati escono subito.',
-                    'Qui in <b>Familiari</b> vedi chi ha un codice attivo, quando l’ha creato e quali telefoni lo usano. Con <b>Togli</b> lo disattivi tu.'])
+                    'L’operatore non può cambiarlo da solo: se te lo chiede, in <b>Familiari</b> tocchi <b>Cambia</b> (scrivi tu il nuovo numero o lo fai scegliere a caso). I telefoni collegati col codice vecchio escono subito.',
+                    'Qui in <b>Familiari</b> vedi il codice di ognuno, da quando vale e quali telefoni lo usano.'])
                 + sec('admin_panel_settings', 'Cosa puoi fare da qui', [
                     '<b>Riporta a 118</b>: per chi ha dimenticato la password. Rientra con 118 e ne sceglie una nuova; i telefoni già collegati restano collegati.',
                     '<b>Blocca</b>: la persona (e i suoi familiari) esce subito da tutti i telefoni e non può rientrare finché non tocchi <b>Sblocca</b>.',
@@ -6758,14 +6783,18 @@ body.dark-mode #xl-view { background: #fff; }
             return;
         }
         if(admAcctTeam === 'fam') {
+            // ogni infermiere deve avere il suo codice: chi non ce l'ha lo riceve adesso
+            if(acctLoaded && acctTeamNames(ACCT_TEAM).some(n => !ACCT_PW_NAMES.includes(n) && !ACCT_EXTRA_NAMES.includes(n) && !famCodeOf(ACCT_TEAM, n) && !acctRec(ACCT_TEAM, n).blocked))
+                famEnsure(acctTeamNames(ACCT_TEAM)).then(k => { if(k) { showAdminToast(k === 1 ? 'Dato il codice familiare a 1 infermiere' : `Dati i codici familiari a ${k} infermieri`); if(admAcctTeam === 'fam') admRenderAccounts(); } }).catch(() => {});
             const rows = [];
-            Object.keys(ACCT_TEAMS).forEach(k => acctTeamNames(k).forEach(n => { const r = acctRec(k, n); if(!r.fam) return; const fl = devs['fam|' + k + '|' + n] || [];
-                rows.push(`<tr><td><b>${esc(n)}</b><div class="adm-muted">${ACCT_TEAMS[k].Cap}${acctFirst(k, n) ? ' · ' + esc(acctFirst(k, n)) : ''}</div></td><td>${esc(fmtT(r.fam.at))}</td>
-                    <td>${fl.length ? `<ul class="adm-dev-list" style="margin:0">${fl.map(d => `<li><span class="material-icons-round" style="font-size:13px;vertical-align:-2px">smartphone</span> ${esc(d.dev)}${d.app ? ' · app ' + esc(ACCT_TEAMS[d.app] ? ACCT_TEAMS[d.app].many : d.app) : ''}${d.at ? ' · ultimo uso ' + esc(fmtT(d.at)) : ''}</li>`).join('')}</ul>` : '<span class="adm-muted">Nessun telefono ancora</span>'}</td>
-                    <td class="act"><button class="adm-btn sm" data-k="${k}" data-n="${esc(n)}" onclick="admAcctTeam=this.dataset.k;admAcctFamOff(this.dataset.n).then(()=>{admAcctTeam='fam';admRenderAccounts()})"><span class="material-icons-round">link_off</span>Togli</button></td></tr>`); }));
+            [ACCT_TEAM, ...Object.keys(ACCT_TEAMS).filter(k => k !== ACCT_TEAM)].forEach(k => acctTeamNames(k).forEach(n => { if(ACCT_PW_NAMES.includes(n)) return; const r = acctRec(k, n), c = famCodeOf(k, n); if((k !== ACCT_TEAM || ACCT_EXTRA_NAMES.includes(n)) && !r.fam) return; const fl = devs['fam|' + k + '|' + n] || []; const a = esc(n);
+                const codeCell = c ? `<span class="adm-fam-code">${esc(c)}</span>` : r.fam ? '<span class="adm-muted">nascosto (vecchio)</span>' : '<span class="adm-muted">in preparazione…</span>';
+                rows.push(`<tr><td><b>${a}</b><div class="adm-muted">${ACCT_TEAMS[k].Cap}${acctFirst(k, n) ? ' · ' + esc(acctFirst(k, n)) : ''}${r.blocked ? ' · <span style="color:#dc2626">bloccato</span>' : ''}</div></td><td>${codeCell}${r.fam && r.fam.at ? `<div class="adm-muted">dal ${esc(fmtT(r.fam.at))}</div>` : ''}</td>
+                    <td>${fl.length ? `<ul class="adm-dev-list" style="margin:0">${fl.map(d => `<li><span class="material-icons-round" style="font-size:13px;vertical-align:-2px">smartphone</span> ${esc(d.dev)}${d.app ? ' · app ' + esc(ACCT_TEAMS[d.app] ? ACCT_TEAMS[d.app].many : d.app) : ''}${d.at ? ' · ultimo uso ' + esc(fmtT(d.at)) : ''}</li>`).join('')}</ul>` : '<span class="adm-muted">Nessuno</span>'}</td>
+                    <td class="act"><button class="adm-btn sm" data-t="${k}" data-n="${a}" onclick="admFamChange(this.dataset.t, this.dataset.n)"><span class="material-icons-round">edit</span>Cambia</button></td></tr>`); }));
             box.innerHTML = `<div class="adm-card"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabs}</div>${sumHtml}</div>
-                <div class="adm-card"><table class="adm-acct-tbl"><thead><tr><th>Di chi</th><th>Codice creato</th><th>Telefoni dei familiari</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="4" class="adm-muted">Nessun accesso familiare attivo.</td></tr>'}</tbody></table>
-                <div class="adm-muted" style="font-size:.74rem;margin-top:8px">Il codice lo crea l’operatore dal suo menu (☰ › Altro › Accesso per un familiare) e si vede solo in quel momento. Il familiare vede solo i turni di quella persona, in sola lettura. <b>Togli</b>: il codice smette di funzionare e i familiari escono subito.</div></div>`;
+                <div class="adm-card"><table class="adm-acct-tbl"><thead><tr><th>Di chi</th><th>Codice familiare</th><th>Telefoni dei familiari</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="4" class="adm-muted">Carico i nomi…</td></tr>'}</tbody></table>
+                <div class="adm-muted" style="font-size:.74rem;margin-top:8px">Ogni ${ACCT_T.one} ha un codice fisso: lo vede sempre in ☰ › Opzioni App › Condividi con un familiare e lo dà al parente, che vede solo i suoi turni, in sola lettura. Solo tu puoi cambiarlo: <b>Cambia</b> e i telefoni collegati col codice vecchio escono subito.</div></div>`;
             return;
         }
         const t = admAcctTeam, T = ACCT_TEAMS[t], names = acctTeamNames(t);
@@ -6778,7 +6807,7 @@ body.dark-mode #xl-view { background: #fff; }
             const list = open ? `<ul class="adm-dev-list">${dl.length ? devList(dl, 'smartphone') : '<li>Nessun telefono collegato</li>'}${r.fam ? `<li><b>Familiari</b> (codice del ${esc(fmt(r.fam.at))})</li>` + (fl.length ? devList(fl, 'family_restroom') : '<li>Nessun telefono di familiari</li>') : ''}</ul>` : '';
             return `<tr><td><b>${a}</b>${chips}${list}</td><td><input value="${esc(r.first || '')}" placeholder="Nome" data-n="${a}" onchange="admAcctFirst(this.dataset.n, this.value)"></td><td>${st}</td>
                 <td class="act">${r.h ? `<button class="adm-btn sm" data-n="${a}" onclick="admAcctReset(this.dataset.n)"><span class="material-icons-round">restart_alt</span>Riporta a 118</button>` : ''}
-                ${r.fam ? `<button class="adm-btn sm" data-n="${a}" onclick="admAcctFamOff(this.dataset.n)"><span class="material-icons-round">link_off</span>Togli familiare</button>` : ''}
+                ${r.fam ? `<button class="adm-btn sm" data-n="${a}" onclick="admFamChange(admAcctTeam, this.dataset.n)"><span class="material-icons-round">family_restroom</span>Codice familiare${famCodeOf(t, n) ? ' ' + esc(famCodeOf(t, n)) : ''}</button>` : ''}
                 <button class="adm-btn sm" data-n="${a}" onclick="admAcctBlock(this.dataset.n, ${r.blocked ? 'false' : 'true'})"><span class="material-icons-round">${r.blocked ? 'lock_open' : 'block'}</span>${r.blocked ? 'Sblocca' : 'Blocca'}</button></td></tr>`;
         }).join('');
         box.innerHTML = `<div class="adm-card">
@@ -6801,9 +6830,17 @@ body.dark-mode #xl-view { background: #fff; }
         if(!(await ccConfirm('Riporta a 118', `${n} entrerà con la password provvisoria 118 e poi ne sceglierà una nuova. I telefoni già collegati restano collegati.`, 'Riporta a 118'))) return;
         admAcctUpdate(n, { h: null, at: null, by: null, resetAt: new Date().toISOString() }, n + ': password riportata a 118');
     }
-    async function admAcctFamOff(n) {
-        if(!(await ccConfirm('Togli accesso familiare', `Il codice familiare di ${n} smette di funzionare e i familiari escono subito.`, 'Togli', 'danger'))) return;
-        admAcctUpdate(n, { fam: null }, n + ': accesso familiare tolto');
+    // 01/12/2026 (Mat): l'admin cambia il codice familiare di un operatore (quando l'operatore lo chiede)
+    async function admFamChange(t, n) {
+        const old = famCodeOf(t, n);
+        const v = await ccPrompt('Cambia codice familiare', `${n}${old ? ' · ora: ' + old : ''}. Scrivi il nuovo codice di 6 cifre, oppure lascia vuoto e ne scelgo uno io a caso. I telefoni dei familiari collegati col codice vecchio escono subito.`, '', 'Cambia');
+        if(v === null) return;
+        let c = String(v).replace(/\s+/g, '');
+        if(c && !/^\d{6}$/.test(c)) { showAdminToast('Il codice deve avere 6 cifre'); return; }
+        if(c && c === old) { showAdminToast('È già il codice di ' + n); return; }
+        if(!c) c = famNewCode(famAllCodes());
+        try { await famSaveMany([[t, n, c, true]]); admRenderAccounts(); showAdminToast(`${n}: nuovo codice familiare ${c}`); vibrate(); }
+        catch(e) { showAdminToast('Errore: ' + (e.code || e.message)); }
     }
     async function admAcctBlock(n, on) {
         if(on && !(await ccConfirm('Blocca account', `${n} (e i suoi familiari) escono subito da tutti i telefoni e non potrà entrare finché non lo sblocchi.`, 'Blocca', 'danger'))) return;
@@ -8860,7 +8897,7 @@ body.dark-mode #xl-view { background: #fff; }
                 { id:'opts', icon:'settings', label:'Opzioni', desc:'Le tue preferenze: aspetto, calendario, notifiche', color: MN_COLORS.imp, run: () => openOptionsModal() },
                 { id:'guida', icon:'menu_book', label:'Guida', desc:'Come si usa l’app e l’area Richieste', color:'#0ea5e9', run: () => openGuide() },
                 { id:'share', icon:'share', label:'Condividi l’app con un collega', desc:'Mandala su WhatsApp a chi non ce l’ha', color:'#16a34a', stay:true, run: () => shareAppWhatsApp() },
-                ...(ACCT_ENABLED && famCanUse() ? [{ id:'fam', icon:'family_restroom', label:'Condividi con un familiare', desc:'Crei il codice e lo mandi su WhatsApp: vedrà solo i tuoi turni', color:'#16a34a', run: () => famOpen() }] : []),
+                ...(ACCT_ENABLED && famCanUse() ? [{ id:'fam', icon:'family_restroom', label:'Condividi con un familiare', desc:'Il tuo codice fisso da dare al parente: vedrà solo i tuoi turni', color:'#16a34a', run: () => famOpen() }] : []),
                 { id:'riserv', icon:'lock', label:'Area coordinatore', desc:'Con la password del coordinatore', color: MN_COLORS.coord, run: () => openAdminLoginModal() },
                 { id:'user', icon: ACCT_ENABLED ? 'logout' : 'switch_account', label: ACCT_ENABLED ? 'Esci' : 'Cambia utente', desc: userIdentity ? 'Ora sei ' + userIdentity : 'Scegli chi sei', color:'#94a3b8', run: () => requestChangeIdentity() }
             ] }
@@ -14800,32 +14837,32 @@ body.dark-mode #xl-view { background: #fff; }
         // La mia pagina semplificata (28/11/2026, richiesta di Mat): solo le assenze fatte e
         // quelle che restano, e le note come una chat. Niente pallino con le iniziali.
         const all = buildDaysIndex(), today = new Date(); today.setHours(0, 0, 0, 0);
-        const ab = absCountFor(d, all);
-        // revisione 2/12: "fatti" solo fino a oggi, il resto "in programma" (prima contava come fatti anche i giorni futuri)
-        const past = ks => ks.reduce((a, k) => a + (ab.dates[k] || []).filter(x => x <= today).length, 0);
-        const plPast = Math.round(((ab.hdates && ab.hdates.pl) || []).filter(x => x.date <= today).reduce((a, x) => a + x.h, 0) * 100) / 100;
+        const ab = absCountFor(d, all), Q = absQuota(ab);
+        // 02/12/2026 (revisione, come infermieri): "fatti" sono solo quelli fino a oggi, il resto è "in programma";
+        // le ferie 2026 messe a inizio 2027 si chiamano "da fare a inizio 2027" (non "residue").
         const rows = [
-            // ferie gialle; in arancione la parte messa nell'anno dopo come ferie residue (conta sempre sulle ferie)
-            { l: 'Ferie', u: ab.allow.co, m: ab.max.co, c: '#ca8a04', bar: '#facc15', res: ab.nextF || 0, done: past(['f']) },
-            { l: 'Permessi straordinari', u: ab.allow.sp, m: ab.max.sp, c: '#16a34a', done: past(['p', 'pn']), note: ab.allow.pn ? `di cui ${ab.allow.pn} per ${ab.allow.pn === 1 ? 'il permesso notte' : 'i permessi notte'}` : '' },
-            { l: 'Permessi notte', u: ab.allow.pn, m: ab.max.pn, c: '#166534', done: past(['pn']) },
-            { l: 'Permesso legge', u: (ab.hours && ab.hours.pl) || 0, m: 14, c: '#92400e', bar: '#b45309', h: true, done: plPast }
+            { l: 'Ferie', q: Q.co, c: '#ca8a04', bar: '#facc15', next: ab.nextF || 0 },
+            { l: 'Permessi straordinari', q: Q.sp, c: '#16a34a', note: (ab.counts.pn || 0) ? `di cui ${ab.counts.pn} per permessi notte` : '' },
+            { l: 'Permessi notte', q: Q.pn, c: '#166534' },
+            { l: 'Permesso legge', q: Q.pl, c: '#92400e', bar: '#b45309', h: true }
         ];
-        // barre orizzontali (29/11/2026, richiesta di Mat: niente cerchi). La parte piena è quanto hai fatto,
-        // il resto chiaro è quanto ti resta; nelle ferie la parte arancione sono le residue messe nell'anno dopo.
-        const absRow = r => { const left = r.m - r.u, res = Math.min(r.res || 0, r.u), pc = v => r.m ? Math.max(0, Math.min(100, v / r.m * 100)) : 0;
-            const col = r.bar || r.c, unit = r.h ? 'ore' : (Math.abs(left) === 1 ? 'giorno' : 'giorni');
-            return `<div class="me4-row"><div class="me4-top"><span>${r.l}</span><b style="color:${left < 0 ? '#dc2626' : r.c}">${left < 0 ? '+' + (-left) + ' oltre' : 'restano ' + left + ' ' + unit}</b></div>
-                <div class="me4-bar" style="background:color-mix(in srgb, ${col} 18%, transparent)"><i style="width:${pc(r.u - res)}%;background:${col}"></i>${res ? `<i style="width:${pc(res)}%;background:#f97316"></i>` : ''}</div>
-                <small>${r.u}${r.h ? ' ore' : ''} su ${r.m}: ${r.done === r.u ? 'tutti fatti' : `${r.done} fatti, <b>${Math.round((r.u - r.done) * 100) / 100} in programma</b>`}${res ? ` · <em>${res} residue nel ${SHIFT_YEAR + 1}</em>` : ''}${r.note ? ` · ${r.note}` : ''}</small></div>`; };
-        // 03/12 (Mat): via "Le mie ore" da qui; al loro posto chi è in turno oggi (e domani), con i nomi interi
+        const fmt = (v, h) => h ? permHFmt(v) : String(Math.round(v * 100) / 100);
+        const absRow = r => { const q = r.q, left = Math.round((q.max - q.used) * 100) / 100, plan = Math.max(0, Math.round((q.used - q.done) * 100) / 100);
+            const pc = v => q.max ? Math.max(0, Math.min(100, v / q.max * 100)) : 0, col = r.bar || r.c;
+            const unit = r.h ? '' : (Math.abs(left) === 1 ? ' giorno' : ' giorni');
+            const extra = [plan ? `in programma ${fmt(plan, r.h)}` : '', r.next ? `<em>${r.next} da fare a inizio ${SHIFT_YEAR + 1}</em>` : '', r.note || ''].filter(Boolean).join(' · ');
+            return `<div class="me4-row"><div class="me4-top"><span>${r.l}</span><b style="color:${left < 0 ? '#dc2626' : r.c}">${left < 0 ? 'oltre di ' + fmt(-left, r.h) + unit : 'restano ' + fmt(left, r.h) + unit}</b></div>
+                <div class="me4-bar" style="background:color-mix(in srgb, ${col} 18%, transparent)"><i style="width:${pc(q.done)}%;background:${col}"></i>${plan ? `<i class="plan" style="width:${pc(plan)}%;background:repeating-linear-gradient(135deg, ${col} 0 4px, color-mix(in srgb, ${col} 45%, transparent) 4px 8px)"></i>` : ''}</div>
+                <small>fatti ${fmt(q.done, r.h)} su ${q.max}${r.h ? 'h' : ''}${extra ? ' · ' + extra : ''}</small></div>`; };
         const extra = [['Malattia', ab.counts.m], ['Recuperi', ab.counts.r], ['Festivi non lavorati', ab.counts.nl]].filter(x => x[1]);
+        // 03/12 (Mat): tolta la scheda "Le mie ore" da La mia pagina (restano nel menu Ore)
         body.innerHTML = `
             <div class="me2-head"><b>${esc(d.name)}</b><small>${today.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small></div>
                         <div id="me-tabs-wrap" class="me-cal-first">${meTabsHtml(d)}</div>
             <div class="me-card me2-card"><h4><span class="material-icons-round">beach_access</span>Le mie assenze ${SHIFT_YEAR}</h4>
                 <div class="me4-list">${rows.map(absRow).join('')}</div>
                 ${extra.length ? `<div class="me2-extra">${extra.map(x => `<span>${x[0]} <b>${x[1]}</b> ${x[1] === 1 ? 'giorno' : 'giorni'}</span>`).join('')}</div>` : ''}
+                <button class="me-more" onclick="closeMyPage();setTimeout(() => { openAbsModal(); setTimeout(() => absOpenDetail(${d.idx}), 350); }, 250)"><span class="material-icons-round">event_busy</span>Dettaglio delle mie assenze</button>
             </div>`;
         meChatScrollEnd();
     }
@@ -14844,13 +14881,13 @@ body.dark-mode #xl-view { background: #fff; }
     function meChatScrollEnd() { setTimeout(() => { const l = document.querySelector('.me3-thread'); if(l) l.scrollTop = l.scrollHeight; }, 30); }
     function meTabsHtml(d) {
         if(!d) return '';
-        let unread = meConvs().reduce((a, c) => a + c.unread, 0);
-        try { unread += chatMyConvs().reduce((a, c) => a + (chatUnread(c.id) || 0), 0); } catch(e) {}
-        const bar = `<div class="me3-tabs"><button onclick="meGoChat()"><span class="material-icons-round">forum</span>Chat${unread ? `<i>${unread}</i>` : ''}</button>${ME_TABS.map(([k, ic, l]) => `<button class="${meTab === k ? 'on' : ''}" onclick="meSetTab('${k}')"><span class="material-icons-round">${ic}</span>${l}${k === 'chat' && unread ? `<i>${unread}</i>` : ''}</button>`).join('')}</div>`;
+        const unread = meConvs().reduce((a, c) => a + c.unread, 0);
+        const bar = `<div class="me3-tabs">${ME_TABS.map(([k, ic, l]) => `<button class="${meTab === k ? 'on' : ''}" onclick="meSetTab('${k}')"><span class="material-icons-round">${ic}</span>${l}${k === 'chat' && unread ? `<i>${unread}</i>` : ''}</button>`).join('')}</div>`;
         let body = '';
-        if(meTab === 'chat' && meConv) body = meConvHtml(meConv);
+        if(meTab !== 'rep') meTab = 'rep';
+        if(meTab === 'chat') body = meConv ? meConvHtml(meConv) : meRepHtml(d);
         else if(meTab === 'turni') body = meTurniHtml(d);
-        else if(meTab === 'rep' || meTab === 'chat') body = meRepHtml(d);
+        else if(meTab === 'rep') body = meRepHtml(d);
         else body = meRepHtml(d);
         return ME_TABS.length > 1 ? bar + `<div class="me3-pane">${body}</div>` : body;   // 03/12 (Mat): chat e note solo dalla Chat in basso
     }
@@ -16773,6 +16810,19 @@ body.dark-mode #xl-view { background: #fff; }
     function closeCcDialog() { ccDialogResolve(null); }
     function ccConfirm(title, text, okLabel, kind) {
         return ccDialog(title, text, [{ label:'Annulla', kind:'ghost', value:false }, { label: okLabel || 'Conferma', kind: kind || 'primary', value:true }]);
+    }
+    // finestra con una casella da scrivere: restituisce il testo, oppure null se si annulla
+    function ccPrompt(title, text, value, okLabel) {
+        const acts = document.getElementById('cc-dialog-actions');
+        const old = document.getElementById('cc-dialog-input'); if(old) old.remove();
+        const inp = document.createElement('input');
+        inp.id = 'cc-dialog-input'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.maxLength = 6; inp.value = value || '';
+        inp.style.cssText = 'display:block;width:calc(100% - 48px);box-sizing:border-box;margin:4px 24px 14px;padding:10px 12px;font:800 1.3rem "Plus Jakarta Sans",sans-serif;letter-spacing:.25em;text-align:center;border:1.5px solid var(--border,#cbd5e1);border-radius:8px;background:var(--bg,#fff);color:var(--text-main,#0f172a)';
+        const p = ccDialog(title, text, [{ label:'Annulla', kind:'ghost', value:null }, { label: okLabel || 'OK', kind:'primary', value:'__ok' }]);
+        const txt = document.getElementById('cc-dialog-text'); txt.parentNode.insertBefore(inp, txt.nextSibling);
+        inp.onkeydown = e => { if(e.key === 'Enter') ccDialogResolve('__ok'); };
+        setTimeout(() => inp.focus(), 60);
+        return p.then(v => { const t = inp.value; inp.remove(); return v === '__ok' ? t : null; });
     }
     function ccToast(msg, isErr) {
         const t = document.getElementById('cc-toast'); if(!t) return;
