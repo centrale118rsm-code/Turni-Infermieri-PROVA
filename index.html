@@ -26,7 +26,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add_circle,arrow_downward,arrow_selector_tool,arrow_upward,backup,badge,balance,beach_access,bedtime,calendar_month,campaign,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_download,cloud_off,cloud_upload,delete,delete_forever,description,diversity_3,done_all,download,drag_indicator,edit,edit_calendar,edit_note,error,event_busy,event_upcoming,expand_less,expand_more,fact_check,filter_list,group,help,history,hourglass_top,info,ink_eraser,inventory_2,layers,login,logout,manage_accounts,move_down,nights_stay,notifications_active,notifications_off,open_in_new,open_with,person_add,person_off,person_remove,person_search,phone_in_talk,picture_as_pdf,print,redo,remove_circle,repeat,restart_alt,restore,save,save_as,schedule,search,settings,shield,space_dashboard,sticky_note_2,summarize,swap_horiz,sync,table_view,task_alt,today,tune,undo,upload,upload_file,verified,view_agenda,view_compact,visibility,visibility_off,warning,wb_twilight&display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add_circle,add_task,arrow_downward,arrow_selector_tool,arrow_upward,backup,badge,balance,beach_access,bedtime,bolt,calendar_month,campaign,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_download,cloud_off,cloud_upload,delete,delete_forever,description,diversity_3,done_all,download,drag_indicator,edit,edit_calendar,edit_note,error,event_busy,event_upcoming,expand_less,expand_more,fact_check,filter_list,group,help,history,hourglass_top,info,ink_eraser,inventory_2,layers,login,logout,manage_accounts,move_down,nights_stay,notifications_active,notifications_off,open_in_new,open_with,person_add,person_off,person_remove,person_search,phone_in_talk,picture_as_pdf,print,redo,remove_circle,repeat,restart_alt,restore,save,save_as,schedule,search,settings,shield,space_dashboard,sticky_note_2,summarize,swap_horiz,sync,table_view,task_alt,today,tune,undo,upload,upload_file,verified,view_agenda,view_compact,visibility,visibility_off,warning,wb_twilight&display=block" rel="stylesheet">
     <style>
         * { -webkit-tap-highlight-color: transparent; user-select: none; box-sizing: border-box; outline: none; }
         :root {
@@ -714,8 +714,11 @@
         .spl-chip b { width:8px; height:8px; border-radius:50%; background:#ff3355; box-shadow:0 0 10px #ff3355; animation:splBlink 1s steps(2) infinite; }
         @keyframes splBlink { 50%{ opacity:.25; } }
         #loader #splash-brand { flex:1; align-items:stretch; justify-content:center; }
-        .spl-ecg { position:absolute; left:-24px; top:50%; height:180px; width:calc(100% + 48px); transform:translateY(-50%); pointer-events:none; }
-        .spl-ecg path { fill:none; stroke:#fff; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:1400; stroke-dashoffset:1400; opacity:.7; animation:splEcg 2.2s linear infinite; filter:drop-shadow(0 0 6px #ff6b81) drop-shadow(0 0 14px #ff2443); }
+        .spl-ecg { position:relative; display:block; flex:none; margin:14px 0 0 -24px; height:96px; width:calc(100% + 48px); pointer-events:none; overflow:visible; contain:strict; }   /* ECG sotto il nome, non più dietro: niente ridisegno del testo a ogni fotogramma */
+        .spl-ecg path { fill:none; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; stroke-dasharray:1400; stroke-dashoffset:1400; animation:splEcg 2.2s linear infinite; }   /* niente filter:drop-shadow animato (era la causa degli scatti da PC) */
+        .spl-ecg .g { stroke:#ff2443; stroke-width:9; opacity:.35; }
+        .spl-ecg .l { stroke:#fff; stroke-width:2.5; opacity:.9; }
+        @media (prefers-reduced-motion:reduce) { .spl-ecg path { animation:none; stroke-dashoffset:0; } }
         @keyframes splEcg { to{ stroke-dashoffset:-1400; } }
         .spl-hello { position:relative; font-size:15px; font-weight:800; letter-spacing:.26em; text-transform:uppercase; color:#ffb3c0; }
         .spl-name { position:relative; display:block; margin:4px 0 0; font-family:'Anton','Plus Jakarta Sans',sans-serif; font-weight:400; font-size:clamp(58px, 18vw, 160px); line-height:.92; text-transform:uppercase; color:#fff;
@@ -725,9 +728,10 @@
         .spl-tag { position:relative; align-self:flex-start; margin-top:14px; display:flex; font-weight:900; font-size:14px; letter-spacing:.1em; text-transform:uppercase; transform:skewX(-8deg); }
         .spl-tag span { padding:8px 12px; background:#fff; color:#8a0018; }
         .spl-tag span + span { background:#ffd400; color:#111; }
+        .spl-ver { position:relative; margin-top:16px; font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.7); }   /* versione dell'app sotto il nome (03/12, Mat): aggiornarla a ogni pubblicazione */
         #loader #manual-upload { position:relative; z-index:1; margin:auto 0; text-align:center; }
         #loader #manual-upload p { color:#fff !important; }
-        @media (min-width:900px) { #loader { padding:44px 64px; } .spl-ecg { left:-64px; width:calc(100% + 128px); } }
+        @media (min-width:900px) { #loader { padding:44px 64px; } .spl-ecg { margin-left:-64px; width:calc(100% + 128px); height:120px; } }
 
         /* MODALI */
         #shift-modal,#dinner-modal,#options-modal,#notif-center-modal,#wheel-modal {
@@ -3218,14 +3222,16 @@
         #des-all td.d { font-size:10.5px; font-weight:800; color:var(--text-main); white-space:nowrap; background:var(--date-col-bg); line-height:1.05; }
         #des-all td.d small { font-size:8.5px; font-weight:700; color:var(--text-sec); margin-left:2px; }
         #des-all tr.we td.d, #des-all tr.we td.d small { color:#dc2626; }
-        #des-all tr.we td.c:not(.F):not(.P):not(.R) { background:rgba(220,38,38,.05); }
+        #des-all tr.we td.c:not(.F):not(.P):not(.R):not(.V):not(.VR) { background:rgba(220,38,38,.05); }
         #des-all tr.today td { box-shadow:inset 0 1px 0 #f97316, inset 0 -1px 0 #f97316; }
         #des-all tr.today td.d { background:#f97316; color:#fff; } #des-all tr.today td.d small { color:#fff; }
         #des-all td.c { cursor:default; }
         #des-all td.c.me { cursor:pointer; background:rgba(37,99,235,.08); box-shadow:inset 1px 0 0 rgba(37,99,235,.5), inset -1px 0 0 rgba(37,99,235,.5); -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
         #des-all td.c.F { background:var(--bg-cong); color:var(--t-cong); }
+        #des-all td.c.V { background:var(--bg-ferie); color:var(--t-ferie); }
         #des-all td.c.P { background:var(--bg-perm); color:var(--t-perm); }
-        #des-all td.c.R { background:var(--c-R); color:var(--t-R); }
+        #des-all td.c.R, #des-all td.c.VR { background:var(--c-R); color:var(--t-R); }
+        #des-all .des-fr { display:block; font-size:7px; line-height:1.05; font-weight:900; letter-spacing:-.2px; }
         #des-all td.c.nt::after { content:''; position:absolute; top:1px; right:1px; width:6px; height:6px; border-radius:50%; background:#2563eb; box-shadow:0 0 0 1px #fff; }
         #des-all td.a { font-size:10px; color:var(--text-sec); background:var(--bg-card); border-left:2px solid var(--border); }
         #des-all td.a.a1 { color:#166534; } #des-all td.a.a2 { background:#fef3c7; color:#92400e; } #des-all td.a.a3 { background:#fee2e2; color:#b91c1c; }
@@ -3344,8 +3350,9 @@
         .yg-d.hol::after { content:''; position:absolute; top:3px; left:3px; width:5px; height:5px; border-radius:50%; background:#dc2626; }
         .yg-d.today { box-shadow:0 0 0 2px #f97316; }
         .yg-d.F { background:var(--bg-cong); color:var(--t-cong); border-color:var(--b-cong); }
+        .yg-d.V { background:var(--bg-ferie); color:var(--t-ferie); border-color:var(--b-ferie); }
         .yg-d.P { background:var(--bg-perm); color:var(--t-perm); border-color:var(--b-perm); }
-        .yg-d.R { background:var(--c-R); color:var(--t-R); border-color:var(--b-R); }
+        .yg-d.R, .yg-d.VR { background:var(--c-R); color:var(--t-R); border-color:var(--b-R); }
         .yg-d small { font-size:0.42rem; font-weight:900; margin-top:2px; letter-spacing:.2px; }
         .yg-d.ro { cursor:default; }
         .yg-legend { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.72rem; font-weight:700; color:var(--text-sec); align-items:center; padding:0 2px; }
@@ -3823,6 +3830,7 @@ body.dark-mode { --wk-gap-a: #1e3a8a; --wk-gap-b: #3b82f6; }
     /* il calendario e le viste a tutto schermo finiscono sopra la barra */
     .container, body.as-has-ticker .container { padding-bottom: calc(var(--bnav-h) + 24px) !important; }
     #dd-view, #ov-view, #des-view { bottom: var(--bnav-h) !important; }
+    #des-wheel { bottom: calc(var(--bnav-h) + 8px) !important; }   /* il selettore delle ferie resta sopra la barra in basso */
     #coord-edit-strip { bottom: var(--bnav-h) !important; }
     #acct-ro-bar { bottom: calc(var(--bnav-h) + 10px) !important; }
     /* revisione 2/12: con le Richieste (o l'esempio) aperte la barra in basso sparisce, se no copre + e INVIA RICHIESTA */
@@ -4049,7 +4057,7 @@ body:not(.cal-compact) #main-table .rep-bar-seg, body:not(.cal-compact) #cell-pr
 .graziella-icon { top: 1px; right: 1px; width: 17px; height: 17px; border-width: 1px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .as-veh { display: none !important; }
 @media (max-width: 700px) {
-    #esempio-handle { display: none !important; }   /* 29/11: la freccia blu delle Richieste resta anche sul telefono (Mat) */
+    /* 03/12: la linguetta rossa Esempio richieste torna anche sul telefono, sotto la freccia blu (Mat) */
     body:not(.coord-session) #prova-frame span { display: none; }   /* resta il bordo rosso: basta a dire che è la PROVA */
 }
 /* 7 · sfumatura a destra quando ci sono altre colonne da scoprire */
@@ -4101,6 +4109,17 @@ body:not(.cal-compact) #main-table tr.today .td-date .day-staff-counts { display
 #main-table tbody tr.today.week-end > td.td-date { background-image: linear-gradient(180deg, #fb923c, #ea580c), linear-gradient(180deg, var(--wk-gap-a), var(--wk-gap-b)) !important; background-size: 100% calc(100% - 14px), 100% 14px !important; background-position: top, bottom !important; background-repeat: no-repeat !important; }
 #main-table tbody tr.we-fest.week-end > td.td-date { background-color: #dc2626 !important; }
 /* Mia pagina: riga delle ore (revisione 2/12) */
+.me-oggi h4 { display:flex; align-items:center; }
+.me-oggi .mo-tabs { margin-left:auto; display:flex; gap:4px; }
+.me-oggi .mo-tabs button { border:1px solid var(--border, #cbd5e1); background:transparent; color:var(--text-sec); font:700 12px/1 'Plus Jakarta Sans',sans-serif; padding:6px 10px; border-radius:999px; cursor:pointer; }
+.me-oggi .mo-tabs button.on { background:#2563eb; border-color:#2563eb; color:#fff; }
+.me-oggi .mo-day { display:block; margin:-4px 0 8px; color:var(--text-sec); font-weight:600; text-transform:capitalize; }
+.me-oggi .mo-row { display:flex; gap:10px; align-items:baseline; padding:7px 0; border-top:1px solid color-mix(in srgb, var(--text-sec) 18%, transparent); line-height:1.35; }
+.me-oggi .mo-row b { flex:none; width:92px; font-size:13px; padding:3px 0; text-align:center; border-radius:6px; color:#fff; }
+.me-oggi .mo-M b { background:#2563eb; } .me-oggi .mo-P b { background:#7c3aed; } .me-oggi .mo-N b { background:#1e3a8a; }
+.me-oggi .mo-row span { font-size:15px; font-weight:600; color:var(--text-main); }
+.me-oggi .mo-row em { font-style:normal; font-weight:900; text-decoration:underline; }
+.me-oggi .mo-row i, .me-oggi .mo-none { color:var(--text-sec); font-style:normal; }
 .me-ore { display:flex; align-items:center; gap:12px; cursor:pointer; padding:14px 16px !important; }
 .me-ore > .material-icons-round:first-child { font-size:28px; color:#16a34a; }
 .me-ore.low > .material-icons-round:first-child { color:#dc2626; }
@@ -4237,6 +4256,7 @@ body:not(.cal-compact) #main-table tbody tr.we-fest > td.td-date .holiday-name {
 /* ═══ CHAT E NOTE (29/11/2026) — finestra js/16-chat.js ═══ */
 #chat-modal { display:none; position:fixed; inset:0; z-index:6300; background:rgba(8,13,24,.55); backdrop-filter:blur(6px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity .25s; }
 #chat-modal.open { opacity:1; }
+.ch-notes { flex:1; min-height:0; overflow:auto; padding:6px 14px 14px; }   /* note dei giorni dentro la Chat (03/12) */
 #chat-modal .ch-box { width:min(560px,100%); height:min(92vh,820px); display:flex; flex-direction:column; background:var(--bg-card); color:var(--text-main); border-radius:18px 18px 0 0; overflow:hidden; box-shadow:0 24px 60px -20px rgba(15,23,42,.6); transform:translateY(24px); transition:transform .25s; padding-bottom:env(safe-area-inset-bottom,0px); font-family:'Plus Jakarta Sans',sans-serif; }
 #chat-modal.open .ch-box { transform:none; }
 @media (min-width:640px) { #chat-modal { align-items:center; padding:14px; } #chat-modal .ch-box { border-radius:18px; } }
@@ -4587,10 +4607,11 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     </div>
     <div class="spl-top"><img class="spl-logo" src="icon-118b-512.png" alt="118"><div class="spl-chip"><b></b><span id="splash-clock"></span></div></div>
     <div id="splash-brand">
-        <svg class="spl-ecg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/></svg>
         <div class="spl-hello" id="splash-hello">Centrale operativa 118</div>
         <h1 class="spl-name" id="splash-welcome-title">Turni Infermieri</h1>
+        <svg class="spl-ecg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/><path class="l" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/></svg>
         <div class="spl-tag"><span id="splash-welcome-sub">Centrale 118</span><span>2026</span></div>
+        <div class="spl-ver" id="splash-ver">Versione 2026.12.03</div>
     </div>
     <div id="manual-upload">
         <p style="color:#ef4444;font-weight:bold;font-size:1.1rem;margin-bottom:10px">⚠️ File automatico non trovato</p>
@@ -4811,7 +4832,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         <div class="modal-header hc-header-badge">
             <div class="header-text">
                 <h3><span class="material-icons-round">person</span>La mia pagina</h3>
-                <span>Le mie assenze e le note</span>
+                <span>Reperibilità e assenze</span>
             </div>
             <button class="btn-close-modal" onclick="closeMyPage()"><span class="material-icons-round">close</span></button>
         </div>
@@ -5004,6 +5025,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 <div class="cc-nav-group">Personale</div>
                 <button data-sec="operatori" onclick="ccGo('operatori')"><span class="msym">group</span><span>Operatori</span></button>
                 <button data-sec="ore" onclick="ccGo('ore')"><span class="msym">schedule</span><span>Conteggio ore</span></button>
+                <button data-sec="automatiche" onclick="ccGo('automatiche')"><span class="msym">bolt</span><span>Automatiche</span></button>
                 <button data-sec="note" onclick="ccGo('note')"><span class="msym">sticky_note_2</span><span>Note</span><span class="cc-count" id="cc-count-note"></span></button>
                 <button data-sec="messaggi" onclick="ccGo('messaggi')"><span class="msym">campaign</span><span>Messaggi all’apertura</span></button>
                 <button data-sec="coppie" onclick="ccGo('coppie')"><span class="msym">diversity_3</span><span>Chi lavora con chi</span></button>
@@ -5874,10 +5896,10 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     const PS_NAME = 'PC Pronto Soccorso';
     // COORDINATORE: account del coordinatore (invece di "Ospite"). TEST: operatore finto per le prove,
     // con una colonna sua che vede solo chi entra come TEST, fuori da ogni conteggio.
-    // Tutti e due si scelgono con la password "coord" (chiesta una volta sola su ogni telefono).
+    // Tutti e due si scelgono con la password del coordinatore (chiesta una volta sola su ogni telefono).
     const COORD_ID = 'COORDINATORE', TEST_OP = 'TEST';
     const PW_IDENTITIES = [COORD_ID, TEST_OP];
-    const ID_PW_H = ['891b6e0c4ece0366a19496170fe1d5945195deff862cbccc058dcea350963bb2', '4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];
+    const ID_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // password del coordinatore (03/12/2026: una sola, la stessa ovunque)
     function identityPwOk(pw) { return pwMatch(String(pw || '').trim().toLowerCase(), ID_PW_H); }
     function identityPwRemembered(name) { try { return localStorage.getItem('id_pw_ok_' + name) === '1'; } catch(e) { return false; } }
     const IDENTITY_EXTRA_OPTIONS = ["Frisoni", "Ospite", PS_NAME, TEST_OP, COORD_ID];
@@ -6104,7 +6126,17 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             : (own ? `<button onclick="acctFamStart(true)"><span class="material-icons-round">family_restroom</span>Sono un familiare</button><button onclick="acctSwitchTeam('${ACCT_OTHER}')"><span class="material-icons-round">${ACCT_O.ico}</span>Sei un ${ACCT_O.one}? Entra con il tuo account</button>`
                    : `<button onclick="acctSwitchTeam('${ACCT_TEAM}')"><span class="material-icons-round">arrow_back</span>Torna agli ${ACCT_T.many}</button>`);
         const names = acctTeamNames(t);
-        if(!names.length) { box.innerHTML = `<div class="acct-wait">${own || !acctLoaded ? 'Carico i nomi…' : 'Elenco non ancora disponibile: riprova più tardi.'}</div>`; return; }
+        if(!names.length) {
+            // Primo accesso senza rete o rete lenta (03/12/2026): non restare fermi su "Carico i nomi…" senza spiegazioni
+            const off = navigator.onLine === false, slow = window.__acctWaitSlow;
+            if(!off && !slow && !window.__acctWaitT) window.__acctWaitT = setTimeout(() => { window.__acctWaitSlow = true; acctRenderList(); }, 15000);
+            if(!window.__acctOnl) { window.__acctOnl = true; window.addEventListener('online', () => { window.__acctWaitSlow = false; window.__acctWaitT = null; acctRenderList(); }); window.addEventListener('offline', () => acctRenderList()); }
+            const retry = `<button class="acct-retry" onclick="location.reload()" style="margin-top:12px;padding:10px 18px;border:none;border-radius:12px;background:#2563eb;color:#fff;font:800 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer">Riprova</button>`;
+            box.innerHTML = off ? `<div class="acct-wait"><b>Sei senza connessione.</b><br>Per il primo accesso serve internet: accendi i dati o il Wi‑Fi e tocca Riprova.<br>${retry}</div>`
+                : slow && (own || !acctLoaded) ? `<div class="acct-wait"><b>Non riesco a caricare i nomi.</b><br>La connessione sembra lenta o assente: controllala e tocca Riprova.<br>${retry}</div>`
+                : `<div class="acct-wait">${own || !acctLoaded ? 'Carico i nomi…' : 'Elenco non ancora disponibile: riprova più tardi.'}</div>`;
+            return;
+        }
         const q = ((document.getElementById('acct-search') || {}).value || '').trim().toLowerCase();
         const hit = n => !q || (n + ' ' + acctFirst(t, n)).toLowerCase().includes(q);
         const btn = n => `<button class="acct-name" onclick="acctPick(this.dataset.n)" data-n="${esc(n)}">${acctMono(n)}<span class="acct-nm"><b>${esc(n)}</b>${acctFirst(t, n) ? `<span>${esc(acctFirst(t, n))}</span>` : ACCT_PW_NAMES.includes(n) ? '<span>Password coordinatore</span>' : ACCT_SHARED.includes(n) ? '<span>Infermieri e autisti</span>' : ''}</span><span class="material-icons-round acct-go">chevron_right</span></button>`;
@@ -6115,6 +6147,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     }
     function acctSwitchTeam(t) { vibrate(); acctListTeam = t; acctFamMode = false; const q = document.getElementById('acct-search'); if(q) q.value = ''; acctRenderList(); document.getElementById('acct-gate').scrollTop = 0; }
     function acctFamStart(on) { vibrate(); acctFamMode = !!on; acctListTeam = ACCT_TEAM; const q = document.getElementById('acct-search'); if(q) q.value = ''; acctRenderList(); document.getElementById('acct-gate').scrollTop = 0; }
+    // schermata d'accesso: dopo 15 s senza nomi (o senza rete) compare il messaggio con Riprova, anche se i dati non arrivano mai
+    setTimeout(() => { try { if(acctNeed && document.getElementById('acct-step-list')) acctRenderList(); } catch(e) {} }, 2000);
     function acctEye() {
         const show = document.getElementById('acct-pw').type === 'password';
         ['acct-pw', 'acct-pw2'].forEach(id => document.getElementById(id).type = show ? 'text' : 'password');
@@ -6834,8 +6868,9 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function notifyCoordinatorOfNewRequest(r, reqId, quiet) {
         if(!isCoordinator) return;
         if(reqId && notifHistory.some(n => n.reqId === reqId && n.owner === prefOwner())) return;   // già notificata su questo telefono
+        if(typeof auSkipArrival === 'function' && auSkipArrival(Object.assign({ id: reqId }, r))) return;   // ferie/permesso/cambio automatico: arriva la conferma quando entra nei turni
         const { label, periodo, swap } = reqParts(r), info = reqIsAutoCessione(r);
-        const msg = `<b>${r.name || '—'}</b><br><span style="font-size:0.85rem;color:var(--text-sec)">${label}${swap}${periodo ? ' · ' + periodo : ''}${info ? ' · inserita in automatico' : ''}</span>`;
+        const msg = `<b>${esc(r.name || '—')}</b><br><span style="font-size:0.85rem;color:var(--text-sec)">${esc(label + swap)}${periodo ? ' · ' + esc(periodo) : ''}${info ? ' · inserita in automatico' : ''}</span>`;
         // la cessione di reperibilità è già nel calendario: solo un avviso informativo (tra turni e reperibilità)
         const extra = info ? { kind: 'rep', title: 'Cessione di reperibilit\u00e0', detail: `${r.name || '—'}${swap} · ${periodo} · gi\u00e0 inserita in automatico` } : {};
         notifHistory.unshift(Object.assign({ id: Date.now()+Math.random(), ts: Date.now(), text: msg, read:false, archived:false, date:new Date().toLocaleString(), type:'richiesta', reqId: reqId || null, owner: prefOwner() }, extra));
@@ -6843,7 +6878,12 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(!quiet) showRichiestaAlert(r.name, label, swap, periodo, reqId, info);
     }
     // Cessione di reperibilità dal portale: entra da sola nel calendario (nessuna approvazione).
-    function reqIsAutoCessione(r) { return !!r && r.type === 'copertura_reperibilita' && !r.obscured && r.autoApplied !== false; }
+    // Dal 03/12 solo se spuntata in Area coordinatore › Automatiche.
+    function reqIsAutoCessione(r) {
+        if(!r || r.obscured || r.type !== 'copertura_reperibilita') return false;
+        const pass = typeof auPasses === 'function' ? auPasses(r.id, r.type, r.timestamp) : true;
+        return r.autoApplied !== false && !(r.needsAccept === true && !r.accepted) && pass;   // la cessione dai portali aspetta l'ok del collega
+    }
     // Ultima richiesta già vista dal coordinatore su questo telefono (data di invio della richiesta).
     function reqSeenKey() { return 'req_seen_ts_' + normalizeNameForMatch(coordinatorName || ''); }
     function reqMarkSeen(ts) {
@@ -7366,7 +7406,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(coordAsGuest.length) add('info', 'no_accounts', 'L’Area coordinatore viene usata come “Ospite”', `${coordAsGuest.length} sessioni negli ultimi 3 giorni: nel registro le modifiche risultano di “Ospite” e su quel dispositivo non arrivano gli avvisi delle richieste.`, "admGo('accessi')", 'Vedi accessi');
         const multi = admIdentityRows().filter(r => r.active.length > 1);
         if(multi.length) add('warn', 'how_to_reg', `${multi.length} ${multi.length === 1 ? 'nome è occupato' : 'nomi sono occupati'} da più dispositivi`, multi.slice(0, 5).map(r => `${r.nm} (${r.active.length})`).join(', ') + ': se qualcuno non riesce a scegliere il suo nome, liberalo.', "admGo('identita')", 'Gestisci');
-        const pend = admData.requests.filter(r => !r.obscured && !r.insertedInShifts && !reqIsAutoCessione(r)), old = pend.filter(r => admMs(r.timestamp) < Date.now() - 3 * 864e5);
+        const pend = admData.requests.filter(r => !r.obscured && !r.insertedInShifts && !reqIsAutoCessione(r) && !(typeof auIsDone === 'function' && auIsDone(r.id))), old = pend.filter(r => admMs(r.timestamp) < Date.now() - 3 * 864e5);
         if(old.length) add('warn', 'pending_actions', `${old.length} ${old.length === 1 ? 'richiesta aspetta' : 'richieste aspettano'} da più di 3 giorni`, old.slice(0, 4).map(r => `${r.name || '—'} (${(RICHIESTE_TYPE_LABELS[r.type] || r.type || '').toLowerCase()})`).join(', '), 'window.openRichiestePanel && (closeAdminPanel(), window.openRichiestePanel())', 'Apri richieste');
         try {
             const today = ymd(new Date()), lim = repDateAdd(today, 30), R = repData(), C = dayChecks(); let cov = 0, norep = 0;
@@ -7394,7 +7434,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const people = new Set(todayS.map(s => s.identity).filter(x => x && x !== 'Ospite'));
         const errs = admProblems(1), errN = errs.reduce((a, g) => a + g.n, 0);
         const M = admMotore(), subs = Object.values(admData.subs);
-        const pend = admData.requests.filter(r => !r.obscured && !r.insertedInShifts && !reqIsAutoCessione(r));
+        const pend = admData.requests.filter(r => !r.obscured && !r.insertedInShifts && !reqIsAutoCessione(r) && !(typeof auIsDone === 'function' && auIsDone(r.id)));
         let chk = 0; try { chk = chkOpenCount(); } catch(e) {}
         const issues = admIssues(), worst = issues.length ? issues[0].sev : 'ok';
         const head = { ok: ['verified', 'Tutto funziona', 'Nessun problema da segnalare.'], info: ['verified', 'Tutto funziona', 'Ci sono solo informazioni da leggere.'], warn: ['error_outline', 'Qualcosa da guardare', (n => n === 1 ? 'Un punto richiede attenzione.' : n + ' punti richiedono attenzione.')(issues.filter(i => i.sev !== 'info').length)], err: ['report', 'Ci sono problemi', (n => n === 1 ? 'Un problema da risolvere.' : n + ' problemi da risolvere.')(issues.filter(i => i.sev === 'err').length)] }[worst];
@@ -7919,7 +7959,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         currentNotifTab = "attive";
 
     // ── Conteggio Orario / Area Coordinatore: stato globale ──────────────────
-    const COORD_PW_H = ['ecb111b62599ec5b2b9077f52493656ba27ca9f8d59c99fbda8753632ac73dba', '4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a', '891b6e0c4ece0366a19496170fe1d5945195deff862cbccc058dcea350963bb2'];   // area coordinatore: vale anche la password della scelta COORDINATORE
+    const COORD_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // area coordinatore: vale anche la password della scelta COORDINATORE
     let rawFinalData = [];                 // dati "puri" letti dall'ultimo Excel caricato
     let manualOverrides = {};              // chiave "NOME__MESE-giorno" -> {v,subV,customMinutes}
     let excelSyncedMarks = {};             // key -> valore (JSON) già segnato come riportato su Excel
@@ -8744,16 +8784,16 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 
     // ── Popup dedicato alle nuove richieste dal portale Richieste ───────────
     let lastRichiestaAlertReqId = null;
-    function reqAlertTitle(info) { const t = document.querySelector('#richiesta-alert-modal .alert-title'); if(t) t.textContent = info ? 'CESSIONE REPERIBILIT\u00c0' : 'NUOVA RICHIESTA'; }
+    function reqAlertTitle(info) { const t = document.querySelector('#richiesta-alert-modal .alert-title'); if(t) t.textContent = info ? 'PASSATA IN AUTOMATICO' : 'NUOVA RICHIESTA'; }
     function showRichiestaAlert(name, label, swap, periodo, reqId, info) {
         lastRichiestaAlertReqId = reqId || null; lastAlertNote = '';
         reqAlertTitle(info);
         document.getElementById('richiesta-alert-text').innerHTML =
             `<div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px; text-align:left;">
-                <div style="font-weight:900; font-size:1rem; margin-bottom:4px;">${name || '—'}</div>
-                <div style="font-size:0.88rem; color:var(--text-sec);">${label}${swap}${periodo ? ' · ' + periodo : ''}</div>
+                <div style="font-weight:900; font-size:1rem; margin-bottom:4px;">${esc(name || '—')}</div>
+                <div style="font-size:0.88rem; color:var(--text-sec);">${esc(label + swap)}${periodo ? ' · ' + esc(periodo) : ''}</div>
              </div>
-             <div style="font-size:0.8rem; color:var(--text-sec); margin-top:12px;">${info ? 'Gi\u00e0 inserita in automatico nel calendario delle reperibilit\u00e0: \u00e8 solo un avviso, non serve fare nulla.' : 'Da approvare come coordinatore.'}</div>`;
+             <div style="font-size:0.8rem; color:var(--text-sec); margin-top:12px;">${info ? 'Gi\u00e0 inserita in automatico nei turni: \u00e8 la conferma, non serve fare nulla. Se non va bene la annulli in Area coordinatore \u203a Automatiche.' : 'Da approvare come coordinatore.'}</div>`;
         let m = document.getElementById('richiesta-alert-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 100);
         if(navigator.vibrate) navigator.vibrate([40,60,40]); // vibrazione doppia: si distingue da un avviso normale
     }
@@ -9573,7 +9613,6 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 ${seg('theme', [['light', 'Chiaro', 'light_mode'], ['dark', 'Scuro', 'dark_mode'], ['auto', 'Automatico', 'brightness_auto']])}</div>
             ${sw('lite', 'Modalità leggera' + (IS_IOS ? ' · consigliata su iPhone' : IS_ANDROID_PHONE ? ' · consigliata sui telefoni' : ''), 'Due mesi alla volta (gli altri si caricano scorrendo) e niente animazioni: più fluido su iPhone e telefoni meno recenti.')}
             ${sw('bigText', 'Scritte più grandi', 'Nelle finestre (Mia pagina, conteggi, menu, chat, richieste…) le scritte piccole diventano più grandi e più facili da leggere. Per il calendario c’è “Grandezza del testo” qui sopra.')}
-            ${sw('ticker', 'Striscia dei turni di oggi', 'In alto, sotto la barra: chi fa mattina, pomeriggio e notte oggi.')}
             ${sw('haptics', 'Vibrazione al tocco', 'Una breve vibrazione quando tocchi i pulsanti.')}`)}
 
             ${card('notifications', 'Notifiche', named ? 'Gli avvisi che arrivano sul tuo telefono' : 'Solo per chi ha scelto il suo nome', `
@@ -9732,7 +9771,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             if(dd.date < from || (to && dd.date > to)) return;
             const f = ferieDay(dd, active, rules);
             if(f.status === 'no') { close(); return; }
-            if(cur && (dd.date - cur.end) === 86400000) { cur.end = dd.date; cur.n++; cur.minFree = Math.min(cur.minFree, f.free); }
+            if(cur && Math.round((dd.date - cur.end) / 86400000) === 1) { cur.end = dd.date; cur.n++; cur.minFree = Math.min(cur.minFree, f.free); }
             else { close(); cur = { start: dd.date, end: dd.date, n: 1, minFree: f.free, row: dd.rowIdx }; }
         });
         close();
@@ -9999,9 +10038,27 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(ok && info) h = h.replace('<div class="cell', '<div class="cell des-okc').replace(/<\/div>$/, '<span class="des-okt" title="Già inserito nei turni">✓</span></div>');
         return note ? h.replace('<div class="cell', '<div title="' + esc(note) + '" class="cell').replace(/<\/div>$/, '<span class="des-dot"></span></div>') : h;
     }
+    // Ferie residue dell'anno prima già messe nei turni (03/12/2026, Mat): nel calendario delle
+    // ferie desiderate si vedono in arancione, in sola lettura. Non contano fra le desiderate,
+    // non si importano e non si sovrappongono: su quel giorno non si mettono ferie o permessi.
+    function desResidueOn(d, key, y) {
+        y = y || desYear; if(!d || !finalData.length) return false;
+        const r = repRowOfDate(y + '-' + key); if(!r || shiftRowYear(r) !== y) return false;
+        const c = (finalData[r] || [])[d.idx] || {}, sub = String(c.subV || '').trim().toLowerCase();
+        if(sub === 'v') return String(c.v || '').trim().toUpperCase() === 'R' ? 'R' : true;
+        if(!(sub === 'f' && y === SHIFT_YEAR + 1 && +key.slice(0, 2) <= CO_CARRY_MONTHS && !(+c.coY > SHIFT_YEAR))) return false;
+        return String(c.v || '').trim().toUpperCase() === 'R' ? 'R' : true;
+    }
+    function desResolveShow(d, y) {
+        const out = desResolve(desDaysOf(d), y);
+        desYearDays(y).forEach(({ key }) => { if(out[key]) return; const rv = desResidueOn(d, key, y); if(rv) out[key] = { t: rv === 'R' ? 'VR' : 'V' }; });
+        return out;
+    }
     function desCellHtml0(info, mine) {
         if(!info) return mine ? '<div class="cell empty des-mine">+</div>' : '<div class="cell empty">-</div>';
         const box = t => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">${t}</div>`;
+        if(info.t === 'V') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1}, già nei turni">${box('FERIE<br>RESIDUE')}</div>`;
+        if(info.t === 'VR') return `<div class="cell t-R" title="Riposo dentro le ferie residue del ${desYear - 1}, già nei turni">${box('RIPOSO<span class="des-auto">ferie residue</span>')}</div>`;
         if(info.t === 'F') return `<div class="cell spec-cong">${box('FERIE')}</div>`;
         if(info.t === 'R') return `<div class="cell t-R" title="Quinto giorno di ferie di fila: è un riposo, non scala le ferie">${box(`RIPOSO<span class="des-auto">${info.n}° giorno ferie</span>`)}</div>`;
         return `<div class="cell spec-perm">${box('PERMESSO')}</div>`;
@@ -10092,7 +10149,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         head.innerHTML = '<th>DATA</th>' + cols.map(d => `<th data-col="${d.idx}"${d === me ? ' class="me-col"' : ''}>${esc(d.name)}${d === me ? '<span class="des-th-tag">TU</span>' : ''}</th>`).join('');
         // giorni
         const H = holidaysFor(y), today = new Date(); let html = '', lastM = -1, row = 0;
-        const res = new Map(cols.map(d => [d.idx, desResolve(desDaysOf(d), y)]));
+        const res = new Map(cols.map(d => [d.idx, desResolveShow(d, y)]));
         desYearDays(y).forEach(({ date, key }) => {
             const m = date.getMonth(), dn = date.getDate(), wd = date.getDay();
             if(m !== lastM) {
@@ -10126,7 +10183,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const y = desYear, me = desMe();
         desCols().forEach(d => {
             if(onlyIdx != null && d.idx !== onlyIdx) return;
-            const res = desResolve(desDaysOf(d), y), mine = desCanEdit(d), notes = desNotesOf(d), oks = desOkOf(d);
+            const res = desResolveShow(d, y), mine = desCanEdit(d), notes = desNotesOf(d), oks = desOkOf(d);
             document.querySelectorAll(`#des-body td[data-col="${d.idx}"]`).forEach(td => {
                 const key = td.parentNode.dataset.key, html = desCellHtml(res[key], mine, notes[key], oks[key]);
                 if(td._h !== html) { td.innerHTML = html; td._h = html; if(flashKeys && flashKeys.has(key)) { td.classList.remove('des-flash'); void td.offsetWidth; td.classList.add('des-flash'); } }
@@ -10188,7 +10245,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     }
     function desFillCompact() {
         const tb = document.getElementById('des-all'); if(!tb || !tb.rows.length) return;
-        const y = desYear, cols = desCols(), R = new Map(cols.map(d => [d.idx, desResolve(desDaysOf(d), y)])), N = new Map(cols.map(d => [d.idx, desNotesOf(d)])), O = new Map(cols.map(d => [d.idx, desOkOf(d)]));
+        const y = desYear, cols = desCols(), R = new Map(cols.map(d => [d.idx, desResolveShow(d, y)])), N = new Map(cols.map(d => [d.idx, desNotesOf(d)])), O = new Map(cols.map(d => [d.idx, desOkOf(d)]));
         tb.querySelectorAll('tbody tr[data-key]').forEach(tr => {
             const key = tr.dataset.key; let ass = 0;
             for(const td of tr.children) {
@@ -10196,7 +10253,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                     const idx = +td.dataset.col, r = R.get(idx)[key], nt = N.get(idx)[key], okd = r && O.get(idx)[key];
                     if(r) ass++;
                     const cls = 'c' + (td.classList.contains('me') ? ' me' : '') + (r ? ' ' + r.t : '') + (nt ? ' nt' : '') + (okd ? ' ok' : '');
-                    if(td.className !== cls) { td.className = cls; td.textContent = r ? r.t : ''; td.title = nt || ''; }
+                    if(td.className !== cls) { td.className = cls; if(r && r.t === 'V') td.innerHTML = '<span class="des-fr">FERIE<br>RES.</span>'; else td.textContent = r ? (r.t === 'VR' ? 'R' : r.t) : ''; td.title = nt || (r && r.t === 'V' ? 'Ferie residue' : r && r.t === 'VR' ? 'Riposo (ferie residue)' : ''); }
                 } else if(td.classList.contains('a')) {
                     const cls = 'a' + (ass >= 4 ? ' a3' : ass >= 3 ? ' a2' : ass ? ' a1' : '');
                     if(td.className !== cls) td.className = cls;
@@ -10212,7 +10269,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(!desYgWho || !cols.some(d => d.idx === desYgWho)) desYgWho = me ? me.idx : (cols[0] ? cols[0].idx : null);
         const who = cols.find(d => d.idx === desYgWho); if(!who) { box.innerHTML = ''; return; }
         const mine = desCanEdit(who), oks = who ? desOkOf(who) : {};
-        const res = who ? desResolve(desDaysOf(who), y) : {}, notes = who ? desNotesOf(who) : {};
+        const res = who ? desResolveShow(who, y) : {}, notes = who ? desNotesOf(who) : {};
         const c = who ? desCount(desDaysOf(who), y) : { f:0, p:0, auto:0 };
         const MN = Object.keys(MONTH_MAP), WD = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
         let html = `<div class="yg-who">Calendario di <select onchange="desYgWho = +this.value; desRenderYearGrid()">${cols.map(d => `<option value="${d.idx}"${d === who ? ' selected' : ''}>${esc(d.name)}${d === me ? ' (tu)' : ''}</option>`).join('')}</select>${mine ? (desAdmin && who !== me ? '<span class="des-adm-tag">ADMIN</span>' : desIsPS() ? '<span class="des-ps-tag">PC PS</span>' : '') : '<span>solo da vedere</span>'}</div>`;
@@ -10226,11 +10283,11 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 const dt = new Date(y, m, d), key = String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), r = res[key];
                 const hol = H[m + '-' + d], wd = dt.getDay();
                 const isToday = y === today.getFullYear() && m === today.getMonth() && d === today.getDate();
-                if(r) { if(r.t === 'F') mf++; else if(r.t === 'P') mp++; }
+                if(r) { if(r.t === 'F') mf++; else if(r.t === 'P') mp++; }   // le residue (V) non contano qui
                 const cls = ['yg-d', r ? r.t : '', r && oks[key] ? 'ok' : '', (wd === 0 || wd === 6 || hol) && !r ? 'red' : '', hol ? 'hol' : '', isToday ? 'today' : '', mine ? '' : 'ro'].filter(Boolean).join(' ');
-                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? 'Ferie' : r.t === 'P' ? 'Permesso' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
+                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? 'Ferie' : r.t === 'P' ? 'Permesso' : r.t === 'V' ? 'Ferie residue del ' + (y - 1) + ' (già nei turni)' : r.t === 'VR' ? 'Riposo (ferie residue)' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
                 const nt = notes[key];
-                cells += `<button class="${cls}"${tip || nt ? ` title="${esc([tip, nt].filter(Boolean).join(' · '))}"` : ''}${mine ? ` data-key="${key}"` : ''} onclick="desCellTap('${key}',${who.idx})">${d}${r ? `<small>${r.t === 'F' ? 'FER' : r.t === 'P' ? 'PERM' : 'RIP'}</small>` : ''}${nt ? '<span class="des-dot"></span>' : ''}</button>`;
+                cells += `<button class="${cls}"${tip || nt ? ` title="${esc([tip, nt].filter(Boolean).join(' · '))}"` : ''}${mine ? ` data-key="${key}"` : ''} onclick="desCellTap('${key}',${who.idx})">${d}${r ? `<small>${r.t === 'F' ? 'FER' : r.t === 'P' ? 'PERM' : r.t === 'V' ? 'RES' : 'RIP'}</small>` : ''}${nt ? '<span class="des-dot"></span>' : ''}</button>`;
             }
             const sub = [mf ? mf + ' ferie' : '', mp ? mp + ' perm.' : ''].filter(Boolean).join(' · ');
             html += `<div class="yg-m${y === today.getFullYear() && m === today.getMonth() ? ' cur' : ''}"><h4>${MN[m]}<small>${sub}</small></h4><div class="yg-g">${cells}</div></div>`;
@@ -10449,6 +10506,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(!desCanEdit(d)) { desOtherTap(key, d.idx); return; }
         if(desTool === 'N') { desOpenNote(key, false, d); return; }
         if(desTool === 'I') { if(desAdmin) desImportTap(key, d); return; }
+        if((desTool === 'F' || desTool === 'P') && !desDaysOf(d)[key] && desResidueOn(d, key)) { desToast('Quel giorno è già ferie residue del ' + (desYear - 1) + ' nei turni'); return; }
         vibrate();
         if(desTool === 'B') { if(!desToggleOk([key], d) && !desDaysOf(d)[key]) desToast('Si barrano solo i giorni con ferie o permesso'); }
         else if(desTool === 'X') desSetDays([[key, null]], d);
@@ -11882,6 +11940,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // ── Modalità server (usata dal motore su GitHub) ──
     function serverReady() { return appBooted && finalData.length > 1 && (dataSourceMode !== 'firebase' || fbMonthsReady()); }
     async function serverExport() {
+        try { if(typeof auServerRun === 'function') await auServerRun(); } catch(e) { console.warn('Automatiche (motore):', e); }   // richieste automatiche prima di leggere i turni
         const today = new Date(); today.setHours(0, 0, 0, 0);
         const from = new Date(today); from.setDate(from.getDate() - 35);
         const fromIso = ymd(from), todayIso = ymd(today), horizon = repDateAdd(todayIso, 70);
@@ -11908,7 +11967,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         try { const p = await cfgRef('push').get(); subs = p.exists ? (p.data().subs || {}) : {}; } catch(e) {}
         try {
             const q = await db.collection('richieste_infermieri').orderBy('timestamp', 'desc').limit(80).get();
-            requests = q.docs.map(x => { const r = x.data(); return { id: x.id, name: r.name || '', type: (RICHIESTE_TYPE_LABELS && RICHIESTE_TYPE_LABELS[r.type]) || String(r.type || '').replace(/_/g, ' '), kind: r.type || '', timeSlot: r.timeSlot || '', auto: reqIsAutoCessione(r), dateFrom: r.dateFrom || '', dateTo: r.dateTo || '', swapWith: r.swapWith || '', inserted: !!r.insertedInShifts }; });
+            requests = q.docs.map(x => { const r = x.data(); return { id: x.id, name: r.name || '', type: (RICHIESTE_TYPE_LABELS && RICHIESTE_TYPE_LABELS[r.type]) || String(r.type || '').replace(/_/g, ' '), kind: r.type || '', timeSlot: r.timeSlot || '', auto: reqIsAutoCessione(r), autoCell: typeof auSkipArrival === 'function' && auSkipArrival(Object.assign({ id: x.id }, r)), dateFrom: r.dateFrom || '', dateTo: r.dateTo || '', swapWith: r.swapWith || '', inserted: !!r.insertedInShifts }; });
         } catch(e) {}
         // note degli operatori ancora da gestire: al coordinatore arrivano come le richieste (id nuovo se la nota cambia)
         const notes = (prefsDoc && prefsDoc[NOTE_FIELD]) || {};
@@ -11934,7 +11993,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const coordinators = [COORD_ID, coordinatorName, cd && cd.name, cd && cd.originalName].concat(typeof AS_OPERATORI !== 'undefined' ? AS_OPERATORI : []).filter(Boolean).map(x => String(x).toUpperCase());
         await consFlush(4000);   // il motore chiude subito dopo: salva prima il contatore dei consumi
         return { team: document.title, url: appBaseUrl(), today: todayIso, tomorrow, people: people.map(d => ({ orig: d.originalName, name: d.name, slug: calSlug(d.originalName) })),
-            ics, schedule, labels, repTomorrow, prefs: prefsDoc, subs, requests, coordinators, noteMsgs };
+            ics, schedule, labels, repTomorrow, prefs: prefsDoc, subs, requests, coordinators, noteMsgs, autoMsgs: typeof auServerMsgs === 'function' ? auServerMsgs() : [] };
     }
     async function serverRemoveSubs(ids) {
         if(!ids || !ids.length) return 0;
@@ -13054,7 +13113,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             if(finalData.length && document.querySelector('#table-body tr[data-row]')) renderTable();
             if(edNotesOpen) edNotesRender();
             if(noteChatId) noteChatRender(true);
-            if(document.getElementById('me-tabs-wrap') && meTab === 'chat') { const ta = document.getElementById('me3-text'), keep = ta ? ta.value : ''; meRefreshTabs(); const tb = document.getElementById('me3-text'); if(tb && keep) tb.value = keep; if(meConv) meChatScrollEnd(); }
+            if((document.getElementById('me-tabs-wrap') && meTab === 'chat') || (typeof chatIsOpen === 'function' && chatIsOpen() && chatView === 'notes')) { const ta = document.getElementById('me3-text'), keep = ta ? ta.value : ''; meRefreshTabs(); const tb = document.getElementById('me3-text'); if(tb && keep) tb.value = keep; if(meConv) meChatScrollEnd(); }
             const hub = document.getElementById('note-hub'); if(hub && hub.classList.contains('open')) noteHubRender();
             const cc = document.getElementById('coord-console');
             if(cc && cc.classList.contains('open') && ccSection === 'note') renderCcNotes();
@@ -14046,21 +14105,15 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             return `<div class="me4-row"><div class="me4-top"><span>${r.l}</span><b style="color:${left < 0 ? '#dc2626' : r.c}">${left < 0 ? '+' + (-left) + ' oltre' : 'restano ' + left + ' ' + unit}</b></div>
                 <div class="me4-bar" style="background:color-mix(in srgb, ${col} 18%, transparent)"><i style="width:${pc(r.u - res)}%;background:${col}"></i>${res ? `<i style="width:${pc(res)}%;background:#f97316"></i>` : ''}</div>
                 <small>${r.u}${r.h ? ' ore' : ''} su ${r.m}: ${r.done === r.u ? 'tutti fatti' : `${r.done} fatti, <b>${Math.round((r.u - r.done) * 100) / 100} in programma</b>`}${res ? ` · <em>${res} residue nel ${SHIFT_YEAR + 1}</em>` : ''}${r.note ? ` · ${r.note}` : ''}</small></div>`; };
-        // revisione 2/12: le ore (credito o debito ad oggi) anche qui, con un tocco si apre il dettaglio
-        const bal = computeDriverBalance(d.idx), balOk = bal >= 0;
-        const oreCard = `<div class="me-card me2-card me-ore ${balOk ? 'ok' : 'low'}" onclick="closeMyPage();setTimeout(()=>{openHoursModal();setTimeout(()=>openHoursDetail(${d.idx}),300);},260)" role="button">
-                <span class="material-icons-round">${balOk ? 'trending_up' : 'trending_down'}</span>
-                <div><small>Le mie ore ad oggi</small><b>${balOk ? 'In credito' : 'In debito'} di ${formatHM(Math.abs(bal))}</b></div>
-                <span class="material-icons-round me-ore-go">chevron_right</span></div>`;
+        // 03/12 (Mat): via "Le mie ore" da qui; al loro posto chi è in turno oggi (e domani), con i nomi interi
         const extra = [['Malattia', ab.counts.m], ['Recuperi', ab.counts.r], ['Festivi non lavorati', ab.counts.nl]].filter(x => x[1]);
         body.innerHTML = `
             <div class="me2-head"><b>${esc(d.name)}</b><small>${today.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small></div>
-            ${oreCard}
+                        <div id="me-tabs-wrap" class="me-cal-first">${meTabsHtml(d)}</div>
             <div class="me-card me2-card"><h4><span class="material-icons-round">beach_access</span>Le mie assenze ${SHIFT_YEAR}</h4>
                 <div class="me4-list">${rows.map(absRow).join('')}</div>
                 ${extra.length ? `<div class="me2-extra">${extra.map(x => `<span>${x[0]} <b>${x[1]}</b> ${x[1] === 1 ? 'giorno' : 'giorni'}</span>`).join('')}</div>` : ''}
-            </div>
-            <div id="me-tabs-wrap">${meTabsHtml(d)}</div>`;
+            </div>`;
         meChatScrollEnd();
     }
     // ── Schede in fondo alla mia pagina (28/11/2026, richiesta di Mat) ──────────
@@ -14070,7 +14123,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     // la conversazione di una nota si apre ancora qui (dalla Chat) e con la freccia si torna alla Chat.
     let meTab = 'rep', meConv = null;
     function meGoChat() { vibrate(); meConv = null; meTab = 'rep'; closeMyPage(); setTimeout(() => { try { openChat(); } catch(e) {} }, 300); }
-    const ME_TABS = [['rep', 'phone_in_talk', 'Reperibilità'], ['note', 'sticky_note_2', 'Note']];   // 29/11/2026: tolta la scheda Turni (Mat)
+    const ME_TABS = [['rep', 'phone_in_talk', 'Reperibilità']];   // 03/12/2026 (Mat): note e chat solo dalla Chat in basso   // 29/11/2026: tolta la scheda Turni (Mat)
     function meSetTab(t) { vibrate(); meTab = t; meConv = null; meRefreshTabs(); }
     function meOpenConv(k) { vibrate(); meConv = k; meRefreshTabs(); meChatScrollEnd(); }
     function meRefreshTabs() { const w = document.getElementById('me-tabs-wrap'), d = myCalDriver && myCalDriver(); if(w) w.innerHTML = meTabsHtml(d || meDriverNow()); }
@@ -14085,8 +14138,8 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         if(meTab === 'chat' && meConv) body = meConvHtml(meConv);
         else if(meTab === 'turni') body = meTurniHtml(d);
         else if(meTab === 'rep' || meTab === 'chat') body = meRepHtml(d);
-        else body = meNoteHtml();
-        return bar + `<div class="me3-pane">${body}</div>`;
+        else body = meRepHtml(d);
+        return ME_TABS.length > 1 ? bar + `<div class="me3-pane">${body}</div>` : body;   // 03/12 (Mat): chat e note solo dalla Chat in basso
     }
     // con chi è la conversazione di una nota: il collega, il coordinatore o "tutti"
     function meConvKey(n) { const t = noteTo(n); if(t === 'ALL') return 'ALL'; if(noteMine(n)) return t; return n.author === 'COORD' ? 'COORD' : String(n.author).toUpperCase(); }
@@ -14585,7 +14638,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
             const wd = dt => dt.toLocaleDateString('it-IT', { weekday:'short' });
             const from = start.getMonth() === prev.getMonth() ? `${wd(start)} ${start.getDate()}` : start.toLocaleDateString('it-IT', { weekday:'short', day:'numeric', month:'long' });
             out.push([n === 1 ? f(start) : `${from} \u2013 ${f(prev)}`, n === 1 ? '1 giorno' : n + ' giorni']); };
-        dates.slice().sort((a, b) => a - b).forEach(dt => { if(prev && (dt - prev) === 86400000) prev = dt; else { flush(); start = dt; prev = dt; } });
+        dates.slice().sort((a, b) => a - b).forEach(dt => { if(prev && Math.round((dt - prev) / 86400000) === 1) prev = dt; else { flush(); start = dt; prev = dt; } });
         flush(); return out;
     }
     function absRing(used, max, col) {
@@ -15798,6 +15851,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         importa:      { title:'Importa da Excel', sub:'Porta nell’app i turni aggiornati dal file Excel, controllando prima cosa cambia.' },
         operatori:    { title:'Operatori', sub:'Aggiungi, rimuovi, riordina le colonne o nascondi temporaneamente un operatore.' },
         ore:          { title:'Conteggio ore', sub:'Ore lavorate rispetto al contratto (6 giorni, 36 h), per settimana, mese e anno.' },
+        automatiche:  { title:'Richieste automatiche', sub:'Scegli quali richieste dei colleghi entrano da sole nei turni: ogni volta ti arriva la conferma e puoi annullarla.' },
         note:         { title:'Note', sub:'Note degli operatori per te (richieste e preferenze per un giorno) e note che mandi tu a un collega o a tutti.' },
         messaggi:     { title:'Messaggi all’apertura', sub:'Messaggi che tutti vedono quando aprono l’app, per i giorni scelti e per i secondi che decidi.' },
         coppie:       { title:'Chi lavora con chi', sub:'Quanti turni ognuno ha fatto insieme a ogni collega, per distribuire le coppie in modo equo.' },
@@ -15825,7 +15879,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     function ccRenderSection() {
         const main = document.getElementById('cc-main'); if(!main) return;
         if(!finalData.length) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Sto caricando il file dei turni…</div>`; return; }
-        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, importa:renderCcImport, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, riportare:renderCcSync, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
+        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, importa:renderCcImport, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, automatiche:renderCcAuto, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, riportare:renderCcSync, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
         ccUpdateNavCounts();
     }
     function ccRefreshIfOpen() {
@@ -17599,7 +17653,9 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const tit = Object.assign({}, repExcelMap(), repTurniSaved, repTurniEdits);
         Object.keys(tit).forEach(k => { if(!tit[k]) delete tit[k]; });
         const ces = {};
-        Object.keys(repCessioniSaved).forEach(k => { ces[k] = repCessioniSaved[k]; });
+        Object.keys(repCessioniSaved).forEach(k => { const c = repCessioniSaved[k];   // cessioni dal portale: solo se spuntate in Automatiche
+            if(typeof auPortalId === 'function' && auPortalId(c.requestId) && typeof auPasses === 'function' && !auPasses(c.requestId, 'copertura_reperibilita', c.updatedAt)) return;
+            ces[k] = c; });
         Object.keys(repCessioniEdits).forEach(k => { if(repCessioniEdits[k]) ces[k] = repCessioniEdits[k]; else delete ces[k]; });
         const days = {};
         const put = (date, slot, name) => { (days[date] = days[date] || ['', '', '', ''])[slot] = name; };
@@ -17797,7 +17853,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 const x = c[k]; if(!x || !x.date || x.slotIndex === undefined || x.slotIndex === null) return;
                 const p = String(x.date).split('-'); if(p.length !== 3) return;
                 const key = ymd(new Date(+p[0], +p[1] - 1, +p[2])) + '_' + (+x.slotIndex);
-                m[key] = { newDriver: x.newDriver || '', originalDriver: x.originalDriver || '', requestId: x.requestId || '', id: k };
+                m[key] = { newDriver: x.newDriver || '', originalDriver: x.originalDriver || '', requestId: x.requestId || '', updatedAt: x.updatedAt || '', id: k };
             });
             repCessioniSaved = m; repRawCessioni = c;
             repAfterRemoteChange();
@@ -18434,7 +18490,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         const pClass = countP === 3 ? 'dsc-p dsc-alert-3' : 'dsc-p';
         const chk = coordEditModeActive ? dayChecks().rows[i] : null;
         if(chk && chk.day.length) dateClass += ' chk-warn';
-        let html = `<td class="${dateClass}"${chk && chk.day.length ? ` title="${esc(chk.day.join(' \u00b7 '))}"` : ''}>${dNum}<small>${dayWeek}</small>${holidayName?`<div class="holiday-name">${String(holidayName).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase())}</div>`:""}<div class="day-staff-counts"><span class="${mClass}" title="Operatori mattina">M<b>${countM}</b></span><span class="${pClass}" title="Operatori pomeriggio">P<b>${countP}</b></span>${nightBadge}</div></td>`;
+        let html = `<td class="${dateClass}"${coordEditModeActive ? '' : ` onclick="event.stopPropagation();dayStaffOpen(${i})"`}${chk && chk.day.length ? ` title="${esc(chk.day.join(' \u00b7 '))}"` : ''}>${dNum}<small>${dayWeek}</small>${holidayName?`<div class="holiday-name">${String(holidayName).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase())}</div>`:""}<div class="day-staff-counts"><span class="${mClass}" title="Operatori mattina">M<b>${countM}</b></span><span class="${pClass}" title="Operatori pomeriggio">P<b>${countP}</b></span>${nightBadge}</div></td>`;
 
         let prevRow = finalData[i-1];
         const isoDate = ymd(dateObj); fmtDateCtx = isoDate;
@@ -19593,6 +19649,9 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
     }
     function asBuildTicker() {
         const bar = document.getElementById('as-ticker'); if(!bar) return;
+        // 03/12 (Mat): la striscia in alto è tolta (con i nomi abbreviati non si capiva). Chi è in turno oggi
+        // ora si vede in La mia pagina, con i nomi interi (meOggiHtml).
+        bar.style.display = 'none'; bar.innerHTML = ''; document.body.classList.remove('as-has-ticker'); return;
         const show = prefs.ticker !== false && !coordEditModeActive && finalData.length > 1;
         const t = new Date(); t.setHours(0, 0, 0, 0);
         const dd = show ? buildDaysIndex().find(x => x.date.getTime() === t.getTime()) : null;
@@ -19609,6 +19668,52 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         const tries = [html('long', cap), html('short', cap), html('short', n => short[n] || cap(n))];
         for(const h of tries) { bar.innerHTML = h; const f = bar.firstChild; f.classList.add('measure'); const fits = f.scrollWidth <= f.clientWidth + 1; f.classList.remove('measure'); if(fits) break; }
     }
+    // Chi è in turno in un giorno (0 = oggi, 1 = domani), con i nomi interi: card in La mia pagina (03/12, Mat)
+    function meOggiHtml(off) {
+        const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() + off);
+        const dd = finalData.length > 1 ? buildDaysIndex().find(x => x.date.getTime() === t.getTime()) : null;
+        const by = { M: [], P: [], N: [] }, me = (typeof userIdentity !== 'undefined' && userIdentity) ? String(userIdentity).toUpperCase() : '';
+        if(dd) drivers.filter(d => !d.hidden && !d.test).forEach(d => { const c = workCode(dd.rowIdx, d.idx), n = d.name.toUpperCase(); if(c === 'M' || c === 'm' || c === 'M+N') by.M.push(n); if(c === 'P' || c === 'p') by.P.push(n); if(c === 'N' || c === 'M+N') by.N.push(n); });
+        const cap = n => n.toLowerCase().replace(/(^|[\s'])\S/g, c => c.toUpperCase());
+        const rows = [['M', 'Mattina'], ['P', 'Pomeriggio'], ['N', 'Notte']].map(([k, l]) => `<div class="mo-row mo-${k}"><b>${l}</b><span>${by[k].length ? by[k].map(n => n === me ? `<em>${esc(cap(n))}</em>` : esc(cap(n))).join(', ') : '<i>nessuno</i>'}</span></div>`).join('');
+        const tab = (o, l) => `<button type="button" class="${o === off ? 'on' : ''}" onclick="event.stopPropagation();document.getElementById('me-oggi').innerHTML=meOggiHtml(${o})">${l}</button>`;
+        return `<h4><span class="material-icons-round">groups</span>In turno ${off ? 'domani' : 'oggi'}<span class="mo-tabs">${tab(0, 'Oggi')}${tab(1, 'Domani')}</span></h4>
+            <small class="mo-day">${t.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</small>${dd ? rows : '<p class="mo-none">Turni di questo giorno non disponibili.</p>'}`;
+    }
+    window.meOggiHtml = meOggiHtml;
+    // ── Chi lavora in un giorno: si apre toccando la data nella colonna a sinistra (03/12/2026, Mat) ──
+    function dayStaffOpen(i) {
+        try { vibrate(); } catch(e) {}
+        const dd = buildDaysIndex().find(x => x.rowIdx === i); if(!dd) return;
+        dayStaffStyle();
+        let m = document.getElementById('dst-modal');
+        if(!m) {
+            m = document.createElement('div'); m.id = 'dst-modal'; m.setAttribute('role', 'dialog');
+            m.onclick = e => { if(e.target === m) dayStaffClose(); };
+            document.body.appendChild(m);
+            try { BACK_BUTTON_CLOSERS['dst-modal'] = dayStaffClose; new MutationObserver(syncModalHistoryState).observe(m, { attributes: true, attributeFilter: ['class'] }); } catch(e) {}
+        }
+        const by = { M: [], P: [], N: [] }, me = (typeof userIdentity !== 'undefined' && userIdentity) ? String(userIdentity).toUpperCase() : '';
+        drivers.filter(d => !d.hidden && !d.test).forEach(d => { const c = workCode(dd.rowIdx, d.idx), n = d.name.toUpperCase(); if(c === 'M' || c === 'm' || c === 'M+N') by.M.push(n); if(c === 'P' || c === 'p') by.P.push(n); if(c === 'N' || c === 'M+N') by.N.push(n); });
+        const cap = n => n.toLowerCase().replace(/(^|[\s'])\S/g, c => c.toUpperCase());
+        const rows = [['M', 'Mattina'], ['P', 'Pomeriggio'], ['N', 'Notte']].map(([k, l]) => `<div class="mo-row mo-${k}"><b>${l}</b><span>${by[k].length ? by[k].map(n => n === me ? `<em>${esc(cap(n))}</em>` : esc(cap(n))).join(', ') : '<i>nessuno</i>'}</span></div>`).join('');
+        m.innerHTML = `<div class="dst-box me-card me-oggi" onclick="event.stopPropagation()"><h4><span class="material-icons-round">groups</span>In turno<button type="button" class="dst-x" onclick="dayStaffClose()" aria-label="Chiudi"><span class="material-icons-round">close</span></button></h4>
+            <small class="mo-day">${esc(dd.date.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' }))}</small>${rows}</div>`;
+        m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10);
+    }
+    function dayStaffClose() { const m = document.getElementById('dst-modal'); if(!m) return; m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 200); }
+    function dayStaffStyle() {
+        if(document.getElementById('dst-style')) return;
+        const st = document.createElement('style'); st.id = 'dst-style';
+        st.textContent = `#dst-modal { display:none; position:fixed; inset:0; z-index:6500; background:rgba(8,13,24,.45); align-items:center; justify-content:center; padding:16px; opacity:0; transition:opacity .2s; }
+#dst-modal.open { opacity:1; }
+#dst-modal .dst-box { width:min(420px,100%); margin:0; padding:16px 18px; border-radius:18px; background:var(--bg-card); color:var(--text-main); box-shadow:0 24px 60px -20px rgba(15,23,42,.6); font-family:'Plus Jakarta Sans',sans-serif; }
+#dst-modal h4 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:16px; }
+#dst-modal .dst-x { margin-left:auto; border:none; background:none; color:var(--text-sec); cursor:pointer; display:flex; padding:4px; }
+.td-date { cursor:pointer; }`;
+        document.head.appendChild(st);
+    }
+    window.dayStaffOpen = dayStaffOpen; window.dayStaffClose = dayStaffClose;
     let asTickerRz = null;
     window.addEventListener('resize', () => { clearTimeout(asTickerRz); asTickerRz = setTimeout(() => { try { if(document.body.classList.contains('as-has-ticker')) asBuildTicker(); } catch(e) {} }, 200); });
 </script>
@@ -19818,7 +19923,7 @@ function closeChat() {
     m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 250);
     chatView = 'list'; chatOpenId = null;
 }
-function chatBack() { if(chatView === 'conv' && chatMenu) { chatMenu = false; } else if(chatView === 'add') { chatView = 'conv'; } else { chatView = 'list'; chatOpenId = null; } chatSelMsg = null; chatRender(); }
+function chatBack() { if(chatView === 'notes') { if(meConv) meConv = null; else chatView = 'list'; chatRender(); return; } if(chatView === 'conv' && chatMenu) { chatMenu = false; } else if(chatView === 'add') { chatView = 'conv'; } else { chatView = 'list'; chatOpenId = null; } chatSelMsg = null; chatRender(); }
 function chatAfterChange() {
     chatBadges();
     if(!chatIsOpen()) return;
@@ -19838,7 +19943,7 @@ function chatRender() {
         b.innerHTML = chatHead('Chat e note', '', false) + `<div class="ch-empty"><span class="material-icons-round">person_search</span><b>Chi sei?</b>Scegli il tuo nome per scrivere ai colleghi.<button class="ch-btn" onclick="closeChat();setTimeout(requestChangeIdentityDirect,300)">Scegli</button></div>`;
         return;
     }
-    b.innerHTML = chatView === 'conv' ? chatConvHtml() : chatView === 'new' || chatView === 'add' ? chatPickHtml() : chatListHtml();
+    b.innerHTML = chatView === 'notes' ? chatNotesHtml() : chatView === 'conv' ? chatConvHtml() : chatView === 'new' || chatView === 'add' ? chatPickHtml() : chatListHtml();
     if(chatView === 'conv') { chatMarkRead(chatOpenId); }
     if(chatView === 'new' || chatView === 'add') { const s = document.getElementById('ch-search'); if(s && !('ontouchstart' in window)) s.focus(); }
 }
@@ -19886,8 +19991,16 @@ function chatListHtml() {
     <button class="ch-fab" onclick="chatNew()"><span class="material-icons-round">add_comment</span>Nuova chat</button>`;
 }
 function chatOpen(cid) { if(!cid) return; chatOpenId = cid; chatView = 'conv'; chatMenu = false; chatSelMsg = null; chatRender(); chatScrollEnd(true); }
-function chatOpenNoteConv(k) { closeChat(); setTimeout(() => { try { meTab = 'chat'; meConv = k; } catch(e) {} openMyPage(); meChatScrollEnd(); setTimeout(() => { const w = document.getElementById('me-tabs-wrap'); if(w) w.scrollIntoView({ block: 'start' }); }, 350); }, 260); }
-function chatOpenNotes() { closeChat(); setTimeout(() => { try { meTab = 'chat'; meConv = null; } catch(e) {} openMyPage(); }, 260); }
+function chatOpenNoteConv(k) { vibrate(); meConv = k; chatView = 'notes'; chatMenu = false; chatSelMsg = null; chatRender(); meChatScrollEnd(); }   // 03/12 (Mat): si apre qui nella Chat
+function chatOpenNotes() { meConv = null; chatView = 'notes'; chatMenu = false; chatSelMsg = null; chatRender(); }
+// 03/12/2026 (Mat): le note dei giorni e le loro conversazioni si aprono qui nella Chat, non più nella Mia pagina
+function chatNotesHtml() {
+    const list = meConv ? meConvHtml(meConv) : (typeof meNotesMsgsHtml === 'function' ? meNotesMsgsHtml() : meNoteHtml());
+    return chatHead('Note dal calendario', 'le note scritte toccando un giorno', true) + `<div class="ch-notes me3-pane">${list}</div>`;
+}
+const chatMeRefreshOrig = meRefreshTabs;
+meRefreshTabs = function() { if(chatView === 'notes' && chatIsOpen()) { chatRender(); return; } chatMeRefreshOrig(); };
+
 function chatConvHtml() {
     const cid = chatOpenId, selfId = chatSelfId();
     let c = chatData.conv[cid] ? Object.assign({ id: cid }, chatData.conv[cid]) : (cid === selfId ? { id: cid, members: [chatMyDriverKey() || 'COORD'] } : null);
@@ -20125,7 +20238,7 @@ function listenOfferte() {
     if(!fbReady || SERVER_MODE || listenOfferte.on) return; listenOfferte.on = true;
     moRef().onSnapshot(doc => {
         const x = doc.exists ? (doc.data() || {}) : {}, obj = v => (v && typeof v === 'object') ? v : {};
-        moData = { off: obj(x.off), cerca: obj(x.cerca), asg: obj(x.asg), cnt: obj(x.cnt), lib: obj(x.lib) };
+        moData = { off: obj(x.off), cerca: obj(x.cerca), asg: obj(x.asg), cnt: obj(x.cnt), lib: obj(x.lib), vol: obj(x.vol) };
         moReady = true; moAnnounce(); moAfterChange();
     }, err => console.error('Errore ascolto offerte:', err));
 }
@@ -20136,6 +20249,7 @@ function moWrite(patch) {
     catch(e) { console.error(e); ccToast('Non salvato: ' + e.message, true); return false; }
 }
 function moAfterChange() {
+    try { if(typeof mobIsOpen === 'function' && mobIsOpen()) mobRender(); } catch(e) {}
     moNavCount();
     if(document.getElementById('me-tabs-wrap') && meTab === 'rep' && document.getElementById('me-modal')?.classList.contains('open')) meRefreshTabs();
     if(typeof ccSection !== 'undefined' && ccSection === 'offerte') ccRefreshIfOpen();
@@ -20160,6 +20274,10 @@ function moAnnounce() {
         const id = 'a|' + k + '|' + a.at; if(seen[id]) return; seen[id] = 1; if(!isNew(a.at)) return;
         if(a.to === me && a.by !== me) { const t = 'Reperibilità assegnata a te', dt = `${moSlotLabel(k, true)}${a.by === 'COORD' ? ' (dal coordinatore)' : ''}`; moNotif(t, dt); msgs.push('📞 ' + t + ': ' + dt); }
         else if(a.from === me && a.to !== me) { const t = `${repDisplayName(a.to)} si è preso la tua reperibilità`, dt = `${moSlotLabel(k, true)}. È già nei turni.`; moNotif(t, dt); msgs.push('🤝 ' + t + ': ' + moSlotLabel(k)); } });
+    // 03/12: qualcuno si offre per coprire una mia fascia (calendario reperibilità)
+    Object.keys(moData.vol || {}).forEach(k => { if(!moAlive(k) || moWhoHas(k) !== me) return; const v = moData.vol[k] || {};
+        Object.keys(v).forEach(n => { if(n === me || !v[n]) return; const id = 'v|' + k + '|' + n + '|' + v[n]; if(seen[id]) return; seen[id] = 1; if(!isNew(v[n])) return;
+            const t = `${repDisplayName(n)} si offre per coprire la tua reperibilità`, dt = `${moSlotLabel(k, true)}. Dal Calendario reperibilità puoi dargliela.`; moNotif(t, dt); msgs.push('🙋 ' + t); }); });
     // fasce messe in donazione: un avviso per collega con tutte le sue fasce nuove
     const byGiver = {};
     moCercaKeys().forEach(k => { const c = moData.cerca[k]; if(!c || c.by === me) return;
@@ -20207,9 +20325,10 @@ function moTake(k) {
 function moDrop(k) { vibrate(); if(moSetOffers([], [k])) { ccToast('Ritirata.'); moAfterChange(); } }
 
 // il titolare segna (o toglie) le sue fasce per cui cerca un sostituto
-function moCercaToggle(k) {
+async function moCercaToggle(k) {
     vibrate();
     const me = moMe(); if(!me) return;
+    if(!moData.cerca[k] && !(await ccConfirm('Cedi questa fascia?', `${moSlotLabel(k, true)}. Tutti i colleghi ricevono un avviso. Il primo che se la prende la trova inserita in automatico nei suoi turni e a te arriva un avviso e un messaggio in Chat.`, 'Cedo'))) return;
     const del = firebase.firestore.FieldValue.delete(), on = !!moData.cerca[k], who = moWhoHas(k);
     if(on) { delete moData.cerca[k]; moWrite({ cerca: { [k]: del } }); ccToast('Cessione annullata.'); }
     else { moData.cerca[k] = { by: me, at: new Date().toISOString() }; moWrite({ cerca: { [k]: moData.cerca[k] } }); ccToast('Messa in donazione: a tutti i colleghi arriva un avviso.'); }
@@ -20237,8 +20356,8 @@ function moLibToggle(k) {
 }
 // riga "Libero: X" sotto un giorno delle mie fasce (CEDI)
 function moFreeLine(keys) {
-    const f = keys.map(k => [k, moLibBy(k)]).filter(([, n]) => n);
-    return f.length ? `<div class="mo-free"><span class="material-icons-round">event_available</span>${f.map(([k, n]) => `${REP_SLOTS[moSplit(k)[1]].label} libero <b>${esc(repDisplayName(n))}</b>`).join(' · ')}</div>` : '';
+    const f = keys.map(k => [k, moVols(k).map(repDisplayName).join(', ')]).filter(([, n]) => n);
+    return f.length ? `<div class="mo-free"><span class="material-icons-round">event_available</span>${f.map(([k, n]) => `${REP_SLOTS[moSplit(k)[1]].label}: si offre <b>${esc(n)}</b>`).join(' · ')}</div>` : '';
 }
 // DISPONIBILITÀ: le fasce dei colleghi nei prossimi giorni, tocco quelle in cui sono libero
 function moLibHtml(d) {
@@ -20264,7 +20383,7 @@ function moLibHtml(d) {
 // 29/11/2026 (Mat): tutto nella scheda Reperibilità, il più compatto possibile: una riga di
 // riepilogo, i due tasti CEDI / DISPONIBILITÀ e sotto l'elenco stretto di quello scelto.
 let moMode = null, moAll = false;
-meRepHtml = function(d) { return moRepTabHtml(d); };
+meRepHtml = function(d) { return moCalBtnHtml(d); };   // 03/12 (Mat): niente più Cedi/Disponibilità, tutto nel calendario
 function moDoneIn(orig, month) {   // fasce coperte al posto del titolare nel mese ("YYYY-MM")
     const R = repData(); let n = 0;
     Object.keys(R.days).forEach(date => { if(date.slice(0, 7) !== month) return;
@@ -20302,7 +20421,6 @@ function moRepTabHtml(d) {
         const keys = moAvailable(d);
         list = keys.length ? keys.map(k => { const w = moWhoHas(k), why = moBlock(d, ...moSplit(k)), mine = false;
             return `<div class="mo-line ${why && !mine ? 'no' : ''}"><span class="mo-dl">${esc(moDayShort(moSplit(k)[0]))}</span><span class="mo-fx"><b>${REP_SLOTS[moSplit(k)[1]].label}</b> <small>${w ? esc(repDisplayName(w)) : 'scoperta'}${mine ? ' · aspetti la conferma' : ''}</small></span>${mine ? `<button class="mo-btn ghost" onclick="moDrop('${k}')">Ritira</button>` : why ? `<span class="mo-no">${esc(why)}</span>` : `<button class="mo-btn ok" onclick="moTake('${k}')">Accetto</button>`}</div>`; }).join('') : '<p class="mo-empty">Nessun collega sta cedendo una reperibilità.</p>';
-        list += moLibHtml(d);
     }
     return `<div class="mo-tab-wrap">
         <div class="mo-kline"><b>${repHours(repMin)} h</b> a ${esc(MONTH_NAMES_IT[mi])}${next ? ` · prossima <b>${esc(moDayShort(moSplit(next)[0]))}</b>` : ''}</div>
@@ -20312,6 +20430,187 @@ function moRepTabHtml(d) {
 }
 function moDayShort(date) { return repDateObj(date).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }); }
 function moSetMode(m) { vibrate(); moMode = m; meRefreshTabs(); }
+// ═══ CALENDARIO DELLE REPERIBILITÀ (03/12/2026, richiesta di Mat) ═══════════
+// Un calendario unico per tutti gli operatori di questa app: per ogni giorno le 4 fasce, chi è
+// reperibile, le fasce che il reperibile cede (rosso) e chi si offre per coprirle (verde).
+// Tocco su una fascia: se è mia la cedo (o la do subito a chi si offre); se è di un collega mi
+// offro per coprirla, o me la prendo subito se è ceduta. Chi è reperibile vede così in quali
+// fasce ci sono dei volontari. Volontari nel doc offerte, campo vol (più persone per fascia):
+//   vol: { "AAAA-MM-GG_s": { NOME: ISO } }   si puliscono da soli quando la fascia è passata.
+const MOB_DAYS = 35;
+let mobSel = null;
+function moVols(k) {
+    if(!moAlive(k)) return [];
+    const v = (moData.vol || {})[k] || {}, out = Object.keys(v).filter(n => v[n]), lb = moLibBy(k);
+    if(lb && !out.includes(lb)) out.push(lb);
+    return out.sort((a, b) => String(v[a] || '').localeCompare(String(v[b] || ''))).slice(0, 1);   // 03/12 (Mat): un solo volontario per fascia, vale il primo
+}
+async function moVolToggle(k) {
+    vibrate();
+    const d = myCalDriver(); if(!d) { ccToast('Scegli prima chi sei.', true); return; }
+    const me = d.originalName, del = firebase.firestore.FieldValue.delete(), on = moVols(k).includes(me);
+    if(!on) { const why = moBlock(d, ...moSplit(k)); if(why) { ccToast(`Non puoi: ${why}.`, true); return; }
+        const oth = moVols(k)[0]; if(oth) { ccToast(`Per questa fascia si è già offerto ${repDisplayName(oth)}.`, true); return; } }
+    const holder = moWhoHas(k), hn = holder ? repDisplayName(holder) : 'il reperibile';
+    if(!(await ccConfirm(on ? 'Ritiri la disponibilità?' : 'Ti offri per questa fascia?', on ? `${moSlotLabel(k, true)}. ${hn} riceve un messaggio in Chat.` : `${moSlotLabel(k, true)}, reperibile ${hn}. ${hn} riceve un messaggio in Chat. Se decide di dartela, viene inserita in automatico nei tuoi turni e ti arriva un avviso e un messaggio.`, on ? 'Ritiro' : 'Mi offro'))) return;
+    moData.vol = moData.vol || {};
+    const patch = {};
+    Object.keys(moData.vol).forEach(x => { if(!moAlive(x)) { patch[x] = del; delete moData.vol[x]; } });   // le fasce passate si tolgono da sole
+    if(on) {
+        patch[k] = { [me]: del };
+        if(moData.vol[k]) { moData.vol[k] = Object.assign({}, moData.vol[k]); delete moData.vol[k][me]; }
+        if(moLibBy(k) === me) { delete moData.lib[k]; moWrite({ lib: { [k]: del } }); }
+        ccToast('Disponibilità ritirata.');
+    } else {
+        const now = new Date().toISOString(); patch[k] = { [me]: now };
+        moData.vol[k] = Object.assign({}, moData.vol[k], { [me]: now });
+        ccToast('Segnato: i colleghi vedono che ti offri per questa fascia.');
+    }
+    if(moWrite({ vol: patch }) && holder && holder !== me) moChatThanks(holder, k, on ? 'unvol' : 'vol');
+    moAfterChange();
+}
+function mobIsOpen() { const m = document.getElementById('mob-modal'); return !!m && m.classList.contains('open'); }
+function openRepCal() {
+    try { closeMenu(); } catch(e) {}
+    vibrate(); mobStyle();
+    let m = document.getElementById('mob-modal');
+    if(!m) {
+        m = document.createElement('div'); m.id = 'mob-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Calendario reperibilità');
+        m.onclick = e => { if(e.target === m) closeRepCal(); };
+        m.innerHTML = '<div class="mob-box" onclick="event.stopPropagation()"><div id="mob-body"></div></div>';
+        document.body.appendChild(m);
+        try {
+            BACK_BUTTON_CLOSERS['mob-modal'] = () => { if(mobSel) { mobSel = null; mobRender(); setTimeout(syncModalHistoryState, 0); } else closeRepCal(); };
+            new MutationObserver(syncModalHistoryState).observe(m, { attributes: true, attributeFilter: ['class'] });
+        } catch(e) {}
+    }
+    mobSel = null; mobRender();
+    m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10);
+    setTimeout(() => { const t = document.querySelector('#mob-body .mob-scroll'); if(t) t.scrollTop = 0; }, 20);
+}
+function closeRepCal() {
+    const m = document.getElementById('mob-modal'); if(!m) return;
+    m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 250);
+    mobSel = null;
+}
+function mobCap(n) { return String(n || '').toLowerCase().replace(/(^|[\s'])\S/g, c => c.toUpperCase()); }   // ROSSI MARIO → Rossi Mario (sta meglio nelle caselle)
+function mobPick(k) { vibrate(); mobSel = k && mobSel !== k ? k : null; mobRender(); }
+function mobGive(k, i) { const d = myCalDriver(); if(!d) return; const n = moVols(k).filter(x => x !== d.originalName)[i]; if(n) moAccept(k, n); }
+function mobRender() {
+    const b = document.getElementById('mob-body'); if(!b) return;
+    const keepTop = (document.querySelector('#mob-body .mob-scroll') || {}).scrollTop || 0;
+    const d = myCalDriver(), me = d ? d.originalName : '', R = repData(), t = new Date(); t.setHours(0, 0, 0, 0);
+    let rows = '', prevM = '', nCed = 0, nVol = 0;
+    for(let i = 0; i < MOB_DAYS; i++) {
+        const x = new Date(t); x.setDate(t.getDate() + i); const date = ymd(x), mk = date.slice(0, 7);
+        if(mk !== prevM) { prevM = mk; rows += `<tr class="mob-m"><td colspan="5">${esc(x.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))}</td></tr>`; }
+        const cells = [0, 1, 2, 3].map(s => {
+            const k = moKey(date, s); if(!moAlive(k)) return '<td class="mob-c past"></td>';
+            const who = ((R.days[date] || [])[s]) || '', ced = !!moData.cerca[k], vols = moVols(k), mine = !!who && who === me, iv = vols.includes(me);
+            if(ced) nCed++; if(vols.length) nVol++;
+            const cls = ['mob-c', mine ? 'mine' : '', ced ? 'ced' : '', vols.length ? 'vol' : '', iv ? 'iv' : '', mobSel === k ? 'sel' : ''].join(' ');
+            return `<td class="${cls}" onclick="mobPick('${k}')"><span class="mob-w">${who ? esc(mobCap(repDisplayName(who))) : '<i>nessuno</i>'}</span>${ced ? '<em class="mob-ced">cede</em>' : ''}${vols.length ? `<em class="mob-vol">${iv ? 'ti offri tu' : 'si offre ' + esc(mobCap(repDisplayName(vols[0])))}</em>` : ''}</td>`;
+        }).join('');
+        rows += `<tr class="${repIsFestive(date) ? 'mob-fest' : ''} ${i === 0 ? 'mob-today' : ''}"><th class="mob-d"><b>${x.getDate()}</b><small>${esc(x.toLocaleDateString('it-IT', { weekday: 'short' }))}</small></th>${cells}</tr>`;
+    }
+    const head = `<div class="ch-head mob-head"><span class="ch-hic"><span class="material-icons-round">calendar_month</span></span><div class="ch-ht"><b>Calendario reperibilità</b><small>${nCed} ${nCed === 1 ? 'fascia ceduta' : 'fasce cedute'} · ${nVol} con volontari</small></div><button class="ch-ib" onclick="closeRepCal()" aria-label="Chiudi"><span class="material-icons-round">close</span></button></div>`;
+    const legend = `<div class="mob-leg"><span><i class="lg mine"></i>tua</span><span><i class="lg ced"></i>ceduta</span><span><i class="lg vol"></i>c'è un volontario</span><span class="mob-tip">Tocca una fascia</span></div>`;
+    const table = `<table class="mob-t"><thead><tr><th></th>${[0, 1, 2, 3].map(s => `<th>${esc(REP_SLOTS[s].label)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    b.innerHTML = head + legend + `<div class="mob-scroll">${table}</div>` + (mobSel ? mobSheet(mobSel, d) : '');
+    const sc = document.querySelector('#mob-body .mob-scroll'); if(sc) sc.scrollTop = keepTop;
+}
+function mobSheet(k, d) {
+    const [date, s] = moSplit(k), R = repData(), who = ((R.days[date] || [])[s]) || '', me = d ? d.originalName : '', ced = !!moData.cerca[k], vols = moVols(k);
+    let acts = '', hint = '';
+    if(!d) acts = '<p class="mob-no">Scegli prima chi sei.</p>';
+    else if(who === me) {
+        hint = vols.length ? `${esc(repDisplayName(vols[0]))} è disponibile a coprirla: con un tocco gliela dai e passa subito nei suoi turni.` : ced ? 'È in cessione: il primo collega che la prende la trova subito nei suoi turni.' : 'Se la cedi, tutti i colleghi ricevono un avviso.';
+        acts += vols.filter(n => n !== me).map((n, i) => `<button class="mob-btn ok" onclick="mobGive('${k}',${i})">La do a ${esc(repDisplayName(n))}</button>`).join('');
+        acts += `<button class="mob-btn ${ced ? 'ghost' : 'red'}" onclick="moCercaToggle('${k}')">${ced ? 'Non la cedo più' : 'Cedo questa fascia'}</button>`;
+    } else {
+        const why = moBlock(d, date, s, R), iv = vols.includes(me);
+        // 03/12 (Mat): ceduta → si prende subito; non ceduta → ci si offre e decide il reperibile
+        if(why) acts += `<p class="mob-no">Non puoi: ${esc(why)}.</p>`;
+        else if(ced) { hint = 'Il reperibile la cede: se la prendi entra subito nei tuoi turni.'; acts += `<button class="mob-btn ok" onclick="moTake('${k}')">Me la prendo io</button>`; }
+        else if(iv) { hint = 'Ti sei offerto: il reperibile può dartela con un tocco. Finché non lo fa resta sua.'; acts += `<button class="mob-btn ghost" onclick="moVolToggle('${k}')">Ritiro la disponibilità</button>`; }
+        else if(vols.length) hint = `Si è già offerto ${esc(repDisplayName(vols[0]))}.`;
+        else { hint = 'Non è ceduta: offrendoti il reperibile vede che sei disponibile e, se vuole, te la dà con un tocco.'; acts += `<button class="mob-btn vol" onclick="moVolToggle('${k}')">Mi offro per coprirla</button>`; }
+    }
+    return `<div class="mob-sheet"><div class="mob-sh-h"><b>${esc(repDateLabel(date, true))}, ${esc(REP_SLOTS[s].long)}</b><button class="ch-ib" onclick="mobPick(null)" aria-label="Chiudi"><span class="material-icons-round">close</span></button></div>
+        <p>Reperibile: <b>${who ? esc(repDisplayName(who)) : 'nessuno'}</b>${ced ? ' · <span class="mob-red">la cede</span>' : ''}</p>
+        <p>${vols.length ? 'Volontario: <b>' + esc(repDisplayName(vols[0])) + '</b>' : 'Nessun volontario per ora.'}</p>${hint ? `<p class="mob-hint">${hint}</p>` : ''}
+        <div class="mob-acts">${acts}</div></div>`;
+}
+// tasto in La mia pagina (scheda Reperibilità)
+function moCalBtnHtml(d) {   // 03/12 (Mat): in La mia pagina solo questo tasto, con il riepilogo
+    try { mobStyle(); } catch(e) {}   // la grafica serve subito, non solo quando si apre il calendario
+    const me = d ? d.originalName : '', mine = me ? moMySlots(me) : [], ced = mine.filter(k => moData.cerca[k]).length;
+    const off = me ? Object.keys(moData.vol || {}).filter(k => moAlive(k) && moVols(k).includes(me)).length : 0, next = mine[0];
+    const chips = [`<span>${next ? 'Prossima: ' + esc(moDayShort(moSplit(next)[0])) + ', ' + esc(REP_SLOTS[moSplit(next)[1]].label) : 'Nessuna reperibilità in programma'}</span>`,
+        ced ? `<span class="red">${ced} ${ced === 1 ? 'fascia ceduta' : 'fasce cedute'}</span>` : '', off ? `<span class="green">Ti offri per ${off} ${off === 1 ? 'fascia' : 'fasce'}</span>` : ''].join('');
+    return `<button class="mob-open" onclick="closeMyPage();setTimeout(openRepCal,260)"><span class="mob-oi"><span class="material-icons-round">calendar_month</span></span><span class="mob-ot"><b>Le mie reperibilità</b><small>Cedi le tue fasce o offriti per quelle dei colleghi</small></span><span class="material-icons-round mob-oc">chevron_right</span><span class="mob-ostats">${chips}</span></button>`;
+}
+function mobStyle() {
+    if(document.getElementById('mob-style')) return;
+    const st = document.createElement('style'); st.id = 'mob-style';
+    st.textContent = `
+#mob-modal { display:none; position:fixed; inset:0; z-index:6400; background:rgba(8,13,24,.55); align-items:flex-end; justify-content:center; opacity:0; transition:opacity .25s; }
+#mob-modal.open { opacity:1; }
+#mob-modal .mob-box { position:relative; width:min(760px,100%); height:min(94vh,900px); display:flex; flex-direction:column; background:var(--bg-card); color:var(--text-main); border-radius:18px 18px 0 0; overflow:hidden; box-shadow:0 24px 60px -20px rgba(15,23,42,.6); padding-bottom:env(safe-area-inset-bottom,0px); font-family:'Plus Jakarta Sans',sans-serif; }
+#mob-body { display:flex; flex-direction:column; height:100%; min-height:0; }
+@media (min-width:640px) { #mob-modal { align-items:center; padding:14px; } #mob-modal .mob-box { border-radius:18px; } }
+.mob-head { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--border); }
+.mob-head .ch-ht { flex:1; display:flex; flex-direction:column; } .mob-head small { color:var(--text-sec); font-weight:600; font-size:12px; }
+.mob-head .ch-ib { border:none; background:none; color:var(--text-sec); cursor:pointer; padding:6px; border-radius:50%; display:flex; }
+.mob-head .ch-hic { display:flex; color:#2563eb; }
+.mob-leg { display:flex; flex-wrap:wrap; gap:6px 12px; padding:8px 14px; font-size:12px; font-weight:700; color:var(--text-sec); border-bottom:1px solid var(--border); }
+.mob-leg span { display:flex; align-items:center; gap:5px; } .mob-leg .mob-tip { margin-left:auto; font-weight:600; }
+.mob-leg .lg { width:14px; height:14px; border-radius:4px; display:inline-block; }
+.lg.mine { box-shadow:inset 0 0 0 2px #2563eb; } .lg.ced { background:#fee2e2; box-shadow:inset 0 0 0 1px #dc2626; } .lg.vol { background:#dcfce7; box-shadow:inset 0 0 0 1px #16a34a; }
+.mob-scroll { flex:1; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch; }
+#mob-modal :where(.mob-t th, .mob-t td) { border:0; height:auto; box-shadow:none; background:none; line-height:normal; text-align:left; position:static; min-width:0; }   /* niente stili del calendario turni */
+#mob-modal .mob-t { width:100%; border-collapse:separate; border-spacing:3px; table-layout:fixed; font-size:12px; }
+#mob-modal .mob-t thead th { text-align:center; border:0; box-shadow:none; position:sticky; top:0; z-index:2; background:var(--bg-card); padding:6px 2px; font-size:11px; font-weight:800; color:var(--text-sec); }
+#mob-modal .mob-t thead th:first-child { width:42px; }
+#mob-modal .mob-m td { padding:10px 4px 2px; font-weight:900; font-size:13px; text-transform:capitalize; color:var(--text-main); }
+#mob-modal .mob-d { text-align:center; padding:4px 0; line-height:1.05; } .mob-d b { display:block; font-size:16px; } .mob-d small { font-size:10px; color:var(--text-sec); font-weight:700; text-transform:uppercase; }
+#mob-modal tr.mob-fest .mob-d, #mob-modal tr.mob-fest .mob-d small { color:#dc2626; }
+#mob-modal tr.mob-today .mob-d b { background:#2563eb; color:#fff; border-radius:8px; padding:2px 0; }
+#mob-modal .mob-c { vertical-align:top; padding:5px 4px; height:44px; border-radius:8px; background:color-mix(in srgb, var(--text-sec) 8%, transparent); cursor:pointer; overflow:hidden; }
+#mob-modal .mob-c.past { background:none; cursor:default; }
+.mob-w { display:block; font-weight:700; font-size:11px; line-height:1.2; overflow-wrap:break-word; hyphens:auto; color:var(--text-main); }
+.mob-w i { color:var(--text-sec); font-style:normal; font-weight:600; }
+.mob-c em { display:block; margin-top:3px; font-style:normal; font-weight:800; font-size:10px; line-height:1.15; }
+#mob-modal .mob-c.mine { box-shadow:inset 0 0 0 2px #2563eb; }
+#mob-modal .mob-c.vol { background:#dcfce7; } .mob-c.vol .mob-vol { color:#15803d; }
+#mob-modal .mob-c.ced { background:#fee2e2; } .mob-c.ced .mob-ced { color:#b91c1c; text-transform:uppercase; }
+#mob-modal .mob-c.ced.vol { background:linear-gradient(180deg,#fee2e2 55%,#dcfce7 55%); }
+.mob-c.iv .mob-vol { color:#166534; }
+.mob-c.sel { outline:3px solid #f59e0b; outline-offset:-1px; }
+.mob-sheet { position:absolute; left:0; right:0; bottom:0; z-index:5; background:var(--bg-card); border-top:1px solid var(--border); border-radius:16px 16px 0 0; box-shadow:0 -12px 30px -12px rgba(15,23,42,.45); padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px)); }
+.mob-sh-h { display:flex; align-items:center; gap:8px; } .mob-sh-h b { flex:1; font-size:15px; text-transform:capitalize; }
+.mob-sh-h .ch-ib { border:none; background:none; color:var(--text-sec); cursor:pointer; display:flex; padding:4px; }
+.mob-sheet p { margin:6px 0; font-size:14px; } .mob-red { color:#dc2626; font-weight:800; }
+.mob-acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.mob-btn { flex:1 1 160px; border:none; border-radius:12px; padding:12px 14px; font:800 14px/1.1 'Plus Jakarta Sans',sans-serif; cursor:pointer; color:#fff; background:#2563eb; }
+.mob-btn.ok { background:#16a34a; } .mob-btn.vol { background:#16a34a; } .mob-btn.red { background:#dc2626; }
+.mob-btn.ghost { background:transparent; color:var(--text-main); box-shadow:inset 0 0 0 1px var(--border); }
+.mob-no { color:var(--text-sec); font-weight:600; }
+.mob-sheet .mob-hint { font-size:13px; color:var(--text-sec); font-weight:600; background:color-mix(in srgb, var(--text-sec) 10%, transparent); padding:8px 10px; border-radius:10px; }
+.mob-open { width:100%; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:4px 12px; margin:4px 0 14px; padding:14px 16px; border:none; border-radius:18px; background:linear-gradient(135deg,#1e40af 0%,#2563eb 60%,#3b82f6 100%); color:#fff; text-align:left; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; box-shadow:0 12px 26px -14px rgba(37,99,235,.8); -webkit-tap-highlight-color:transparent; }
+.mob-open:active { transform:scale(.99); }
+.mob-oi { width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; }
+.mob-oi .material-icons-round { font-size:26px; color:#fff; }
+.mob-ot { display:flex; flex-direction:column; min-width:0; } .mob-ot b { font-size:17px; font-weight:800; color:#fff; } .mob-ot small { font-size:12.5px; line-height:1.3; font-weight:600; color:rgba(255,255,255,.85); }
+.mob-oc { color:#fff; opacity:.9; font-size:26px; }
+.mob-ostats { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.mob-ostats span { background:rgba(255,255,255,.18); color:#fff; padding:5px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+.mob-ostats span.red { background:#fee2e2; color:#b91c1c; } .mob-ostats span.green { background:#dcfce7; color:#166534; }
+html.acct-ro .mob-open, html.acct-fam .mob-open { display:none; }
+`;
+    document.head.appendChild(st);
+}
+
 
 // ── Area Coordinatore: "Chi si offre" ────────────────────────────────────
 // 29/11/2026 (Mat): un solo elenco, giorno per giorno: la fascia, chi la copre ora e chi si offre.
@@ -20360,8 +20659,8 @@ async function moAssign(k, orig, by) {
     if(typeof repCessioniEdits !== 'undefined' && repHas(repCessioniEdits, k)) { ccToast('Su questa fascia c’è una modifica non salvata in Modifica turni: salvala o annullala prima.', true); return; }
     const txt = `${repDisplayName(orig)} coprirà ${REP_SLOTS[s].long} di ${repDateLabel(date, true)}` + (who && who !== orig ? ` al posto di ${by === who ? 'te' : repDisplayName(who)}.` : '.') + ' Il cambio compare subito nel calendario.';
     const taker = by === orig;
-    const ask = taker ? `Ti prendi ${REP_SLOTS[s].long} di ${repDateLabel(date, true)}${who ? ' al posto di ' + repDisplayName(who) : ''}? Entra subito nei tuoi turni e ${who ? repDisplayName(who) : 'il coordinatore'} riceve un avviso e un messaggio in Chat.` : txt;
-    if(!(await ccConfirm(by === 'COORD' ? 'Assegnare la fascia?' : taker ? 'Prendi la reperibilità?' : 'Confermi il cambio?', ask, by === 'COORD' ? 'Assegna' : taker ? 'Me la prendo' : 'Conferma'))) return;
+    const ask = taker ? `Ti prendi ${REP_SLOTS[s].long} di ${repDateLabel(date, true)}${who ? ' al posto di ' + repDisplayName(who) : ''}? Viene inserita in automatico nei tuoi turni e ${who ? repDisplayName(who) : 'il coordinatore'} riceve un avviso e un messaggio in Chat.` : (who && by === who) ? `Dai ${REP_SLOTS[s].long} di ${repDateLabel(date, true)} a ${repDisplayName(orig)}? Viene inserita in automatico nei turni: da quel momento la copre ${repDisplayName(orig)}, che riceve un avviso e un messaggio in Chat.` : txt;
+    if(!(await ccConfirm(by === 'COORD' ? 'Assegnare la fascia?' : taker ? 'Prendi la reperibilità?' : (who && by === who) ? 'Dai la tua reperibilità?' : 'Confermi il cambio?', ask, by === 'COORD' ? 'Assegna' : taker ? 'Me la prendo' : (who && by === who) ? 'La do' : 'Conferma'))) return;
     const now = new Date().toISOString(), del = firebase.firestore.FieldValue.delete(), batch = db.batch();
     const prev = R.ces[k] ? repToOrig(R.ces[k].newDriver) : '';
     const ces = orig === tit ? del : { date, slotIndex: s, timeSlot: REP_SLOTS[s].long.replace('–', '-'), originalDriver: repDisplayName(tit) || null, newDriver: repDisplayName(orig), requestId: 'mi-offro', updatedAt: now };
@@ -20369,18 +20668,18 @@ async function moAssign(k, orig, by) {
     const offDel = {}; Object.keys(moData.off).forEach(n => { if((moData.off[n] || {})[k]) offDel[n] = { [k]: del }; });
     if(offDel[orig]) offDel[orig][k] = now;   // l'offerta di chi la riceve resta, segnata come assegnata
     const asg = { to: orig, from: who || '', by, at: now };
-    batch.set(moRef(), { asg: { [k]: asg }, cerca: { [k]: del }, off: offDel }, { merge: true });
+    batch.set(moRef(), { asg: { [k]: asg }, cerca: { [k]: del }, off: offDel, vol: { [k]: del } }, { merge: true });
     addLogWrite(batch, [{ k: 'repc', key: k, prev: prev || null, next: orig === tit ? null : orig }], 'Mi offro' + (by === 'COORD' ? '' : ' (accettata da ' + repDisplayName(by) + ')'));
     vibrate(); ccToast('Un attimo…');
     const res = await commitWithConfirm(batch);
     if(res && res.error) { ccToast('Non riuscito (' + (res.error.code || 'errore') + '): riprova.', true); return; }
     // copia locale subito (poi arriva la conferma dall'ascolto)
     if(orig === tit) delete repCessioniSaved[k]; else repCessioniSaved[k] = { newDriver: ces.newDriver, originalDriver: ces.originalDriver, requestId: 'mi-offro', id: k };
-    repInvalidate(); moData.asg[k] = asg; delete moData.cerca[k];
+    repInvalidate(); moData.asg[k] = asg; delete moData.cerca[k]; if(moData.vol) delete moData.vol[k];
     Object.keys(offDel).forEach(n => { if(n !== orig && moData.off[n]) delete moData.off[n][k]; });
     repAfterRemoteChange(); moAfterChange(); if(ccSection === 'offerte') renderCcOfferte(); moNavCount();
     if(taker) { seenMark('a|' + k + '|' + now); if(who) moChatThanks(who, k); ccToast(`Fatto: ${REP_SLOTS[s].label} di ${repDateLabel(date)} è tua, è già nei turni.${who ? ' ' + repDisplayName(who) + ' riceve avviso e messaggio.' : ''}`); }
-    else ccToast(`Fatto: ${repDisplayName(orig)} copre ${REP_SLOTS[s].label} di ${repDateLabel(date)}. Gli arriva la notifica.`);
+    else { if(who && by === who && orig !== who) moChatThanks(orig, k, 'give'); ccToast(`Fatto: ${repDisplayName(orig)} copre ${REP_SLOTS[s].label} di ${repDateLabel(date)}. È già nei turni e riceve avviso${by === who ? ' e messaggio in Chat' : ''}.`); }
 }
 
 // ── Notifiche sul telefono (anche ad app chiusa) ─────────────────────────
@@ -20409,7 +20708,7 @@ const moSrvOrig = serverExport;
 serverExport = async function() {
     const X = await moSrvOrig();
     try { const doc = await moRef().get(); const x = doc.exists ? (doc.data() || {}) : {}, obj = v => (v && typeof v === 'object') ? v : {};
-        moData = { off: obj(x.off), cerca: obj(x.cerca), asg: obj(x.asg), cnt: obj(x.cnt), lib: obj(x.lib) }; X.moMsgs = moServerMsgs(); }
+        moData = { off: obj(x.off), cerca: obj(x.cerca), asg: obj(x.asg), cnt: obj(x.cnt), lib: obj(x.lib), vol: obj(x.vol) }; X.moMsgs = moServerMsgs(); }
     catch(e) { console.error('Mi offro (motore):', e); X.moMsgs = []; }
     return X;
 };
@@ -20423,7 +20722,16 @@ function moOpenFromPush() { const go = () => { if(!finalData.length || !myCalDri
 
 function seenMark(id) { const x = moSeen(); x[id] = 1; x._v = 1; try { localStorage.setItem('mo_seen_v1', JSON.stringify(x)); } catch(e) {} }
 // Messaggio in Chat (conversazione a due) a chi ha messo in donazione la fascia
-function moChatThanks(holder, k) {
+// testi dei messaggi automatici in Chat (03/12/2026, Mat: tutto va segnalato ai diretti interessati)
+function moChatText(kind, other, k) {
+    const [date, s] = moSplit(k), first = (repDisplayName(other) || '').trim().split(/\s+/).pop(), nome = first ? first.charAt(0) + first.slice(1).toLowerCase() : '';
+    const hi = `Ciao${nome ? ' ' + nome : ''}! 👋\n`, when = `📅 ${repDateLabel(date, true)}\n🕐 ${REP_SLOTS[s].long}`;
+    if(kind === 'vol') return hi + `Mi offro per coprire la tua reperibilità:\n${when}\nSe vuoi, dal Calendario reperibilità puoi darmela con un tocco: viene inserita in automatico nei miei turni.`;
+    if(kind === 'unvol') return hi + `Ritiro la mia disponibilità per la tua reperibilità:\n${when}\nNon posso più coprirla.`;
+    if(kind === 'give') return hi + `Ti ho dato la mia reperibilità, come da tua disponibilità:\n${when}\nÈ già inserita in automatico nei tuoi turni. Grazie! 🚑`;
+    return hi + `Mi prendo io la tua reperibilità che avevi messo in donazione:\n${when}\nÈ già inserita in automatico nei turni, non devi fare nulla. Buon riposo! 🚑`;
+}
+function moChatThanks(holder, k, kind) {
     try {
         if(typeof chatWrite !== 'function') return;
         const me = chatMyDriverKey(); if(!me) return;
@@ -20431,7 +20739,7 @@ function moChatThanks(holder, k) {
         const [date, s] = moSplit(k), now = new Date().toISOString(), mid = chatNewId('m');
         const first = (repDisplayName(holder) || '').split(' ')[0];
         const nome = first ? first.charAt(0) + first.slice(1).toLowerCase() : '';
-        const text = `Ciao${nome ? ' ' + nome : ''}! 👋\nMi prendo io la tua reperibilità che avevi messo in donazione:\n📅 ${repDateLabel(date, true)}\n🕐 ${REP_SLOTS[s].long}\nÈ già segnata nei turni, non devi fare nulla. Buon riposo! 🚑`;
+        const text = moChatText(kind || 'take', holder, k);
         const patch = { msg: { [mid]: { c: cid, a: me, t: text, at: now } }, conv: { [cid]: chatData.conv[cid] ? { last: now } : { name: '', members: pair, by: me, at: now, last: now } } };
         if(!chatData.conv[cid]) chatData.conv[cid] = patch.conv[cid];
         chatData.msg[mid] = patch.msg[mid]; if(chatSeen) chatSeen.add(mid);
@@ -21544,6 +21852,826 @@ function moChatThanks(holder, k) {
             clearTimeout(t); t = setTimeout(() => document.body.classList.remove('side-scrolling'), 900);
         }, true);
     })();
+</script>
+<script>
+// ═══ AVVISI · storico tipo posta (03/12/2026, Mat) ═══════════════════════════════════
+// Rifà la zona Avvisi come una casella di posta: ricerca, cartelle (Posta, Da leggere,
+// Speciali, Richieste, Turni, Reperibilità, Archivio), righe compatte con anteprima,
+// dettaglio a tutta pagina, stella, scorrimento per archiviare e selezione multipla.
+// I dati restano quelli di sempre (notifHistory, salvato sul telefono): qui cambia solo come
+// si vedono e si gestiscono. Stesso file per autisti e infermieri.
+(function () {
+    const AV = { folder: 'inbox', q: '', sel: new Set(), open: null, limit: 60, built: false };
+    window.AV_STATE = AV;
+    const FOLDERS = [
+        { k: 'inbox', ico: 'inbox', lbl: 'Posta' },
+        { k: 'unread', ico: 'mark_email_unread', lbl: 'Da leggere' },
+        { k: 'star', ico: 'star', lbl: 'Speciali' },
+        { k: 'rich', ico: 'assignment', lbl: 'Richieste e note' },
+        { k: 'turni', ico: 'calendar_month', lbl: 'Turni' },
+        { k: 'rep', ico: 'phone_in_talk', lbl: 'Reperibilità' },
+        { k: 'archivio', ico: 'archive', lbl: 'Archivio' }
+    ];
+    const GROUP_OF = k => (k === 'richiesta' || k === 'nota') ? 'rich' : k === 'rep' ? 'rep' : 'turni';
+    const SENDER = { rich: 'Richieste', rep: 'Reperibilità', turni: 'Turni' };
+    const avFrom = n => { const k = avKind(n); return k === 'nota' ? 'Note' : SENDER[GROUP_OF(k)]; };
+    const avId = id => String(id);
+    const avFind = id => notifHistory.find(n => avId(n.id) === avId(id));
+    const avKind = n => { try { return notifKind(n); } catch (e) { return 'altro'; } };
+    const avK = n => (typeof NT_KINDS !== 'undefined' && NT_KINDS[avKind(n)]) || { icon: 'notifications', color: '#64748b', title: 'Avviso' };
+    const avTs = n => { try { return getNotifTs(n); } catch (e) { return n.ts || Date.now(); } };
+    const avPlain = h => { const d = document.createElement('div'); d.innerHTML = String(h || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+    const avDetailHtml = n => n.detail !== undefined ? esc(n.detail) : (n.text || '');
+    const avSnippet = n => { const t = avPlain(avDetailHtml(n)); const l = (n.items || []).map(i => i.label + ' ' + i.value).join(' · '); return [t, l].filter(Boolean).join(' · '); };
+    const avTitle = n => n.title || avK(n).title;
+    const avMine = () => (typeof myNotifs === 'function' ? myNotifs() : []);
+    const avSave = () => { saveNotifications(); updateBadge(); };
+
+    function avIn(folder, n) {
+        if (folder === 'archivio') return !!n.archived;
+        if (n.archived) return false;
+        if (folder === 'unread') return !n.read;
+        if (folder === 'star') return !!n.star;
+        if (folder === 'inbox') return true;
+        return GROUP_OF(avKind(n)) === folder;
+    }
+    function avWhen(ts) {
+        const d = new Date(ts), now = new Date();
+        if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        if (d.getFullYear() === now.getFullYear()) return d.getDate() + ' ' + d.toLocaleDateString('it-IT', { month: 'short' }).replace('.', '');
+        return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    }
+    function avGroup(ts) {
+        const d = new Date(ts); d.setHours(0, 0, 0, 0);
+        const t = new Date(); t.setHours(0, 0, 0, 0);
+        const days = Math.round((t - d) / 864e5);
+        if (days <= 0) return 'Oggi';
+        if (days === 1) return 'Ieri';
+        if (days < 7) return 'Questa settimana';
+        if (d.getMonth() === t.getMonth() && d.getFullYear() === t.getFullYear()) return 'Questo mese';
+        const m = d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        return m.charAt(0).toUpperCase() + m.slice(1);
+    }
+
+    function avStyle() {
+        if (document.getElementById('av-style')) return;
+        const s = document.createElement('style'); s.id = 'av-style';
+        s.textContent = `
+#notif-center-modal .modal-content { display:flex; flex-direction:column; overflow:hidden; padding:0; }
+#notif-center-modal .modal-content > .modal-header, #notif-center-modal .modal-content > .nt-tabs { display:none !important; }
+#notif-center-modal .modal-content > #notif-list-container.notif-list { display:none; }
+.av { position:relative; display:flex; flex-direction:column; flex:1; min-height:0; background:var(--bg-card); font-family:'Plus Jakarta Sans',system-ui,sans-serif; }
+.av-top { display:flex; align-items:center; gap:8px; padding:12px 12px 8px; }
+.av-search { flex:1; min-width:0; display:flex; align-items:center; gap:6px; height:46px; padding:0 6px 0 14px; border-radius:999px; background:var(--bg); border:1px solid var(--border); }
+.av-search .material-icons-round { color:var(--text-sec); font-size:21px; }
+.av-search input { flex:1; min-width:0; border:none; outline:none; background:transparent; color:var(--text-main); font:600 15px 'Plus Jakarta Sans',sans-serif; }
+.av-search input::placeholder { color:var(--text-sec); font-weight:500; }
+.av-ib { width:40px; height:40px; flex:0 0 40px; border:none; border-radius:50%; background:transparent; color:var(--text-sec); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.av-ib:active { background:rgba(100,116,139,.16); }
+.av-ib .material-icons-round { font-size:22px; }
+.av-ib.on { color:#f59e0b; }
+.av-x { width:30px; height:30px; flex-basis:30px; } .av-x .material-icons-round { font-size:18px; }
+.av-chips { display:flex; gap:8px; overflow-x:auto; padding:2px 12px 10px; scrollbar-width:none; border-bottom:1px solid var(--border); }
+.av-chips::-webkit-scrollbar { display:none; }
+.av-chip { flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-main); font:700 13px 'Plus Jakarta Sans',sans-serif; cursor:pointer; white-space:nowrap; }
+.av-chip .material-icons-round { font-size:17px; color:var(--text-sec); }
+.av-chip.on { background:rgba(29,78,216,.12); border-color:transparent; color:var(--primary); }
+.av-chip.on .material-icons-round { color:var(--primary); }
+.av-chip i { font-style:normal; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#dc2626; color:#fff; font-size:11px; line-height:18px; text-align:center; }
+.av-selbar { display:none; align-items:center; gap:4px; padding:12px 8px 8px; }
+.av.selecting .av-selbar { display:flex; } .av.selecting .av-top { display:none; }
+.av-selbar b { flex:1; font-size:17px; color:var(--text-main); padding-left:4px; }
+.av-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-bottom:20px; }
+.av-grp { position:sticky; top:0; z-index:2; padding:12px 18px 6px; font-size:12px; font-weight:800; color:var(--text-sec); background:var(--bg-card); letter-spacing:.2px; }
+.av-folder-h { padding:12px 18px 2px; font-size:12px; font-weight:800; color:var(--text-sec); text-transform:uppercase; letter-spacing:.5px; }
+.av-rw { position:relative; overflow:hidden; }
+.av-rw::before, .av-rw::after { content:'archive'; font-family:'Material Icons Round'; position:absolute; top:0; bottom:0; display:flex; align-items:center; font-size:24px; color:#fff; background:#16a34a; width:100%; }
+.av-rw::before { left:0; padding-left:22px; } .av-rw::after { right:0; justify-content:flex-end; padding-right:22px; }
+.av-rw.restore::before, .av-rw.restore::after { content:'unarchive'; background:#2563eb; }
+.av-rw:not(.sw-l)::before { opacity:0; } .av-rw:not(.sw-r)::after { opacity:0; }
+.av-row { position:relative; z-index:1; display:flex; gap:12px; align-items:flex-start; padding:11px 14px 11px 12px; background:var(--bg-card); cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:pan-y; }
+.av-row:active { background:var(--bg); }
+.av-row.sel { background:rgba(29,78,216,.10); }
+.av-ava { width:42px; height:42px; flex:0 0 42px; border-radius:50%; border:none; color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .15s; }
+.av-ava .material-icons-round { font-size:21px; }
+.av-row.sel .av-ava { background:var(--primary) !important; transform:rotateY(180deg); }
+.av-row.sel .av-ava .material-icons-round { transform:rotateY(180deg); }
+.av-b { flex:1; min-width:0; }
+.av-l1 { display:flex; align-items:baseline; gap:8px; }
+.av-from { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:600; color:var(--text-main); }
+.av-when { flex:0 0 auto; font-size:12px; font-weight:600; color:var(--text-sec); }
+.av-l2 { display:flex; align-items:center; gap:6px; }
+.av-subj { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; color:var(--text-main); font-weight:500; }
+.av-snip { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; color:var(--text-sec); margin-top:1px; padding-right:30px; }
+.av-row.unread .av-from, .av-row.unread .av-subj { font-weight:800; }
+.av-row.unread .av-when { color:var(--primary); font-weight:800; }
+.av-star { position:absolute; right:6px; bottom:4px; }
+.av-star.on .material-icons-round { color:#f59e0b; }
+.av-dot { width:8px; height:8px; border-radius:50%; background:var(--primary); flex:0 0 8px; align-self:center; }
+.av-empty { text-align:center; padding:56px 24px; color:var(--text-sec); }
+.av-empty .material-icons-round { font-size:56px; opacity:.35; display:block; margin-bottom:8px; }
+.av-empty b { display:block; color:var(--text-main); font-size:16px; margin-bottom:4px; }
+.av-more { display:block; margin:14px auto; height:40px; padding:0 18px; border-radius:999px; border:1px solid var(--border); background:var(--bg-card); color:var(--primary); font:800 13px 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+.av-det { position:absolute; inset:0; z-index:5; background:var(--bg-card); display:flex; flex-direction:column; transform:translateX(100%); transition:transform .22s ease; }
+.av-det.open { transform:none; }
+.av-dh { display:flex; align-items:center; gap:2px; padding:10px 8px; border-bottom:1px solid var(--border); }
+.av-dh .sp { flex:1; }
+.av-db { flex:1; overflow-y:auto; padding:16px 18px 28px; }
+.av-db h2 { margin:0 0 10px; font-size:21px; line-height:1.25; font-weight:800; color:var(--text-main); letter-spacing:-.01em; }
+.av-tag { display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 9px; border-radius:6px; background:var(--bg); color:var(--text-sec); font-size:12px; font-weight:700; margin-bottom:14px; }
+.av-meta { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.av-meta b { display:block; font-size:15px; color:var(--text-main); }
+.av-meta small { display:block; font-size:12.5px; color:var(--text-sec); margin-top:1px; }
+.av-txt { font-size:15px; line-height:1.55; color:var(--text-main); word-wrap:break-word; }
+.av-dl { list-style:none; margin:14px 0 0; padding:4px 14px; border-radius:12px; border:1px solid var(--border); }
+.av-dl li { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14px; }
+.av-dl li:last-child { border-bottom:none; }
+.av-dl li span { color:var(--text-sec); } .av-dl li b { color:var(--text-main); text-align:right; }
+.av-acts { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.av-btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-main); font:800 14px 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+.av-btn.pri { background:var(--primary); border-color:var(--primary); color:#fff; }
+.av-btn .material-icons-round { font-size:19px; }
+.av-toast { position:absolute; left:12px; right:12px; bottom:14px; z-index:9; display:flex; align-items:center; gap:10px; padding:12px 8px 12px 16px; border-radius:10px; background:#1f2937; color:#fff; font-size:14px; font-weight:600; box-shadow:0 8px 24px rgba(0,0,0,.3); transform:translateY(140%); transition:transform .2s; }
+.av-toast.show { transform:none; }
+.av-toast span { flex:1; } .av-toast button { border:none; background:none; color:#93c5fd; font:800 14px 'Plus Jakarta Sans',sans-serif; padding:6px 10px; cursor:pointer; }
+.av-guest { text-align:center; padding:40px 22px; color:var(--text-sec); }
+.av-guest .material-icons-round { font-size:54px; opacity:.4; }
+.av-guest b { display:block; color:var(--text-main); font-size:17px; margin:8px 0; }
+.av-guest p { font-size:14px; line-height:1.5; margin:0 auto 14px; max-width:360px; }
+body.dark-mode .av-chip.on { background:rgba(96,165,250,.18); color:#93c5fd; } body.dark-mode .av-chip.on .material-icons-round { color:#93c5fd; }
+body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
+`;
+        document.head.appendChild(s);
+    }
+
+    function avBuild() {
+        avStyle();
+        const mc = document.querySelector('#notif-center-modal .modal-content'); if (!mc) return false;
+        if (document.getElementById('av-root')) return true;
+        const root = document.createElement('div'); root.className = 'av'; root.id = 'av-root';
+        root.innerHTML = `
+            <div class="av-top">
+                <div class="av-search"><span class="material-icons-round">search</span><input id="av-q" type="search" placeholder="Cerca negli avvisi" autocomplete="off" oninput="avSearch(this.value)"><button class="av-ib av-x" id="av-qx" style="display:none" onclick="avSearch('');document.getElementById('av-q').value=''" title="Cancella"><span class="material-icons-round">close</span></button></div>
+                <button class="av-ib" onclick="avAllRead()" title="Segna tutti come letti"><span class="material-icons-round">done_all</span></button>
+                <button class="av-ib" onclick="closeNotifCenter()" title="Chiudi"><span class="material-icons-round">close</span></button>
+            </div>
+            <div class="av-selbar">
+                <button class="av-ib" onclick="avSelClear()" title="Annulla"><span class="material-icons-round">arrow_back</span></button>
+                <b id="av-seln">0</b>
+                <button class="av-ib" id="av-s-arch" onclick="avSelDo('arch')" title="Archivia"><span class="material-icons-round">archive</span></button>
+                <button class="av-ib" onclick="avSelDo('read')" title="Segna come letti"><span class="material-icons-round">drafts</span></button>
+                <button class="av-ib" onclick="avSelDo('unread')" title="Segna come da leggere"><span class="material-icons-round">mark_email_unread</span></button>
+                <button class="av-ib" onclick="avSelDo('star')" title="Speciali"><span class="material-icons-round">star_border</span></button>
+                <button class="av-ib" id="av-s-del" onclick="avSelDo('del')" title="Elimina"><span class="material-icons-round">delete</span></button>
+            </div>
+            <div class="av-chips" id="av-chips"></div>
+            <div class="av-list" id="av-list"></div>
+            <div class="av-det" id="av-det"></div>
+            <div class="av-toast" id="av-toast"><span id="av-toast-t"></span><button id="av-toast-b">ANNULLA</button></div>`;
+        mc.appendChild(root);
+        avSwipeInit(document.getElementById('av-list'));
+        return true;
+    }
+
+    // ── elenco ──
+    function avItems() {
+        const q = AV.q.trim().toLowerCase();
+        return avMine().filter(n => avIn(AV.folder, n))
+            .filter(n => !q || (avTitle(n) + ' ' + avK(n).title + ' ' + avSnippet(n)).toLowerCase().includes(q))
+            .sort((a, b) => avTs(b) - avTs(a));
+    }
+    function avChips() {
+        const box = document.getElementById('av-chips'); if (!box) return;
+        const mine = avMine();
+        box.innerHTML = FOLDERS.map(f => {
+            const n = f.k === 'archivio' || f.k === 'star' ? 0 : mine.filter(x => !x.read && avIn(f.k, x)).length;
+            return `<button class="av-chip ${AV.folder === f.k ? 'on' : ''}" onclick="avFolder('${f.k}')"><span class="material-icons-round">${f.ico}</span>${f.lbl}${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+        }).join('');
+        const on = box.querySelector('.av-chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function avRowHtml(n) {
+        const K = avK(n), id = esc(avId(n.id)), sel = AV.sel.has(avId(n.id));
+        const from = avFrom(n);
+        return `<div class="av-rw ${n.archived ? 'restore' : ''}" data-id="${id}"><div class="av-row ${n.read ? '' : 'unread'} ${sel ? 'sel' : ''}" data-id="${id}" onclick="avOpen(this.dataset.id)">
+            <button class="av-ava" style="background:${K.color}" onclick="event.stopPropagation();avSel(this.closest('.av-row').dataset.id)"><span class="material-icons-round">${sel ? 'check' : K.icon}</span></button>
+            <div class="av-b">
+                <div class="av-l1"><span class="av-from">${esc(from)}</span><span class="av-when">${avWhen(avTs(n))}</span></div>
+                <div class="av-l2"><span class="av-subj">${esc(avTitle(n))}</span>${n.read ? '' : '<span class="av-dot"></span>'}</div>
+                <div class="av-snip">${esc(avSnippet(n)) || '&nbsp;'}</div>
+            </div>
+            <button class="av-ib av-star ${n.star ? 'on' : ''}" onclick="event.stopPropagation();avStar(this.closest('.av-row').dataset.id)" title="Speciale"><span class="material-icons-round">${n.star ? 'star' : 'star_border'}</span></button>
+        </div></div>`;
+    }
+    function avRender() {
+        if (!avBuild()) return;
+        const root = document.getElementById('av-root'), list = document.getElementById('av-list');
+        avChips();
+        root.classList.toggle('selecting', AV.sel.size > 0);
+        document.getElementById('av-seln').textContent = AV.sel.size;
+        document.getElementById('av-s-arch').querySelector('.material-icons-round').textContent = AV.folder === 'archivio' ? 'unarchive' : 'archive';
+        document.getElementById('av-s-del').style.display = AV.folder === 'archivio' ? '' : 'none';
+        if (typeof prefOwner === 'function' && prefOwner() === 'OSPITE') {
+            list.innerHTML = `<div class="av-guest"><span class="material-icons-round">notifications_off</span><b>Come Ospite non ricevi avvisi</b><p>Gli avvisi sono personali: ti dicono quando ti assegnano o cambiano un turno, il giorno prima di una reperibilità e il turno di domani.</p><button class="av-btn pri" onclick="closeNotifCenter();setTimeout(requestChangeIdentityDirect,300)"><span class="material-icons-round">person_search</span>Scegli chi sei</button></div>`;
+            return;
+        }
+        const items = avItems(), F = FOLDERS.find(f => f.k === AV.folder);
+        if (!items.length) {
+            const e = AV.q ? ['search_off', 'Nessun risultato', 'Prova con un’altra parola.'] : AV.folder === 'unread' ? ['mark_email_read', 'Sei in pari', 'Non hai avvisi da leggere.'] : AV.folder === 'star' ? ['star_border', 'Nessun avviso speciale', 'Tocca la stella di un avviso per ritrovarlo qui.'] : AV.folder === 'archivio' ? ['archive', 'Archivio vuoto', 'Gli avvisi archiviati restano qui.'] : ['inbox', 'Nessun avviso', 'Qui trovi la storia di tutti i tuoi avvisi.'];
+            list.innerHTML = `<div class="av-empty"><span class="material-icons-round">${e[0]}</span><b>${e[1]}</b>${e[2]}</div>`;
+            return;
+        }
+        let html = AV.q ? `<div class="av-folder-h">${items.length} risultat${items.length === 1 ? 'o' : 'i'} in ${esc(F.lbl)}</div>` : '', last = '';
+        items.slice(0, AV.limit).forEach(n => { const g = avGroup(avTs(n)); if (g !== last) { html += `<div class="av-grp">${g}</div>`; last = g; } html += avRowHtml(n); });
+        if (items.length > AV.limit) html += `<button class="av-more" onclick="AV_STATE.limit+=60;avRender()">Mostra altri ${Math.min(60, items.length - AV.limit)} di ${items.length - AV.limit}</button>`;
+        const st = list.scrollTop; list.innerHTML = html; list.scrollTop = st;
+    }
+
+    // ── dettaglio ──
+    function avDetail() {
+        const box = document.getElementById('av-det'); if (!box) return;
+        const n = AV.open && avFind(AV.open);
+        if (!n) { box.classList.remove('open'); return; }
+        const K = avK(n), d = new Date(avTs(n)), k = avKind(n), id = esc(avId(n.id));
+        const list = (n.items || []).map(it => `<li><span>${esc(it.label)}</span><b>${esc(it.value)}</b></li>`).join('');
+        let acts = '';
+        if (k === 'richiesta' && typeof openRequestFromNotif === 'function') acts += `<button class="av-btn pri" onclick="openRequestFromNotif(${n.reqId ? `'${esc(n.reqId)}'` : 'null'})"><span class="material-icons-round">open_in_new</span>Apri nel portale Richieste</button>`;
+        if (k === 'nota' && typeof noteOpenFromNotif === 'function') acts += `<button class="av-btn pri" onclick="noteOpenFromNotif('${esc(n.noteId || '')}')"><span class="material-icons-round">forum</span>Apri le note</button>`;
+        if (k === 'rep' && typeof openRepCal === 'function') acts += `<button class="av-btn pri" onclick="closeNotifCenter();setTimeout(openRepCal,320)"><span class="material-icons-round">calendar_month</span>Calendario reperibilità</button>`;
+        acts += n.archived ? `<button class="av-btn" onclick="avArch('${id}',false)"><span class="material-icons-round">unarchive</span>Sposta in Posta</button>` : `<button class="av-btn" onclick="avArch('${id}',true)"><span class="material-icons-round">archive</span>Archivia</button>`;
+        box.innerHTML = `
+            <div class="av-dh">
+                <button class="av-ib" onclick="avClose()" title="Indietro"><span class="material-icons-round">arrow_back</span></button><span class="sp"></span>
+                <button class="av-ib" onclick="avArch('${id}',${!n.archived})" title="${n.archived ? 'Sposta in Posta' : 'Archivia'}"><span class="material-icons-round">${n.archived ? 'unarchive' : 'archive'}</span></button>
+                ${n.archived ? `<button class="av-ib" onclick="avDel('${id}')" title="Elimina"><span class="material-icons-round">delete</span></button>` : ''}
+                <button class="av-ib" onclick="avUnread('${id}')" title="Segna come da leggere"><span class="material-icons-round">mark_email_unread</span></button>
+                <button class="av-ib ${n.star ? 'on' : ''}" onclick="avStar('${id}')" title="Speciale"><span class="material-icons-round">${n.star ? 'star' : 'star_border'}</span></button>
+            </div>
+            <div class="av-db">
+                <h2>${esc(avTitle(n))}</h2>
+                <span class="av-tag"><span class="material-icons-round" style="font-size:15px">${n.archived ? 'archive' : 'inbox'}</span>${n.archived ? 'Archivio' : avFrom(n)}</span>
+                <div class="av-meta"><span class="av-ava" style="background:${K.color}"><span class="material-icons-round">${K.icon}</span></span>
+                    <div><b>${esc(K.title)}</b><small>${d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}</small></div></div>
+                <div class="av-txt">${avDetailHtml(n) || '<i>Nessun testo</i>'}</div>
+                ${list ? `<ul class="av-dl">${list}</ul>` : ''}
+                <div class="av-acts">${acts}</div>
+            </div>`;
+        requestAnimationFrame(() => box.classList.add('open'));
+    }
+    window.avOpen = function (id) {
+        if (AV.sel.size) { avSel(id); return; }
+        const n = avFind(id); if (!n) return;
+        vibrate && vibrate();
+        if (!n.read) { n.read = true; avSave(); }
+        AV.open = avId(id); avDetail(); avRender();
+    };
+    window.avClose = function () { AV.open = null; const b = document.getElementById('av-det'); if (b) b.classList.remove('open'); avRender(); };
+
+    // ── azioni ──
+    let avUndo = null, avToastT = null;
+    function avToast(msg, undo) {
+        const t = document.getElementById('av-toast'); if (!t) return;
+        document.getElementById('av-toast-t').textContent = msg;
+        const b = document.getElementById('av-toast-b'); b.style.display = undo ? '' : 'none';
+        avUndo = undo || null; b.onclick = () => { if (avUndo) avUndo(); avUndo = null; t.classList.remove('show'); avRender(); };
+        t.classList.add('show'); clearTimeout(avToastT); avToastT = setTimeout(() => { t.classList.remove('show'); avUndo = null; }, 4000);
+    }
+    window.avArch = function (id, on) {
+        const n = avFind(id); if (!n) return;
+        vibrate && vibrate(); n.archived = !!on; if (on) n.read = true; avSave();
+        if (AV.open === avId(id)) { AV.open = null; avDetail(); }
+        avRender(); avToast(on ? 'Avviso archiviato' : 'Spostato in Posta', () => { n.archived = !on; avSave(); });
+    };
+    window.avDel = function (id) {
+        const n = avFind(id); if (!n || !confirm('Eliminare per sempre questo avviso?')) return;
+        notifHistory = notifHistory.filter(x => x !== n); avSave(); AV.sel.delete(avId(id));
+        if (AV.open === avId(id)) { AV.open = null; avDetail(); }
+        avRender(); avToast('Avviso eliminato');
+    };
+    window.avUnread = function (id) { const n = avFind(id); if (!n) return; n.read = false; avSave(); AV.open = null; avDetail(); avRender(); avToast('Segnato come da leggere'); };
+    window.avStar = function (id) { const n = avFind(id); if (!n) return; vibrate && vibrate(); n.star = !n.star; saveNotifications(); if (AV.open === avId(id)) avDetail(); avRender(); };
+    window.avSel = function (id) { id = avId(id); vibrate && vibrate(); if (AV.sel.has(id)) AV.sel.delete(id); else AV.sel.add(id); avRender(); };
+    window.avSelClear = function () { AV.sel.clear(); avRender(); };
+    window.avSelDo = function (what) {
+        const list = [...AV.sel].map(avFind).filter(Boolean); if (!list.length) return;
+        if (what === 'del') { if (!confirm(`Eliminare per sempre ${list.length === 1 ? 'questo avviso' : list.length + ' avvisi'}?`)) return; notifHistory = notifHistory.filter(x => !list.includes(x)); }
+        else if (what === 'arch') { const on = AV.folder !== 'archivio'; const prev = list.map(n => [n, n.archived]); list.forEach(n => { n.archived = on; if (on) n.read = true; }); avToast(`${list.length} ${list.length === 1 ? 'avviso' : 'avvisi'} ${on ? 'archiviat' + (list.length === 1 ? 'o' : 'i') : 'spostat' + (list.length === 1 ? 'o' : 'i') + ' in Posta'}`, () => { prev.forEach(([n, a]) => n.archived = a); avSave(); }); }
+        else if (what === 'read') list.forEach(n => n.read = true);
+        else if (what === 'unread') list.forEach(n => n.read = false);
+        else if (what === 'star') { const on = !list.every(n => n.star); list.forEach(n => n.star = on); }
+        AV.sel.clear(); avSave(); avRender();
+    };
+    window.avAllRead = function () {
+        const list = avMine().filter(n => !n.read && !n.archived); if (!list.length) { avToast('Nessun avviso da leggere'); return; }
+        vibrate && vibrate(); list.forEach(n => n.read = true); avSave(); avRender();
+        avToast(`${list.length} ${list.length === 1 ? 'avviso segnato' : 'avvisi segnati'} come lett${list.length === 1 ? 'o' : 'i'}`, () => { list.forEach(n => n.read = false); avSave(); });
+    };
+    window.avFolder = function (k) { vibrate && vibrate(); AV.folder = k; AV.sel.clear(); AV.limit = 60; const l = document.getElementById('av-list'); if (l) l.scrollTop = 0; avRender(); };
+    window.avSearch = function (v) { AV.q = v || ''; AV.limit = 60; const x = document.getElementById('av-qx'); if (x) x.style.display = AV.q ? '' : 'none'; avRender(); };
+
+    // scorrimento a destra o a sinistra = archivia (in Archivio: rimette in Posta)
+    function avSwipeInit(list) {
+        let row = null, wrap = null, x0 = 0, y0 = 0, dx = 0, on = false, locked = false;
+        list.addEventListener('touchstart', e => {
+            if (AV.sel.size) return;
+            row = e.target.closest('.av-row'); if (!row) return;
+            wrap = row.parentElement; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; locked = false;
+        }, { passive: true });
+        list.addEventListener('touchmove', e => {
+            if (!row || locked) return;
+            const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+            if (!on) { if (Math.abs(my) > 10 && Math.abs(my) > Math.abs(mx)) { locked = true; return; } if (Math.abs(mx) < 12) return; on = true; row.style.transition = 'none'; }
+            dx = mx; row.style.transform = `translateX(${dx}px)`;
+            wrap.classList.toggle('sw-l', dx > 0); wrap.classList.toggle('sw-r', dx < 0);
+        }, { passive: true });
+        const end = () => {
+            if (!row) return;
+            const r = row, w = wrap, id = r.dataset.id; row = null;
+            if (!on) return;
+            r.style.transition = 'transform .2s ease';
+            if (Math.abs(dx) > Math.min(110, r.offsetWidth * 0.33)) {
+                r.style.transform = `translateX(${dx > 0 ? '' : '-'}110%)`;
+                const n = avFind(id); setTimeout(() => { if (n) avArch(id, !n.archived); }, 180);
+            } else { r.style.transform = ''; setTimeout(() => w.classList.remove('sw-l', 'sw-r'), 200); }
+            // il tocco che chiude lo scorrimento non apre l'avviso
+            const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; r.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => r.removeEventListener('click', stop, { capture: true }), 350);
+        };
+        list.addEventListener('touchend', end); list.addEventListener('touchcancel', end);
+    }
+
+    // ── sostituisce le funzioni di prima (stessi nomi: le chiamano anche altre parti dell'app) ──
+    window.openNotifCenter = function () {
+        vibrate && vibrate();
+        const modal = document.getElementById('notif-center-modal'); modal.style.display = 'flex'; setTimeout(() => modal.classList.add('open'), 10);
+        avBuild(); AV.sel.clear(); AV.open = null; AV.limit = 60;
+        AV.folder = avMine().some(n => !n.read && !n.archived) ? 'unread' : 'inbox';
+        const det = document.getElementById('av-det'); if (det) det.classList.remove('open');
+        avRender(); if (typeof setCurrentView === 'function') setCurrentView('Notifiche');
+    };
+    window.switchNotifTab = function (tab) { avFolder({ nuove: 'unread', tutte: 'inbox', attive: 'inbox', archivio: 'archivio' }[tab] || tab); };
+    window.renderNotifList = function () { avRender(); if (AV.open) avDetail(); };
+    window.updateArchiveAllBtnVisibility = function () {};
+    window.clearAllNotif = window.avAllRead;
+    window.avRender = avRender;
+    // indietro del telefono / Esc: prima chiude il dettaglio o la selezione
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return; const m = document.getElementById('notif-center-modal'); if (!m || !m.classList.contains('open')) return;
+        if (AV.open) { e.stopPropagation(); avClose(); } else if (AV.sel.size) { e.stopPropagation(); avSelClear(); }
+    }, true);
+})();
+</script>
+<script>
+// ═══ RICHIESTE AUTOMATICHE (03/12/2026, Mat) — uguale a js/22-automatiche.js dell'app autisti ═══
+    // ═══ RICHIESTE AUTOMATICHE ═══════════════════════════════════════════
+    // Area coordinatore › Automatiche: il coordinatore spunta quali richieste del portale entrano da
+    // sole nei turni. Ogni volta che una passa in automatico al coordinatore arriva la conferma
+    // (avviso nell'app e notifica sul telefono dal motore) e la può annullare con un tocco.
+    //  - cessioni di reperibilità, cambi turno e cambi riposo: il portale scrive già i suoi documenti
+    //    (reperibilita_overrides, turno_overrides); qui si decide se l'app li applica da sola;
+    //  - ferie e permessi a giornata: l'app scrive l'assenza nelle caselle (motore su GitHub o
+    //    telefono del coordinatore, una volta sola grazie alla transazione), con i controlli:
+    //    niente oltre le spettanze, niente sopra un'altra assenza, niente turno lasciato scoperto.
+    // Impostazioni in admin_config/<ns>automazioni, registro in admin_config/<ns>automazioni_fatte.
+    // autisti: cessioni e cambi arrivano dai documenti del portale; infermieri: cessioni nel documento
+    // "reperibilita" e cambio turno scritto qui nelle caselle (l'app infermieri non legge turno_overrides)
+    const AU_NURSES = typeof asProdCessioni === 'undefined';
+    const AU_COLL = AU_NURSES ? 'richieste_infermieri' : 'richieste_turni';
+    const AU_TYPES = [
+        { t: 'copertura_reperibilita', l: 'Cessione di reperibilità', g: 'rep', k: 'rep', i: 'phone_forwarded', d: 'Entra nel calendario delle reperibilità appena il collega accetta.' },
+        { t: 'cambio_turno', l: 'Cambio turno', g: 'rep', k: 'swap', i: 'swap_horiz', d: 'I due colleghi si scambiano la casella del giorno.' },
+        { t: 'cambio_riposo', l: 'Cambio riposo', g: 'rep', k: 'swap', i: 'event_repeat', d: 'I due colleghi si scambiano i giorni di riposo.' },
+        { t: 'ferie', l: 'Congedo ordinario (ferie)', g: 'abs', k: 'cell', s: 'f', i: 'beach_access' },
+        { t: 'ferie_anno_prec', l: 'Ferie dell’anno prima', g: 'abs', k: 'cell', s: 'v', i: 'history' },
+        { t: 'permesso', l: 'Permesso straordinario', g: 'abs', k: 'cell', s: 'p', i: 'event_busy' },
+        { t: 'permesso_notte', l: 'Permesso notte', g: 'abs', k: 'cell', s: 'pn', i: 'bedtime', d: 'Solo sui giorni in cui la persona fa la notte.' },
+        { t: 'recupero_ore', l: 'Recupero ore', g: 'abs', k: 'cell', s: 'r', i: 'update' },
+        { t: 'permesso_studio', l: 'Permesso studio', g: 'abs', k: 'cell', s: 'c', i: 'school' },
+        { t: 'permesso_sportivo', l: 'Permesso sportivo', g: 'abs', k: 'cell', s: 's', i: 'sports_soccer' },
+        { t: 'permesso_lutto', l: 'Permesso lutto', g: 'abs', k: 'cell', s: 'l', i: 'local_florist' },
+        { t: 'permesso_matrimonio', l: 'Permesso matrimonio', g: 'abs', k: 'cell', s: 'a', i: 'favorite' },
+        { t: 'aspettativa', l: 'Aspettativa', g: 'abs', k: 'cell', s: 'e', i: 'pause_circle' },
+        { t: 'permesso_sindacale', l: 'Permesso sindacale', g: 'abs', k: 'cell', s: 'ps', i: 'groups' },
+        { t: 'permesso_ore', l: 'Permesso a ore', g: 'man', k: 'man', i: 'more_time', d: 'Resta a mano: le ore vanno messe dentro il turno.' }
+    ];
+    if(AU_NURSES) {
+        AU_TYPES.splice(AU_TYPES.findIndex(x => x.t === 'cambio_riposo'), 1);
+        Object.assign(AU_TYPES.find(x => x.t === 'cambio_turno'), { k: 'xcell', d: 'I due colleghi si scambiano la casella del giorno (solo se nessuno dei due è assente).' });
+        Object.assign(AU_TYPES.find(x => x.t === 'aspettativa'), { g: 'man', k: 'man', d: 'Resta a mano.' });
+        AU_TYPES.push({ t: 'permesso_legge', l: 'Permesso legge', g: 'man', k: 'man', i: 'gavel', d: 'Resta a mano: si conta a ore.' });
+    }
+    const auCellKind = k => k === 'cell' || k === 'xcell';
+    const auPortalId = rid => !!rid && rid.length >= 15 && !/^(excel|mi-offro|coord)/.test(rid);   // id dei documenti del portale (20 caratteri)
+    const AU_BY = {}; AU_TYPES.forEach(x => AU_BY[x.t] = x);
+    let auCfg = null, auDone = null, auReqs = [], auRunTimer = null, auRunning = false, auReqUnsub = null, auBlockedTry = {};
+    const auRef = () => cfgRef('automazioni'), auDoneRef = () => cfgRef('automazioni_fatte');
+    const auSeenKey = () => 'au_seen_' + DATA_NS + (typeof prefOwner === 'function' ? prefOwner() : '');
+    // impostazione di un tipo: se non è mai stata toccata, per cessioni e cambi vale la Bibbia del portale
+    function auOn(type) {
+        const x = auCfg && auCfg.tipi && auCfg.tipi[type];
+        if(x && typeof x.on === 'boolean') return x.on;
+        if(type === 'copertura_reperibilita') return !(typeof asBibbia !== 'undefined' && asBibbia.autoSyncReperibilita === false);
+        if(type === 'cambio_turno' || type === 'cambio_riposo') return !!(typeof asBibbia !== 'undefined' && asBibbia.autoApplyCambioTurno);
+        return false;
+    }
+    function auSince(type) { const x = auCfg && auCfg.tipi && auCfg.tipi[type]; return (x && x.since) || ''; }
+    const auTs = v => typeof v === 'string' ? v : v && typeof v.toDate === 'function' ? v.toDate().toISOString() : '';
+    // la richiesta entra nei turni? (annullata dal coordinatore = no, inserita a mano = sì; con la spunta
+    // accesa passano da sole quelle arrivate da quando è stata accesa)
+    function auPasses(id, type, ts) {
+        const d = id && auDone && auDone[id];
+        if(d && (d.how === 'no' || d.how === 'annullata')) return false;
+        if(d && (d.how === 'mano' || d.how === 'auto')) return true;
+        if(!auOn(type)) return false;
+        const s = auSince(type); ts = auTs(ts);
+        return !s || !ts || ts >= s;
+    }
+    function auIsDone(id) { const d = id && auDone && auDone[id]; return !!(d && (d.how === 'auto' || d.how === 'mano')); }
+    function auEligible(r) {
+        if(!r || r.obscured || r.refused || r.insertedInShifts) return false;
+        if(r.needsAccept === true && !r.accepted) return false;
+        if(r.headNurseApproval === 'no' || r.headNurseApproval === 'rifiutata' || r.headNurseApproval === 'attesa') return false;   // infermieri: serve il consenso della caposala
+        return true;
+    }
+    // ferie/permesso che l'app proverà a inserire da sola: l'avviso di arrivo non serve, arriva la conferma
+    function auSkipArrival(r) {
+        const T = r && AU_BY[r.type]; if(!T || !auCellKind(T.k) || !auEligible(r) || !auOn(r.type)) return false;
+        const s = auSince(r.type); return !s || String(r.timestamp || '') >= s;
+    }
+    function auWhat(r) { const T = AU_BY[r.type]; return (T && T.l) || (RICHIESTE_TYPE_LABELS && RICHIESTE_TYPE_LABELS[r.type]) || String(r.type || 'Richiesta').replace(/_/g, ' '); }
+    function auFmt(iso) { if(!iso) return ''; const p = String(iso).split('-').map(Number); return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : iso; }
+    // "il 12 dic", "l'11 dic", "dall'8", "all'11"
+    const auEl = iso => { const d = +String(iso || '').split('-')[2]; return d === 8 || d === 11; };
+    function auIl(iso, cap) { return (auEl(iso) ? (cap ? 'L’' : 'l’') : (cap ? 'Il ' : 'il ')) + auFmt(iso); }
+    function auPeriod(r) {
+        if(!r.dateFrom) return '';
+        let s = r.dateTo && r.dateTo !== r.dateFrom ? `${auEl(r.dateFrom) ? 'dall’' : 'dal '}${auFmt(r.dateFrom)} ${auEl(r.dateTo) ? 'all’' : 'al '}${auFmt(r.dateTo)}` : auIl(r.dateFrom);
+        if(r.timeSlot) s += ' (' + r.timeSlot + ')';
+        return s;
+    }
+    function auAfterChange() {
+        try { repInvalidate(); refreshAfterRemoteOverrides(); if(typeof repAfterRemoteChange === 'function') repAfterRemoteChange(); } catch(e) {}
+        try { ccRefreshIfOpen(); } catch(e) {}
+        auScheduleRun();
+    }
+
+    // ── ascolto delle impostazioni e del registro ──
+    let auListening = false;
+    function auListen() {
+        if(auListening || !fbReady) return; auListening = true;
+        auRef().onSnapshot(d => { auCfg = d.exists ? d.data() : {}; auAfterChange(); }, e => { console.warn('Automatiche non leggibili:', e); auCfg = auCfg || {}; });
+        auDoneRef().onSnapshot(d => {
+            const first = auDone === null; auDone = d.exists ? (d.data().r || {}) : {};
+            auNotify(first); auAfterChange();
+        }, e => { console.warn('Registro automatiche non leggibile:', e); auDone = auDone || {}; });
+        auListenRequests();
+    }
+    // le richieste servono solo dove si lavora per il coordinatore
+    function auCanRun() { return SERVER_MODE || isCoordinator || (typeof isCoordLoggedIn === 'function' && isCoordLoggedIn()); }
+    function auListenRequests() {
+        if(auReqUnsub || !fbReady || SERVER_MODE || !auCanRun()) return;
+        auReqUnsub = db.collection(AU_COLL).orderBy('timestamp', 'desc').limit(60).onSnapshot(snap => {
+            auReqs = snap.docs.map(d => Object.assign({ id: d.id }, d.data() || {}));
+            auScheduleRun(); try { if(ccSection === 'automatiche') ccRefreshIfOpen(); } catch(e) {}
+        }, e => console.warn('Richieste non leggibili (automatiche):', e));
+    }
+    setInterval(() => { if(fbReady) { auListen(); auListenRequests(); auScheduleRun(); } }, 60000);
+    setTimeout(() => { if(fbReady) auListen(); }, 2500);
+
+    // ── conferma al coordinatore ──
+    function auNotify(first) {
+        if(SERVER_MODE || !isCoordinator) return;
+        let seen = ''; try { seen = localStorage.getItem(auSeenKey()) || ''; } catch(e) {}
+        const list = Object.keys(auDone).map(id => Object.assign({ id }, auDone[id])).filter(x => x.at && !x.frozen && (x.how === 'auto' || x.how === 'bloccata'));
+        const max = list.reduce((m, x) => x.at > m ? x.at : m, seen);
+        if(!seen) { try { localStorage.setItem(auSeenKey(), max || new Date().toISOString()); } catch(e) {} return; }   // primo avvio su questo telefono: niente arretrati
+        const fresh = list.filter(x => x.at > seen).sort((a, b) => a.at.localeCompare(b.at));
+        if(!fresh.length) return;
+        try { localStorage.setItem(auSeenKey(), max); } catch(e) {}
+        fresh.forEach(x => {
+            if(notifHistory.some(n => n.auKey === x.id + '|' + x.at)) return;
+            const ok = x.how === 'auto';
+            notifHistory.unshift({ id: Date.now() + Math.random(), ts: Date.now(), kind: 'richiesta', auKey: x.id + '|' + x.at, owner: prefOwner(),
+                title: ok ? 'Passata in automatico' : 'Non passata in automatico', detail: `${x.name || '—'} · ${x.what || ''}${x.period ? ' ' + x.period : ''}${ok ? ' · già nei turni' : ' · ' + (x.reason || '')}`,
+                text: `<b>${ok ? '✅ Passata in automatico' : '⚠️ Da inserire a mano'}</b><br>${esc(x.name || '—')} · ${esc(x.what || '')}${x.period ? ' ' + esc(x.period) : ''}`, read: false, archived: false, date: new Date().toLocaleString(), type: 'richiesta', reqId: x.id });
+        });
+        saveNotifications(); updateBadge();
+        auShowModal(fresh);
+    }
+    function auModalEl() {
+        auInjectStyle(); let m = document.getElementById('au-modal'); if(m) return m;
+        m = document.createElement('div'); m.id = 'au-modal'; m.className = 'au-modal';
+        m.innerHTML = `<div class="au-card" onclick="event.stopPropagation()"><div class="au-head"><span class="material-icons-round">bolt</span><b id="au-m-title"></b></div><div class="au-body" id="au-m-body"></div><div class="au-foot" id="au-m-foot"></div></div>`;
+        m.onclick = auCloseModal; document.body.appendChild(m); return m;
+    }
+    function auCloseModal() { const m = document.getElementById('au-modal'); if(m) m.classList.remove('open'); }
+    function auShowModal(list) {
+        const m = auModalEl(), ok = list.filter(x => x.how === 'auto'), ko = list.filter(x => x.how === 'bloccata');
+        document.getElementById('au-m-title').textContent = ok.length && !ko.length ? (ok.length === 1 ? 'Passata in automatico' : ok.length + ' richieste passate in automatico') : !ok.length ? (ko.length === 1 ? 'Richiesta da inserire a mano' : ko.length + ' richieste da inserire a mano') : 'Richieste automatiche';
+        const row = x => `<div class="au-it ${x.how === 'auto' ? 'ok' : 'ko'}"><span class="material-icons-round">${x.how === 'auto' ? 'check_circle' : 'error_outline'}</span><div><b>${esc(x.name || '—')}</b><small>${esc(x.what || '')}${x.period ? ' ' + esc(x.period) : ''}</small>${x.how === 'auto' ? '<em>Già inserita nei turni</em>' : `<em>${esc(x.reason || 'Non è passata in automatico')}</em>`}</div>${x.how === 'auto' && list.length === 1 ? '' : ''}</div>`;
+        document.getElementById('au-m-body').innerHTML = list.slice(-6).reverse().map(row).join('') + (list.length > 6 ? `<p class="au-more">e altre ${list.length - 6}: le trovi in Area coordinatore › Automatiche</p>` : '');
+        const one = list.length === 1 ? list[0] : null;
+        document.getElementById('au-m-foot').innerHTML = (one && one.how === 'auto' ? `<button class="au-b ghost" onclick="auUndo('${one.id}')"><span class="material-icons-round">undo</span>Annulla</button>` : '')
+            + `<button class="au-b ghost" onclick="auCloseModal();auOpenSection()"><span class="material-icons-round">bolt</span>Apri Automatiche</button><button class="au-b" onclick="auCloseModal()">Ok</button>`;
+        m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('open'));
+        if(navigator.vibrate) navigator.vibrate([40, 60, 40]);
+    }
+    function auOpenSection() { if(typeof openCoordConsole === 'function') openCoordConsole('automatiche'); }
+
+    // ── inserimento di ferie e permessi ──
+    function auScheduleRun() { clearTimeout(auRunTimer); auRunTimer = setTimeout(() => auRun().catch(e => console.warn('Automatiche:', e)), 2500); }
+    function auReady() {
+        return fbReady && auCfg && auDone && finalData.length > 1 && dataSourceMode === 'firebase' && !isViewingArchive() && fbMonthsReady()
+            && !(typeof saveInFlight !== 'undefined' && saveInFlight);
+    }
+    function auTodo(reqs) {
+        return reqs.filter(r => { const T = AU_BY[r.type]; if(!T || !auCellKind(T.k) || !auOn(r.type) || !auEligible(r) || (auDone && auDone[r.id])) return false;
+            const s = auSince(r.type); return !s || String(r.timestamp || '') >= s; }).reverse();
+    }
+    async function auRun(reqs) {
+        if(auRunning || !auCanRun() || !auReady()) return 0;
+        const todo = auTodo(reqs || auReqs); if(!todo.length) return 0;
+        auRunning = true; let n = 0;
+        try {
+            for(const r of todo) {
+                if(auBlockedTry[r.id] && Date.now() - auBlockedTry[r.id] < 10 * 60000) continue;   // errore di rete: si riprova fra 10 minuti
+                const res = await auApply(r, 'auto');
+                if(res && res.ok) n++;
+                else if(res && res.retry) auBlockedTry[r.id] = Date.now();
+            }
+        } finally { auRunning = false; }
+        return n;
+    }
+    function auDriverOf(name) {
+        const N = x => { const u = repNormName(x); return u.startsWith('MICHELOT') ? 'MICHELOTTI' : u; }, u = N(name); if(!u) return null;
+        return drivers.find(d => !d.virtual && N(d.originalName) === u) || drivers.find(d => !d.virtual && N(d.name) === u) || null;
+    }
+    function auBase(cell) { let v = String((cell && cell.v) || '').trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim(); return v; }
+    function auHasAbs(cell) { const s = String((cell && cell.subV) || '').trim().toLowerCase(); return !!s && !/^\d+([.,]\d+)?$/.test(s); }
+    function auCov(row) {
+        const c = { M: 0, P: 0, N: 0 };
+        drivers.filter(d => !d.hidden).forEach(d => { const w = workCode(row, d.idx); if(w === 'M' || w === 'm' || w === 'M+N') c.M++; if(w === 'P' || w === 'p') c.P++; if(w === 'N' || w === 'M+N') c.N++; });
+        return c;
+    }
+    // piano delle caselle da scrivere, con i controlli. { plan } oppure { reason }
+    function auPlan(r, force) {
+        const T = AU_BY[r.type]; if(!T || !auCellKind(T.k)) return { reason: 'Questo tipo di richiesta si inserisce a mano.' };
+        const d = auDriverOf(r.name); if(!d) return { reason: `Non trovo ${r.name || 'la persona'} fra gli operatori.` };
+        const at = (row, x) => { const mName = finalData[row][0].v, dNum = finalData[row][1].v; return { doc: monthDocName(shiftRowYear(row), MONTH_MAP[mName]), cell: `${x.originalName || x.name}__${mName}-${dNum}` }; };
+        if(T.k === 'xcell') {   // cambio turno: le due caselle del giorno si scambiano
+            const o = auDriverOf(r.swapWith); if(!o) return { reason: `Non trovo ${r.swapWith || 'il collega'} fra gli operatori.` };
+            if(o === d) return { reason: 'Il cambio è con sé stessi.' };
+            const iso = r.dateFrom, row = iso && repRowOfDate(iso); if(!row) return { reason: iso ? `${auIl(iso, true)} non è ancora nel calendario.` : 'La richiesta non ha la data.' };
+            const ca = finalData[row][d.idx] || {}, cb = finalData[row][o.idx] || {};
+            if(auHasAbs(ca) || auHasAbs(cb)) return { reason: `${auIl(iso, true)} ${auHasAbs(ca) ? d.name : o.name} è assente.` };
+            if(auBase(ca) === auBase(cb)) return { reason: `${auIl(iso, true)} hanno già lo stesso turno.`, empty: true };
+            const pa = Object.assign({ iso, row, col: d.idx, cur: ca, pair: 1, next: { v: cb.v || '', subV: '' } }, at(row, d)), pb = Object.assign({ iso, row, col: o.idx, cur: cb, pair: 0, next: { v: ca.v || '', subV: '' } }, at(row, o));
+            return { plan: [pa, pb], d };
+        }
+        const from = r.dateFrom, to = r.dateTo && r.dateTo >= r.dateFrom ? r.dateTo : r.dateFrom;
+        if(!from) return { reason: 'La richiesta non ha la data.' };
+        const plan = [], names = { M: 'mattina', P: 'pomeriggio', N: 'notte' };
+        for(let iso = from, i = 0; iso <= to; iso = repDateAdd(iso, 1), i++) {
+            if(i > 62) return { reason: 'Periodo troppo lungo per l’inserimento automatico.' };
+            const row = repRowOfDate(iso); if(!row) return { reason: `${auIl(iso, true)} non è ancora nel calendario.` };
+            const cur = finalData[row][d.idx] || {}, base = auBase(cur);
+            if(auHasAbs(cur)) { const sub = String(cur.subV).trim().toLowerCase(); if(sub === T.s) continue; return { reason: `${auIl(iso, true)} c’è già ${(SPECIAL_SUBCODES[sub] || 'un’assenza').toLowerCase()}.` }; }
+            if(T.s === 'pn' && base !== 'N') return { reason: `${auIl(iso, true)} ${d.name} non fa la notte.` };
+            if(!base || /^(r(iposo)?|sm|-)$/i.test(base)) continue;   // riposo o smonto: la casella resta com'è
+            if(T.s === 'f' && shiftRowYear(row) !== SHIFT_YEAR) return { reason: 'Ferie nell’anno dopo: va scelto a che anno contano, inseriscile tu.' };
+            plan.push(Object.assign({ iso, row, col: d.idx, cur, sub: T.s, next: Object.assign({}, cur, { subV: T.s }) }, at(row, d)));
+        }
+        if(!plan.length) return { reason: 'Nei giorni chiesti è già di riposo: non c’è niente da inserire.', empty: true };
+        if(!force) {
+            // prova sul calendario di questo dispositivo, poi tutto torna com'era
+            const saved = plan.map(p => finalData[p.row][p.col]), rows = [...new Set(plan.map(p => p.row))];
+            const b = absUse(d.idx), cb = rows.map(auCov);
+            plan.forEach(p => { finalData[p.row][p.col] = Object.assign({}, p.cur, p.next); });
+            let a = null, ca = [], rest = '';
+            try {
+                a = absUse(d.idx); ca = rows.map(auCov);
+                // cambio turno: niente mattina o pomeriggio subito dopo una notte
+                plan.filter(p => !p.sub).forEach(p => { if(rest) return;
+                    const who = (getDriverByIdx(p.col) || {}).name || '', c = workCode(p.row, p.col), prev = p.row > 1 ? workCode(p.row - 1, p.col) : '', nx = finalData[p.row + 1] ? workCode(p.row + 1, p.col) : '';
+                    if(prev === 'N' && /^(M|P|m|p|M\+N)$/.test(c)) rest = `${who} viene dalla notte del giorno prima.`;
+                    else if((c === 'N' || c === 'M+N') && /^(M|m|P|p|M\+N)$/.test(nx)) rest = `${who} il giorno dopo la notte lavorerebbe ancora.`; });
+            } finally { plan.forEach((p, i) => { finalData[p.row][p.col] = saved[i]; }); }
+            if(rest) return { reason: rest };
+            const over = b && a ? absOverMsg(b, a) : '';
+            if(over) return { reason: over.replace(/ Non inserito\..*$/, '') };
+            for(let i = 0; i < rows.length; i++) for(const k of ['M', 'P', 'N']) {
+                if(ca[i][k] < coverageMin[k] && ca[i][k] < cb[i][k]) return { reason: `${auIl(repRowDate(rows[i]), true)} la ${names[k]} resterebbe ${ca[i][k] ? 'con ' + ca[i][k] + (ca[i][k] === 1 ? ' sola ambulanza' : ' ambulanze') : 'scoperta'}.` };
+            }
+        }
+        return { plan, d };
+    }
+    const auClean = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+    async function auApply(r, how, force) {
+        const P = auPlan(r, force), now = new Date().toISOString(), by = SERVER_MODE ? 'motore' : whoAmI();
+        const info = { type: r.type, name: r.name || '', what: auWhat(r), period: auPeriod(r), reqAt: String(r.timestamp || '') };
+        if(!P.plan) {
+            if(how !== 'auto') return { ok: false, reason: P.reason };
+            try {   // si scrive una volta sola: al coordinatore arriva l'avviso "da inserire a mano"
+                await db.runTransaction(async tx => {
+                    const s = await tx.get(auDoneRef()); const cur = s.exists ? (s.data().r || {}) : {};
+                    if(cur[r.id]) return;
+                    tx.set(auDoneRef(), { r: { [r.id]: Object.assign({ how: 'bloccata', at: now, by, reason: P.reason }, info) } }, { merge: true });
+                });
+                return { ok: false, reason: P.reason };
+            } catch(e) { return { ok: false, retry: true, reason: e.message }; }
+        }
+        try {
+            const out = await db.runTransaction(async tx => {
+                const s = await tx.get(auDoneRef()); const cur = s.exists ? (s.data().r || {}) : {};
+                const prevEntry = cur[r.id];
+                if(prevEntry && (prevEntry.how === 'auto' || prevEntry.how === 'mano')) return { ok: false, reason: 'Già inserita.' };
+                if(how === 'auto' && prevEntry) return { ok: false, reason: 'Già gestita.' };
+                const docs = {};
+                for(const name of [...new Set(P.plan.map(p => p.doc))]) { const x = await tx.get(cfgRef(name)); docs[name] = x.exists ? (x.data().cells || {}) : {}; }
+                const byDoc = {}, cells = [];
+                for(const p of P.plan) {
+                    const old = docs[p.doc][p.cell] || null;
+                    if(old && auHasAbs(old)) { if(p.sub && String(old.subV).trim().toLowerCase() === p.sub) continue; return { ok: false, reason: `${auIl(p.iso, true)} c’è già un’assenza.` }; }
+                    let next;
+                    if(p.sub) next = { v: (old && old.v !== undefined ? old.v : p.cur.v) || '', subV: p.sub };
+                    else { const q = P.plan[p.pair], oq = docs[q.doc][q.cell]; next = { v: (oq && oq.v !== undefined ? oq.v : q.cur.v) || '', subV: '' }; }
+                    (byDoc[p.doc] = byDoc[p.doc] || {})[p.cell] = cellWriteValue(next);
+                    cells.push({ doc: p.doc, cell: p.cell, prev: auClean(old), next });
+                }
+                if(!cells.length) return { ok: false, reason: 'Già nei turni.' };
+                Object.keys(byDoc).forEach(name => tx.set(cfgRef(name), { cells: byDoc[name], updatedAt: now }, { merge: true }));
+                tx.set(auDoneRef(), { r: { [r.id]: Object.assign({ how, at: now, by, cells }, info) } }, { merge: true });
+                const keyOf = c => { const [mn] = c.doc.replace('turni_', '').split('-'); const y = +mn; return y !== SHIFT_YEAR ? c.cell + '@' + y : c.cell; };
+                addLogWrite(tx, cells.map(c => ({ k: 'cell', key: keyOf(c), prev: c.prev, next: c.next })), `${how === 'auto' ? 'Richiesta passata in automatico' : 'Richiesta inserita dalle Automatiche'}: ${info.what} di ${info.name} ${info.period}`);
+                if(!DATA_NS) tx.update(db.collection(AU_COLL).doc(r.id), { insertedInShifts: true, insertedAt: now, autoInserted: how === 'auto' });   // solo l'app vera segna la richiesta nel portale
+                return { ok: true, n: cells.length };
+            });
+            return out;
+        } catch(e) { console.warn('Inserimento automatico non riuscito:', e); return { ok: false, retry: true, reason: 'Connessione: ' + (e.code || e.message) }; }
+    }
+    // Annulla: le caselle tornano com'erano (solo quelle ancora uguali a come le aveva messe l'automatico)
+    async function auUndo(id) {
+        const x = auDone && auDone[id]; if(!x || (x.how !== 'auto' && x.how !== 'mano')) return;
+        const T = AU_BY[x.type] || {};
+        if(!confirm(`Annullare ${x.what || 'la richiesta'} di ${x.name || '—'}${x.period ? ' ' + x.period : ''}?\n\n${auCellKind(T.k) ? 'Le caselle tornano come prima.' : 'Non sarà più applicata nei turni.'}`)) return;
+        vibrate(); auCloseModal();
+        const now = new Date().toISOString(), by = whoAmI();
+        try {
+            let kept = 0;
+            await db.runTransaction(async tx => {
+                const s = await tx.get(auDoneRef()); const e = s.exists ? ((s.data().r || {})[id]) : null; if(!e) return;
+                const cells = e.cells || [], docs = {};
+                for(const name of [...new Set(cells.map(c => c.doc))]) { const d = await tx.get(cfgRef(name)); docs[name] = d.exists ? (d.data().cells || {}) : {}; }
+                const byDoc = {}, items = [];
+                cells.forEach(c => {
+                    const cur = docs[c.doc][c.cell] || null;
+                    if(!cur || String(cur.v || '') !== String(c.next.v || '') || String(cur.subV || '').trim().toLowerCase() !== String(c.next.subV || '').toLowerCase()) { kept++; return; }   // cambiata dopo: non si tocca
+                    (byDoc[c.doc] = byDoc[c.doc] || {})[c.cell] = cellWriteValue(c.prev);
+                    items.push({ k: 'cell', key: c.cell, prev: c.next, next: c.prev });
+                });
+                Object.keys(byDoc).forEach(name => tx.set(cfgRef(name), { cells: byDoc[name], updatedAt: now }, { merge: true }));
+                tx.set(auDoneRef(), { r: { [id]: Object.assign({}, e, { how: auCellKind(T.k) ? 'annullata' : 'no', undoneAt: now, undoneBy: by }) } }, { merge: true });
+                if(items.length) addLogWrite(tx, items, `Annullata richiesta automatica: ${e.what || ''} di ${e.name || ''} ${e.period || ''}`);
+                if(!DATA_NS && auCellKind(T.k)) tx.update(db.collection(AU_COLL).doc(id), { insertedInShifts: false, autoInserted: false });
+            });
+            ccToast(kept ? `Annullata. ${kept} ${kept === 1 ? 'casella era già stata cambiata e resta' : 'caselle erano già state cambiate e restano'} com’è.` : 'Annullata: i turni sono tornati come prima.');
+        } catch(e) { ccToast('Non riesco ad annullare: ' + (e.code || e.message), true); }
+    }
+    // Inserisci ora (a mano, dalla lista): anche con l'automatico spento
+    async function auInsertNow(id) {
+        const r = auReqs.find(x => x.id === id); if(!r) return;
+        const T = AU_BY[r.type]; if(!T) return;
+        vibrate();
+        const now = new Date().toISOString(), info = { type: r.type, name: r.name || '', what: auWhat(r), period: auPeriod(r), reqAt: String(r.timestamp || '') };
+        if(T.k === 'rep' || T.k === 'swap') {
+            try { await auDoneRef().set({ r: { [id]: Object.assign({ how: 'mano', at: now, by: whoAmI() }, info) } }, { merge: true }); ccToast('Inserita nei turni.'); }
+            catch(e) { ccToast('Non riuscito: ' + (e.code || e.message), true); }
+            return;
+        }
+        let res = await auApply(r, 'mano');
+        if(res && !res.ok && !res.retry && res.reason && !/^Già/.test(res.reason)) {
+            const P = auPlan(r, true);
+            if(P.plan && confirm(`${res.reason}\n\nInserire lo stesso?`)) res = await auApply(r, 'mano', true);
+            else if(!P.plan) { ccToast(P.reason, true); return; }
+            else return;
+        }
+        ccToast(res && res.ok ? `Inserita nei turni (${res.n} ${res.n === 1 ? 'giorno' : 'giorni'}).` : 'Non inserita: ' + ((res && res.reason) || 'errore'), !(res && res.ok));
+    }
+    async function auSkip(id) {   // la richiesta resta fuori dai turni (per cessioni e cambi già applicati)
+        const r = auReqs.find(x => x.id === id); if(!r) return;
+        if(!confirm(`Togliere dai turni ${auWhat(r)} di ${r.name || '—'} ${auPeriod(r)}?`)) return;
+        vibrate();
+        try { await auDoneRef().set({ r: { [id]: { how: 'no', at: new Date().toISOString(), by: whoAmI(), type: r.type, name: r.name || '', what: auWhat(r), period: auPeriod(r) } } }, { merge: true }); ccToast('Tolta dai turni.'); }
+        catch(e) { ccToast('Non riuscito: ' + (e.code || e.message), true); }
+    }
+    async function auToggle(type, on) {
+        vibrate();
+        if(!fbReady) { ccToast('Nessuna connessione.', true); return; }
+        // cessioni e cambi già nei turni restano come sono, qualunque cosa si scelga adesso
+        const T = AU_BY[type], freeze = {}, now = new Date().toISOString();
+        if(T && (T.k === 'rep' || T.k === 'swap')) {
+            const seen = [];
+            if(T.k === 'rep') Object.values(AU_NURSES ? (repCessioniSaved || {}) : (asProdCessioni || {})).forEach(c => seen.push([c.requestId, c.updatedAt]));
+            else if(!AU_NURSES) Object.values(asSwaps || {}).forEach(list => list.forEach(s => { if(s.kind === type) seen.push([s.rid, s.ts]); }));
+            seen.forEach(([rid, ts]) => { if(auPortalId(rid) && !(auDone && auDone[rid]) && !freeze[rid] && auPasses(rid, type, ts)) freeze[rid] = { how: 'auto', frozen: true, at: now, by: 'prima delle Automatiche', type, what: T.l, name: '', period: '' }; });
+        }
+        try {
+            if(Object.keys(freeze).length) await auDoneRef().set({ r: freeze }, { merge: true });
+            await auRef().set({ tipi: { [type]: { on: !!on, since: new Date().toISOString(), by: whoAmI() } }, updatedAt: new Date().toISOString() }, { merge: true });
+            ccToast(on ? `${AU_BY[type].l}: ora passa in automatico (solo le richieste nuove).` : `${AU_BY[type].l}: da ora la inserisci tu.`);
+        } catch(e) { ccToast('Non salvato: ' + (e.code || e.message), true); renderCcAuto(); }
+    }
+
+    // ── motore su GitHub (?server=1) ──
+    async function auServerRun() {
+        if(!SERVER_MODE || !fbReady) return 0;
+        auListen();
+        for(let i = 0; i < 20 && !(auCfg && auDone); i++) await new Promise(r => setTimeout(r, 500));
+        if(!auCfg || !AU_TYPES.some(T => auCellKind(T.k) && auOn(T.t))) return 0;
+        const q = await db.collection(AU_COLL).orderBy('timestamp', 'desc').limit(30).get();
+        const n = await auRun(q.docs.map(d => Object.assign({ id: d.id }, d.data() || {})));
+        if(n) await new Promise(r => setTimeout(r, 4000));   // il calendario si aggiorna prima dei calendari del telefono
+        return n;
+    }
+    // conferme per il telefono del coordinatore (una volta sola per chiave, ultimi 3 giorni)
+    function auServerMsgs() {
+        return Object.keys(auDone || {}).map(id => Object.assign({ id }, auDone[id])).filter(x => x.at && !x.frozen && (x.how === 'auto' || x.how === 'bloccata')).map(x => ({
+            key: 'au-' + x.id + '-' + x.how, at: x.at, to: ['*coord*'], group: 'au-' + x.how, tag: 'automatiche',
+            title: x.how === 'auto' ? 'Passate in automatico' : 'Da inserire a mano',
+            line: x.how === 'auto' ? `${x.name}: ${x.what}${x.period ? ' ' + x.period : ''}, già nei turni` : `${x.name}: ${x.what}${x.period ? ' ' + x.period : ''} (${x.reason || 'non passata in automatico'})`
+        }));
+    }
+
+    // ── sezione dell'Area coordinatore ──
+    let auTab = 'regole';
+    function renderCcAuto() {
+        const main = document.getElementById('cc-main'); if(!main) return;
+        auListen(); auListenRequests(); auInjectStyle();
+        if(!auCfg || !auDone) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Carico le automatiche…</div>`; return; }
+        const log = Object.keys(auDone).map(id => Object.assign({ id }, auDone[id])).filter(x => !x.frozen).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+        const todo = auReqs.filter(r => AU_BY[r.type] && AU_BY[r.type].k !== 'man' && auEligible(r) && !auIsDone(r.id) && !(auDone[r.id] && auDone[r.id].how === 'no')
+            && !((AU_BY[r.type].k === 'rep' || AU_BY[r.type].k === 'swap') && auPasses(r.id, r.type, r.timestamp)));
+        const seg = `<div class="cc-toolbar"><div class="cc-seg">${[['regole', 'Cosa passa da solo'], ['fatte', 'Registro (' + log.length + ')'], ['attesa', 'Da inserire (' + todo.length + ')']].map(([k, l]) => `<button class="${auTab === k ? 'active' : ''}" onclick="auTab='${k}';renderCcAuto()">${l}</button>`).join('')}</div></div>`;
+        let body = '';
+        if(auTab === 'regole') {
+            const grp = (g, title, sub) => `<div class="cc-panel"><div class="cc-panel-head"><h3>${title}</h3></div><div class="au-sub">${sub}</div>${AU_TYPES.filter(T => T.g === g).map(T => {
+                const on = T.k !== 'man' && auOn(T.t), n = log.filter(x => x.type === T.t && x.how === 'auto').length;
+                return `<div class="cc-setting au-row ${on ? 'on' : ''}"><span class="material-icons-round au-ic">${T.i}</span><div><b>${esc(T.l)}</b><small>${esc(T.d || (on ? 'Passa da sola.' : 'La inserisci tu.'))}${n ? ` · ${n} ${n === 1 ? 'passata' : 'passate'} da sola` : ''}</small></div>
+                    ${T.k === 'man' ? '<span class="au-pill">a mano</span>' : `<label class="cc-switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="auToggle('${T.t}', this.checked)"><span></span></label>`}</div>`; }).join('')}</div>`;
+            body = `<div class="au-intro"><span class="material-icons-round">bolt</span><div><b>Spunta le richieste che vuoi far passare da sole.</b> Quando un collega ne manda una dal portale entra subito nei turni, senza aspettare te. <b>Ogni volta ti arriva la conferma</b> (avviso nell’app e notifica sul telefono) e puoi annullarla con un tocco.</div></div>
+                ${grp('rep', 'Reperibilità e cambi', 'Sono scambi fra due colleghi: le ore non cambiano.')}
+                ${grp('abs', 'Ferie e permessi', 'Passano da sole solo se va tutto bene: <b>non</b> passano se superano le spettanze, se quel giorno c’è già un’altra assenza o se lasciano un turno con meno ambulanze del minimo. In quel caso ti arriva l’avviso e la inserisci tu. Nei giorni di riposo la casella resta com’è.' + (AU_NURSES ? ' Se la richiesta ha il consenso della caposala “no”, resta a te.' : ''))}
+                ${grp('man', 'Sempre a mano', '')}
+                <div class="cc-legend"><span>Accendendo una spunta passano da sole solo le richieste che arrivano da quel momento: quelle già arrivate le trovi in “Da inserire”. Le inserisce il telefono del coordinatore appena le vede, oppure il motore su GitHub entro mezz’ora anche ad app chiusa.</span></div>`;
+        } else if(auTab === 'fatte') {
+            const lbl = { auto: ['Passata da sola', 'ok', 'check_circle'], mano: ['Inserita da te', 'ok', 'touch_app'], bloccata: ['Non passata', 'warn', 'error_outline'], annullata: ['Annullata', 'muted', 'undo'], no: ['Tolta dai turni', 'muted', 'block'] };
+            body = log.length ? `<div class="au-list">${log.slice(0, 80).map(x => { const L = lbl[x.how] || [x.how, 'muted', 'info'], T = AU_BY[x.type] || {};
+                const canUndo = x.how === 'auto' || x.how === 'mano', canIns = x.how === 'bloccata' && auReqs.some(r => r.id === x.id);
+                return `<div class="au-it ${L[1]}"><span class="material-icons-round">${L[2]}</span><div><b>${esc(x.name || '—')}</b> · ${esc(x.what || '')}<small>${esc(x.period || '')}${x.how === 'bloccata' && x.reason ? ' · ' + esc(x.reason) : ''}</small><em>${L[0]} · ${esc(new Date(x.at).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${x.by ? ' · ' + esc(String(x.by).split(' · ')[0]) : ''}</em></div>
+                    ${canUndo ? `<button class="cc-btn sm" onclick="auUndo('${x.id}')"><span class="msym">undo</span>Annulla</button>` : canIns ? `<button class="cc-btn sm primary" onclick="auInsertNow('${x.id}')"><span class="msym">add_task</span>Inserisci</button>` : ''}</div>`; }).join('')}</div>`
+                : `<div class="cc-empty"><span class="msym">bolt</span>Ancora nessuna richiesta passata in automatico.</div>`;
+        } else {
+            body = todo.length ? `<div class="au-list">${todo.map(r => { const T = AU_BY[r.type], bl = auDone[r.id] && auDone[r.id].how === 'bloccata' ? auDone[r.id].reason : '';
+                return `<div class="au-it ${bl ? 'warn' : ''}"><span class="material-icons-round">${T.i}</span><div><b>${esc(r.name || '—')}</b> · ${esc(auWhat(r))}<small>${esc(auPeriod(r))}${r.swapWith ? ' · con ' + esc(r.swapWith) : ''}</small>${bl ? `<em>${esc(bl)}</em>` : ''}</div>
+                    <button class="cc-btn sm primary" onclick="auInsertNow('${r.id}')"><span class="msym">add_task</span>Inserisci</button></div>`; }).join('')}</div>`
+                : `<div class="cc-empty"><span class="msym">task_alt</span>Nessuna richiesta da inserire.</div>`;
+            body += `<div class="cc-legend"><span>Richieste arrivate dal portale che non sono passate da sole. “Inserisci” le mette nei turni con un tocco (con gli stessi controlli: se qualcosa non va te lo chiede).</span></div>`;
+        }
+        main.innerHTML = seg + body;
+    }
+    function auInjectStyle() {
+        if(document.getElementById('au-style')) return;
+        const s = document.createElement('style'); s.id = 'au-style';
+        s.textContent = `
+        .au-intro { display:flex; gap:12px; padding:14px 16px; margin-bottom:14px; border-radius:16px; background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(37,99,235,.10)); border:1px solid rgba(124,58,237,.25); font-size:13.5px; line-height:1.5; color:var(--cc-text); }
+        .au-intro > .material-icons-round { color:#7c3aed; font-size:26px; flex:none; }
+        .au-sub { padding:0 16px 6px; font-size:12.5px; line-height:1.45; color:var(--cc-muted); }
+        .au-sub:empty { display:none; }
+        .au-row { gap:12px; }
+        .au-row > div { flex:1; min-width:0; }
+        .au-ic { flex:none; width:36px; height:36px; border-radius:10px; display:grid; place-items:center; font-size:20px; background:var(--cc-surface-2); color:var(--cc-muted); }
+        .au-row.on .au-ic { background:rgba(124,58,237,.14); color:#7c3aed; }
+        .au-pill { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--cc-surface-2); color:var(--cc-muted); }
+        .au-list { display:flex; flex-direction:column; gap:8px; }
+        .au-it { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:14px; border:1px solid var(--cc-line, var(--border)); background:var(--cc-surface, var(--card)); color:var(--cc-text, var(--text)); text-align:left; }
+        .au-it > .material-icons-round { flex:none; font-size:22px; color:#7c3aed; }
+        .au-it.ok > .material-icons-round { color:#16a34a; } .au-it.warn > .material-icons-round, .au-it.ko > .material-icons-round { color:#d97706; } .au-it.muted > .material-icons-round { color:#94a3b8; }
+        .au-it > div { flex:1; min-width:0; font-size:13.5px; }
+        .au-it small { display:block; color:var(--cc-muted, var(--text-sec)); font-size:12.5px; margin-top:2px; }
+        .au-it em { display:block; font-style:normal; font-size:12px; margin-top:3px; color:var(--cc-muted, var(--text-sec)); }
+        .au-it.ko em, .au-it.warn em { color:#b45309; }
+        .au-modal { position:fixed; inset:0; z-index:10050; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.45); opacity:0; transition:opacity .18s; }
+        .au-modal.open { opacity:1; }
+        .au-card { width:100%; max-width:420px; border-radius:20px; overflow:hidden; background:var(--card, #fff); color:var(--text, #0f172a); box-shadow:0 20px 50px rgba(0,0,0,.3); transform:translateY(12px); transition:transform .2s; }
+        .au-modal.open .au-card { transform:none; }
+        .au-head { display:flex; align-items:center; gap:10px; padding:16px 18px; color:#fff; background:linear-gradient(135deg,#7c3aed,#2563eb); font-size:1.02rem; }
+        .au-body { padding:14px; display:flex; flex-direction:column; gap:8px; max-height:55vh; overflow:auto; }
+        .au-body .au-it { background:var(--bg, #f8fafc); border-color:var(--border, #e2e8f0); }
+        .au-more { font-size:12.5px; color:var(--text-sec); text-align:center; margin:2px 0 0; }
+        .au-foot { display:flex; gap:8px; padding:0 14px 14px; flex-wrap:wrap; }
+        .au-b { flex:1; min-width:110px; display:inline-flex; align-items:center; justify-content:center; gap:6px; height:42px; border:0; border-radius:12px; font:700 14px inherit; font-family:inherit; cursor:pointer; color:#fff; background:linear-gradient(135deg,#7c3aed,#2563eb); }
+        .au-b.ghost { background:var(--bg, #f1f5f9); color:var(--text, #334155); border:1px solid var(--border, #e2e8f0); }
+        .au-b .material-icons-round { font-size:18px; }`;
+        document.head.appendChild(s);
+    }
 </script>
 </body>
 </html>
