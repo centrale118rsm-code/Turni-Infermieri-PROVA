@@ -3222,7 +3222,7 @@
         #des-all td.d { font-size:10.5px; font-weight:800; color:var(--text-main); white-space:nowrap; background:var(--date-col-bg); line-height:1.05; }
         #des-all td.d small { font-size:8.5px; font-weight:700; color:var(--text-sec); margin-left:2px; }
         #des-all tr.we td.d, #des-all tr.we td.d small { color:#dc2626; }
-        #des-all tr.we td.c:not(.F):not(.P):not(.R) { background:rgba(220,38,38,.05); }
+        #des-all tr.we td.c:not(.F):not(.P):not(.R):not(.V):not(.VR) { background:rgba(220,38,38,.05); }
         #des-all tr.today td { box-shadow:inset 0 1px 0 #f97316, inset 0 -1px 0 #f97316; }
         #des-all tr.today td.d { background:#f97316; color:#fff; } #des-all tr.today td.d small { color:#fff; }
         #des-all td.c { cursor:default; }
@@ -3230,7 +3230,8 @@
         #des-all td.c.F { background:var(--bg-cong); color:var(--t-cong); }
         #des-all td.c.V { background:var(--bg-ferie); color:var(--t-ferie); }
         #des-all td.c.P { background:var(--bg-perm); color:var(--t-perm); }
-        #des-all td.c.R { background:var(--c-R); color:var(--t-R); }
+        #des-all td.c.R, #des-all td.c.VR { background:var(--c-R); color:var(--t-R); }
+        #des-all .des-fr { display:block; font-size:7px; line-height:1.05; font-weight:900; letter-spacing:-.2px; }
         #des-all td.c.nt::after { content:''; position:absolute; top:1px; right:1px; width:6px; height:6px; border-radius:50%; background:#2563eb; box-shadow:0 0 0 1px #fff; }
         #des-all td.a { font-size:10px; color:var(--text-sec); background:var(--bg-card); border-left:2px solid var(--border); }
         #des-all td.a.a1 { color:#166534; } #des-all td.a.a2 { background:#fef3c7; color:#92400e; } #des-all td.a.a3 { background:#fee2e2; color:#b91c1c; }
@@ -3351,7 +3352,7 @@
         .yg-d.F { background:var(--bg-cong); color:var(--t-cong); border-color:var(--b-cong); }
         .yg-d.V { background:var(--bg-ferie); color:var(--t-ferie); border-color:var(--b-ferie); }
         .yg-d.P { background:var(--bg-perm); color:var(--t-perm); border-color:var(--b-perm); }
-        .yg-d.R { background:var(--c-R); color:var(--t-R); border-color:var(--b-R); }
+        .yg-d.R, .yg-d.VR { background:var(--c-R); color:var(--t-R); border-color:var(--b-R); }
         .yg-d small { font-size:0.42rem; font-weight:900; margin-top:2px; letter-spacing:.2px; }
         .yg-d.ro { cursor:default; }
         .yg-legend { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:6px 14px; font-size:0.72rem; font-weight:700; color:var(--text-sec); align-items:center; padding:0 2px; }
@@ -10024,18 +10025,20 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
         y = y || desYear; if(!d || !finalData.length) return false;
         const r = repRowOfDate(y + '-' + key); if(!r || shiftRowYear(r) !== y) return false;
         const c = (finalData[r] || [])[d.idx] || {}, sub = String(c.subV || '').trim().toLowerCase();
-        if(sub === 'v') return true;
-        return sub === 'f' && y === SHIFT_YEAR + 1 && +key.slice(0, 2) <= CO_CARRY_MONTHS && !(+c.coY > SHIFT_YEAR);
+        if(sub === 'v') return String(c.v || '').trim().toUpperCase() === 'R' ? 'R' : true;
+        if(!(sub === 'f' && y === SHIFT_YEAR + 1 && +key.slice(0, 2) <= CO_CARRY_MONTHS && !(+c.coY > SHIFT_YEAR))) return false;
+        return String(c.v || '').trim().toUpperCase() === 'R' ? 'R' : true;
     }
     function desResolveShow(d, y) {
         const out = desResolve(desDaysOf(d), y);
-        desYearDays(y).forEach(({ key }) => { if(!out[key] && desResidueOn(d, key, y)) out[key] = { t:'V' }; });
+        desYearDays(y).forEach(({ key }) => { if(out[key]) return; const rv = desResidueOn(d, key, y); if(rv) out[key] = { t: rv === 'R' ? 'VR' : 'V' }; });
         return out;
     }
     function desCellHtml0(info, mine) {
         if(!info) return mine ? '<div class="cell empty des-mine">+</div>' : '<div class="cell empty">-</div>';
         const box = t => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">${t}</div>`;
-        if(info.t === 'V') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1}, già nei turni">${box('FERIE<br>RES. ' + (desYear - 1))}</div>`;
+        if(info.t === 'V') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1}, già nei turni">${box('FERIE<br>RESIDUE')}</div>`;
+        if(info.t === 'VR') return `<div class="cell t-R" title="Riposo dentro le ferie residue del ${desYear - 1}, già nei turni">${box('RIPOSO<span class="des-auto">ferie residue</span>')}</div>`;
         if(info.t === 'F') return `<div class="cell spec-cong">${box('FERIE')}</div>`;
         if(info.t === 'R') return `<div class="cell t-R" title="Quinto giorno di ferie di fila: è un riposo, non scala le ferie">${box(`RIPOSO<span class="des-auto">${info.n}° giorno ferie</span>`)}</div>`;
         return `<div class="cell spec-perm">${box('PERMESSO')}</div>`;
@@ -10230,7 +10233,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                     const idx = +td.dataset.col, r = R.get(idx)[key], nt = N.get(idx)[key], okd = r && O.get(idx)[key];
                     if(r) ass++;
                     const cls = 'c' + (td.classList.contains('me') ? ' me' : '') + (r ? ' ' + r.t : '') + (nt ? ' nt' : '') + (okd ? ' ok' : '');
-                    if(td.className !== cls) { td.className = cls; td.textContent = r ? r.t : ''; td.title = nt || ''; }
+                    if(td.className !== cls) { td.className = cls; if(r && r.t === 'V') td.innerHTML = '<span class="des-fr">FERIE<br>RES.</span>'; else td.textContent = r ? (r.t === 'VR' ? 'R' : r.t) : ''; td.title = nt || (r && r.t === 'V' ? 'Ferie residue' : r && r.t === 'VR' ? 'Riposo (ferie residue)' : ''); }
                 } else if(td.classList.contains('a')) {
                     const cls = 'a' + (ass >= 4 ? ' a3' : ass >= 3 ? ' a2' : ass ? ' a1' : '');
                     if(td.className !== cls) td.className = cls;
@@ -10262,7 +10265,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
                 const isToday = y === today.getFullYear() && m === today.getMonth() && d === today.getDate();
                 if(r) { if(r.t === 'F') mf++; else if(r.t === 'P') mp++; }   // le residue (V) non contano qui
                 const cls = ['yg-d', r ? r.t : '', r && oks[key] ? 'ok' : '', (wd === 0 || wd === 6 || hol) && !r ? 'red' : '', hol ? 'hol' : '', isToday ? 'today' : '', mine ? '' : 'ro'].filter(Boolean).join(' ');
-                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? 'Ferie' : r.t === 'P' ? 'Permesso' : r.t === 'V' ? 'Ferie residue del ' + (y - 1) + ' (già nei turni)' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
+                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? 'Ferie' : r.t === 'P' ? 'Permesso' : r.t === 'V' ? 'Ferie residue del ' + (y - 1) + ' (già nei turni)' : r.t === 'VR' ? 'Riposo (ferie residue)' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
                 const nt = notes[key];
                 cells += `<button class="${cls}"${tip || nt ? ` title="${esc([tip, nt].filter(Boolean).join(' · '))}"` : ''}${mine ? ` data-key="${key}"` : ''} onclick="desCellTap('${key}',${who.idx})">${d}${r ? `<small>${r.t === 'F' ? 'FER' : r.t === 'P' ? 'PERM' : r.t === 'V' ? 'RES' : 'RIP'}</small>` : ''}${nt ? '<span class="des-dot"></span>' : ''}</button>`;
             }
