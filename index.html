@@ -714,8 +714,11 @@
         .spl-chip b { width:8px; height:8px; border-radius:50%; background:#ff3355; box-shadow:0 0 10px #ff3355; animation:splBlink 1s steps(2) infinite; }
         @keyframes splBlink { 50%{ opacity:.25; } }
         #loader #splash-brand { flex:1; align-items:stretch; justify-content:center; }
-        .spl-ecg { position:absolute; left:-24px; top:50%; height:180px; width:calc(100% + 48px); transform:translateY(-50%); pointer-events:none; }
-        .spl-ecg path { fill:none; stroke:#fff; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; stroke-dasharray:1400; stroke-dashoffset:1400; opacity:.7; animation:splEcg 2.2s linear infinite; filter:drop-shadow(0 0 6px #ff6b81) drop-shadow(0 0 14px #ff2443); }
+        .spl-ecg { position:relative; display:block; flex:none; margin:14px 0 0 -24px; height:96px; width:calc(100% + 48px); pointer-events:none; overflow:visible; contain:strict; }   /* ECG sotto il nome, non più dietro: niente ridisegno del testo a ogni fotogramma */
+        .spl-ecg path { fill:none; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; stroke-dasharray:1400; stroke-dashoffset:1400; animation:splEcg 2.2s linear infinite; }   /* niente filter:drop-shadow animato (era la causa degli scatti da PC) */
+        .spl-ecg .g { stroke:#ff2443; stroke-width:9; opacity:.35; }
+        .spl-ecg .l { stroke:#fff; stroke-width:2.5; opacity:.9; }
+        @media (prefers-reduced-motion:reduce) { .spl-ecg path { animation:none; stroke-dashoffset:0; } }
         @keyframes splEcg { to{ stroke-dashoffset:-1400; } }
         .spl-hello { position:relative; font-size:15px; font-weight:800; letter-spacing:.26em; text-transform:uppercase; color:#ffb3c0; }
         .spl-name { position:relative; display:block; margin:4px 0 0; font-family:'Anton','Plus Jakarta Sans',sans-serif; font-weight:400; font-size:clamp(58px, 18vw, 160px); line-height:.92; text-transform:uppercase; color:#fff;
@@ -727,7 +730,7 @@
         .spl-tag span + span { background:#ffd400; color:#111; }
         #loader #manual-upload { position:relative; z-index:1; margin:auto 0; text-align:center; }
         #loader #manual-upload p { color:#fff !important; }
-        @media (min-width:900px) { #loader { padding:44px 64px; } .spl-ecg { left:-64px; width:calc(100% + 128px); } }
+        @media (min-width:900px) { #loader { padding:44px 64px; } .spl-ecg { margin-left:-64px; width:calc(100% + 128px); height:120px; } }
 
         /* MODALI */
         #shift-modal,#dinner-modal,#options-modal,#notif-center-modal,#wheel-modal {
@@ -4051,7 +4054,7 @@ body:not(.cal-compact) #main-table .rep-bar-seg, body:not(.cal-compact) #cell-pr
 .graziella-icon { top: 1px; right: 1px; width: 17px; height: 17px; border-width: 1px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .as-veh { display: none !important; }
 @media (max-width: 700px) {
-    #esempio-handle { display: none !important; }   /* 29/11: la freccia blu delle Richieste resta anche sul telefono (Mat) */
+    /* 03/12: la linguetta rossa Esempio richieste torna anche sul telefono, sotto la freccia blu (Mat) */
     body:not(.coord-session) #prova-frame span { display: none; }   /* resta il bordo rosso: basta a dire che è la PROVA */
 }
 /* 7 · sfumatura a destra quando ci sono altre colonne da scoprire */
@@ -4589,9 +4592,9 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
     </div>
     <div class="spl-top"><img class="spl-logo" src="icon-118b-512.png" alt="118"><div class="spl-chip"><b></b><span id="splash-clock"></span></div></div>
     <div id="splash-brand">
-        <svg class="spl-ecg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/></svg>
         <div class="spl-hello" id="splash-hello">Centrale operativa 118</div>
         <h1 class="spl-name" id="splash-welcome-title">Turni Infermieri</h1>
+        <svg class="spl-ecg" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true"><path class="g" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/><path class="l" d="M0 100 H180 L200 100 L215 70 L230 100 H300 L320 100 L335 25 L352 168 L370 6 L388 130 L400 100 H560 L575 80 L590 100 H700 L715 100 L730 35 L746 160 L762 12 L778 120 L790 100 H1000"/></svg>
         <div class="spl-tag"><span id="splash-welcome-sub">Centrale 118</span><span>2026</span></div>
     </div>
     <div id="manual-upload">
