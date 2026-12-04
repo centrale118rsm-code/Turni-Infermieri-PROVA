@@ -11,10 +11,11 @@ service cloud.firestore {
 
     // ── Configurazione e turni ───────────────────────────────────────────
     // Documenti ammessi (con o senza il prefisso "prova_" dell'app di prova):
-    // settings, reperibilita, saldi, prefs, push, snapindex, chat, offerte, turni_AAAA-MM, anno_AAAA,
+    // settings, reperibilita, saldi, prefs, push, snapindex, chat, offerte, consumi, automazioni,
+    // automazioni_fatte, turni_AAAA-MM, anno_AAAA,
     // log_AAAA-MM-GG, snap_… (copie automatiche). "zztest_…" solo per le prove tecniche.
     function knownConfigDoc(id) {
-      return id.matches('^(prova_)?(settings|reperibilita|saldi|prefs|push|snapindex|chat|offerte|turni_[0-9]{4}-[0-9]{2}|anno_[0-9]{4}|log_[0-9]{4}-[0-9]{2}-[0-9]{2}|snap_[A-Za-z0-9_-]+)$')
+      return id.matches('^(prova_)?(settings|reperibilita|saldi|prefs|push|snapindex|chat|offerte|consumi|automazioni|automazioni_fatte|turni_[0-9]{4}-[0-9]{2}|anno_[0-9]{4}|log_[0-9]{4}-[0-9]{2}-[0-9]{2}|snap_[A-Za-z0-9_-]+)$')
           || id.matches('^zztest_[A-Za-z0-9_-]+$');
     }
     function isMonth(id) { return id.matches('^(prova_)?turni_[0-9]{4}-[0-9]{2}$'); }
