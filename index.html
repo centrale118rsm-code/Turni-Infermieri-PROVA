@@ -388,6 +388,19 @@
         .td-date small { display: block; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; color: var(--text-sec); margin-top: 2px; }
         .td-date.date-red { color: #dc2626; background: #fef2f2; border-right-color: #fca5a5; }
         .td-date.date-red small { color: #ef4444; }
+        /* 04/12/2026 (Mat): giorno con un evento per tutti (nota "a tutti" con colore): lampeggia */
+        .xl-d.note-ev, #main-table .td-date.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite; color: var(--ev); }
+        @keyframes noteEvBlink { 0%, 100% { background: color-mix(in srgb, var(--ev) 10%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 2px var(--ev); } 50% { background: color-mix(in srgb, var(--ev) 42%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 3px var(--ev); } }
+        .note-ev-tag { display: flex; align-items: center; justify-content: center; gap: 1px; max-width: 100%; margin-top: 2px; font-size: 0.52rem; font-weight: 800; line-height: 1.1; color: #fff; background: var(--ev); border-radius: 5px; padding: 1px 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
+        .note-ev-tag .material-icons-round { font-size: 10px; flex: 0 0 auto; }
+        @media (prefers-reduced-motion: reduce) { #main-table .td-date.note-ev { animation: none; background: color-mix(in srgb, var(--ev) 30%, var(--bg-card, #fff)); } }
+        .note-evc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+        .note-evc button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-card, #fff); color: var(--text-main); font: 700 13px 'Plus Jakarta Sans', sans-serif; text-transform: capitalize; cursor: pointer; }
+        .note-evc button span { width: 14px; height: 14px; border-radius: 50%; background: var(--ev); }
+        .note-evc button.on { border-color: var(--ev); background: color-mix(in srgb, var(--ev) 16%, var(--bg-card, #fff)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ev) 35%, transparent); }
+        .dst-ev { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ev) 14%, var(--bg-card, #fff)); border: 1.5px solid var(--ev); }
+        .dst-ev > .material-icons-round { color: var(--ev); }
+        .dst-ev b { display: block; font-size: 15px; } .dst-ev small { color: var(--text-sec); font-size: 12px; }
         .day-staff-counts { display:flex; justify-content:center; gap:2px; margin-top:3px; }
         .td-date .holiday-name { margin-left: auto; margin-right: auto; }
         .day-staff-counts span { font-size:0.46rem; font-weight:800; line-height:1.3; padding:1px 3px; border-radius:4px; display:flex; align-items:center; gap:2px; }
@@ -4392,7 +4405,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 .ch-notes { flex:1; min-height:0; overflow:auto; padding:6px 14px 14px; }   /* note dei giorni dentro la Chat (03/12) */
 /* ═══ 04/12/2026 (Mat): tasto Chat/Note diviso in diagonale e sezione Note ═══ */
 #bnav .bn-chat .bn-cn { display:flex; align-items:center; height:24px; }
-#bnav .bn-chat .bn-cn .material-icons-round { font-size:17px; } #bnav .bn-chat .bn-cn .material-icons-round + .material-icons-round { font-size:15px; margin-left:-3px; margin-top:8px; }
+#bnav .bn-chat .bn-cn .material-icons-round { font-size:17px; } #bnav .bn-chat .bn-cn .material-icons-round + .material-icons-round { font-size:16px; margin-left:7px; }   /* 04/12 (Mat): icone staccate */
 #cn-pick { display:none; position:fixed; inset:0; z-index:6250; background:rgba(8,13,24,.5); backdrop-filter:blur(4px); align-items:flex-end; justify-content:center; padding:16px 14px calc(var(--bnav-h, 64px) + 14px); opacity:0; transition:opacity .2s; }
 #cn-pick.open { opacity:1; }
 @media (min-width:701px) { #cn-pick { align-items:center; padding:16px; } }
@@ -13884,6 +13897,16 @@ body.dark-mode #xl-view { background: #fff; }
     const NOTE_PREFS = { M: { label: 'Mattina', bg: '#dbeafe', fg: '#1e40af' }, P: { label: 'Pomeriggio', bg: '#ffedd5', fg: '#9a3412' }, N: { label: 'Notte', bg: '#1e293b', fg: '#f8fafc' }, R: { label: 'Riposo', bg: '#dcfce7', fg: '#166534' } };
     const NOTE_STATUS = { nuova: 'Inviata', vista: 'Vista dal coordinatore', fatta: 'Gestita dal coordinatore' };
     let opNotes = {}, opNotesVer = 0, noteIdxCache = null, noteEditCtx = null, edNotesOpen = false, edNotesAll = false;
+    // 04/12/2026 (Mat): nota "a tutti" con un giorno che fa lampeggiare quel giorno nel calendario
+    // (es. "Cena di Natale" il 17 dicembre). Campo hl = colore scelto ('' = non lampeggia).
+    const NOTE_EV_COLORS = { rosso: '#dc2626', arancio: '#f97316', verde: '#16a34a', viola: '#9333ea', blu: '#2563eb' };
+    function noteEventsOn(iso) { if(!iso || !opNotesVer) return []; return noteList().filter(n => n.hl && NOTE_EV_COLORS[n.hl] && noteTo(n) === 'ALL' && n.date === iso); }
+    function noteEvDateAttrs(iso) {
+        const ev = noteEventsOn(iso); if(!ev.length) return null;
+        const t = ev.map(n => n.text || '').filter(Boolean);
+        return { cls: ' note-ev', style: ` style="--ev:${NOTE_EV_COLORS[ev[0].hl]}"`, title: t.join(' · '), tag: `<span class="note-ev-tag"><span class="material-icons-round">celebration</span>${esc((t[0] || '').slice(0, 40))}</span>` };
+    }
+    function noteSetEv(k) { vibrate(); const c = noteEditCtx; if(!c) return; c.hl = c.hl === k ? '' : k; document.querySelectorAll('#note-modal .note-evc button').forEach(b => b.classList.toggle('on', b.dataset.c === c.hl)); }
     function noteIsCoord() { return !!isCoordinator || isCoordLoggedIn(); }
     function noteTo(n) { return (n && n.to) || 'COORD'; }
     function noteMeDriver() { return myCalDriver(); }
@@ -13988,7 +14011,7 @@ body.dark-mode #xl-view { background: #fff; }
         if(!asCoord && prefOwner() === 'OSPITE') { ccToast('Per scrivere una nota scegli prima chi sei.', true); return; }
         const t0 = n ? noteTo(n) : (asCoord ? 'ALL' : 'COORD');
         noteEditCtx = { iso: n ? n.date || '' : (iso || ''), id: n ? n.id : null, pref: n ? n.pref || '' : '', asCoord,
-            kind: t0 === 'COORD' ? 'COORD' : (t0 === 'ALL' ? 'ALL' : 'ONE'), who: t0 !== 'COORD' && t0 !== 'ALL' ? t0 : '', push: n ? !!n.push : true };
+            kind: t0 === 'COORD' ? 'COORD' : (t0 === 'ALL' ? 'ALL' : 'ONE'), who: t0 !== 'COORD' && t0 !== 'ALL' ? t0 : '', push: n ? !!n.push : true, hl: n ? n.hl || '' : '' };
         let el = document.getElementById('note-modal');
         if(!el) {
             el = document.createElement('div'); el.id = 'note-modal'; el.className = 'cc-scope';
@@ -14009,6 +14032,8 @@ body.dark-mode #xl-view { background: #fff; }
                 <label class="note-lbl" for="note-date">Giorno <small>(facoltativo)</small></label><input type="date" id="note-date" class="note-date-in" value="${esc(c.iso)}" onchange="noteEditCtx.iso=this.value">
                 <div id="note-pref-box" style="${c.kind === 'COORD' ? '' : 'display:none'}"><label class="note-lbl">Per questo giorno preferirei <small>(facoltativo)</small></label>
                 <div class="note-prefs">${Object.keys(NOTE_PREFS).map(k => `<button data-p="${k}" class="${c.pref === k ? 'on' : ''}" onclick="noteSetPref('${k}')">${NOTE_PREFS[k].label}</button>`).join('')}</div></div>
+                <div id="note-ev-box" class="note-ev-box" style="${c.kind === 'ALL' ? '' : 'display:none'}"><label class="note-lbl">Fai lampeggiare il giorno sul calendario <small>(facoltativo, serve il giorno)</small></label>
+                <div class="note-evc">${Object.keys(NOTE_EV_COLORS).map(k => `<button data-c="${k}" class="${c.hl === k ? 'on' : ''}" style="--ev:${NOTE_EV_COLORS[k]}" onclick="noteSetEv('${k}')" title="${k}"><span></span>${k}</button>`).join('')}</div></div>
                 <label class="note-lbl" for="note-text">Messaggio</label>
                 <textarea id="note-text" maxlength="500" rows="4">${esc(n ? n.text : '')}</textarea>
                 <label class="note-push" id="note-push-box"><input type="checkbox" id="note-push" ${c.push ? 'checked' : ''} onchange="noteEditCtx.push=this.checked;noteEdPriv()"><span class="material-icons-round">notifications_active</span><span><b>Invia notifica sul telefono</b><small id="note-push-t"></small></span></label>
@@ -14038,6 +14063,7 @@ body.dark-mode #xl-view { background: #fff; }
         document.querySelectorAll('#note-modal .note-kinds button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
         document.getElementById('note-who').style.display = k === 'ONE' ? '' : 'none';
         document.getElementById('note-pref-box').style.display = k === 'COORD' ? '' : 'none';
+        const evb = document.getElementById('note-ev-box'); if(evb) evb.style.display = k === 'ALL' ? '' : 'none';
         noteEdPriv();
     }
     function noteSetPref(k) { vibrate(); if(!noteEditCtx) return; noteEditCtx.pref = noteEditCtx.pref === k ? '' : k; document.querySelectorAll('#note-modal .note-prefs button[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === noteEditCtx.pref)); }
@@ -14048,11 +14074,12 @@ body.dark-mode #xl-view { background: #fff; }
         const pref = c.kind === 'COORD' ? c.pref || '' : '';
         if(!text && !pref) { ccToast('Scrivi il messaggio' + (c.kind === 'COORD' ? ' o scegli una preferenza.' : '.'), true); return; }
         if(c.kind === 'ONE' && !c.who) { ccToast('Scegli il collega a cui mandarla.', true); return; }
+        if(c.kind === 'ALL' && c.hl && !c.iso) { ccToast('Per farla lampeggiare scegli il giorno.', true); return; }
         vibrate();
         const now = new Date().toISOString(), old = c.id ? opNotes[c.id] : null, me = noteMeDriver();
         const id = c.id || ('n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
         // una nota cambiata torna "nuova": chi la riceve deve rileggerla
-        const val = { author: c.asCoord ? 'COORD' : (me ? me.originalName : prefOwner()), to: c.kind === 'ONE' ? c.who : c.kind, date: c.iso || '', text, pref, status: 'nuova', createdAt: old ? old.createdAt : now, updatedAt: now, push: c.kind !== 'COORD' && !!c.push };
+        const val = { author: c.asCoord ? 'COORD' : (me ? me.originalName : prefOwner()), to: c.kind === 'ONE' ? c.who : c.kind, date: c.iso || '', text, pref, status: 'nuova', createdAt: old ? old.createdAt : now, updatedAt: now, push: c.kind !== 'COORD' && !!c.push, hl: c.kind === 'ALL' && c.iso ? c.hl || '' : '' };
         if(c.asCoord) val.authorName = (userIdentity && userIdentity !== 'Ospite') ? userIdentity : (coordinatorName || '');
         noteCloseEditor();
         if(noteWrite(id, val)) ccToast(old ? 'Nota aggiornata' : 'Nota inviata a ' + noteToName(val));
@@ -19596,7 +19623,9 @@ body.dark-mode #xl-view { background: #fff; }
         const pClass = countP === 3 ? 'dsc-p dsc-alert-3' : 'dsc-p';
         const chk = coordEditModeActive ? dayChecks().rows[i] : null;
         if(chk && chk.day.length) dateClass += ' chk-warn';
-        let html = `<td class="${dateClass}"${coordEditModeActive ? '' : ` onclick="event.stopPropagation();dayStaffOpen(${i})"`}${chk && chk.day.length ? ` title="${esc(chk.day.join(' \u00b7 '))}"` : ''}>${dNum}<small>${dayWeek}</small>${holidayName?`<div class="holiday-name">${String(holidayName).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase())}</div>`:""}<div class="day-staff-counts"><span class="${mClass}" title="Operatori mattina">M<b>${countM}</b></span><span class="${pClass}" title="Operatori pomeriggio">P<b>${countP}</b></span>${nightBadge}</div></td>`;
+        const nev = typeof noteEvDateAttrs === 'function' ? noteEvDateAttrs(ymd(dateObj)) : null;   // 04/12: evento per tutti, il giorno lampeggia
+        if(nev) dateClass += nev.cls;
+        let html = `<td class="${dateClass}"${nev ? nev.style : ''}${coordEditModeActive ? '' : ` onclick="event.stopPropagation();dayStaffOpen(${i})"`}${chk && chk.day.length ? ` title="${esc(chk.day.join(' \u00b7 '))}"` : nev ? ` title="${esc(nev.title)}"` : ''}>${dNum}<small>${dayWeek}</small>${nev ? nev.tag : ''}${holidayName?`<div class="holiday-name">${String(holidayName).toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase())}</div>`:""}<div class="day-staff-counts"><span class="${mClass}" title="Operatori mattina">M<b>${countM}</b></span><span class="${pClass}" title="Operatori pomeriggio">P<b>${countP}</b></span>${nightBadge}</div></td>`;
 
         let prevRow = finalData[i-1];
         const isoDate = ymd(dateObj); fmtDateCtx = isoDate;
@@ -20872,8 +20901,9 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         drivers.filter(d => !d.hidden && !d.test).forEach(d => { const c = workCode(dd.rowIdx, d.idx), n = d.name.toUpperCase(); if(c === 'M' || c === 'm' || c === 'M+N') by.M.push(n); if(c === 'P' || c === 'p') by.P.push(n); if(c === 'N' || c === 'M+N') by.N.push(n); });
         const cap = n => n.toLowerCase().replace(/(^|[\s'])\S/g, c => c.toUpperCase());
         const rows = [['M', 'Mattina'], ['P', 'Pomeriggio'], ['N', 'Notte']].map(([k, l]) => `<div class="mo-row mo-${k}"><b>${l}</b><span>${by[k].length ? by[k].map(n => n === me ? `<em>${esc(cap(n))}</em>` : esc(cap(n))).join(', ') : '<i>nessuno</i>'}</span></div>`).join('');
+        const evs = (typeof noteEventsOn === 'function' ? noteEventsOn(ymd(dd.date)) : []).map(n => `<div class="dst-ev" style="--ev:${NOTE_EV_COLORS[n.hl]}"><span class="material-icons-round">celebration</span><span><b>${esc(n.text || '')}</b><small>${esc(noteName(n))}</small></span></div>`).join('');   // 04/12: eventi per tutti
         m.innerHTML = `<div class="dst-box me-card me-oggi" onclick="event.stopPropagation()"><h4><span class="material-icons-round">groups</span>In turno<button type="button" class="dst-x" onclick="dayStaffClose()" aria-label="Chiudi"><span class="material-icons-round">close</span></button></h4>
-            <small class="mo-day">${esc(dd.date.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' }))}</small>${rows}</div>`;
+            <small class="mo-day">${esc(dd.date.toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' }))}</small>${evs}${rows}</div>`;
         m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10);
     }
     function dayStaffClose() { const m = document.getElementById('dst-modal'); if(!m) return; m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 200); }
@@ -21148,10 +21178,6 @@ function chatListHtml() {
         <div class="ch-rc"><div class="ch-r1"><b>${esc(chatTitle(c))}</b><small class="${n ? 'new' : ''}">${esc(chatWhen(last ? last.at : c.at))}</small></div>
         <div class="ch-r2"><span>${last ? (chatIsMe(last.a) ? '<span class="material-icons-round ch-tick">done_all</span>' : chatIsGroup(c) ? esc(chatName(last.a).split(' ')[0]) + ': ' : '') + esc(last.t) : '<i>nessun messaggio</i>'}</span>${n ? `<em>${n}</em>` : ''}</div></div></div>`;
     return chatHead('Chat', 'Con un collega o con un gruppo, come su WhatsApp', false) + `<div class="ch-scroll">
-        <div class="ch-pins">
-            <div class="ch-row pin" onclick="chatOpen('${esc(selfId)}')"><span class="ch-av self"><span class="material-icons-round">edit_note</span></span>
-                <div class="ch-rc"><div class="ch-r1"><b>I miei appunti</b></div><div class="ch-r2"><span>${selfLast ? esc(selfLast.t) : 'Messaggi a te stesso, li vedi solo tu'}</span></div></div></div>
-        </div>
         ${convs.length ? `<div class="ch-sec">Conversazioni</div>` + convs.map(x => row(x.c, x.last, x.n)).join('') : `<div class="ch-empty small"><span class="material-icons-round">chat_bubble_outline</span>Ancora nessuna conversazione.<small>Tocca “Nuova chat”: scegli una persona, oppure più persone e dai un nome al gruppo.</small></div>`}
         ${chatReady ? '' : '<div class="ch-load">Collegamento…</div>'}
     </div>
@@ -23542,7 +23568,8 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
                 const row = finalData[i]; if(!row) continue;
                 const y = shiftRowYear(i), mi = MONTH_MAP[row[0].v], dn = parseInt(row[1].v), dt = new Date(y, mi, dn), wd = dt.getDay(), iso = ymd(dt);
                 const hol = HOLIDAYS[`${mi}-${dn}`], red = wd === 0 || wd === 6 || hol;
-                const dcell = `<td class="xl-d${red ? ' xl-red' : ''}${hol ? ' xl-hol' : ''}"${hol ? ` title="${esc(hol)}"` : ''}><b>${dn}</b> <span>${XL_WD[wd]}</span></td>`;
+                const nev = typeof noteEvDateAttrs === 'function' ? noteEvDateAttrs(iso) : null;   // 04/12: evento per tutti, lampeggia
+                const dcell = `<td class="xl-d${red ? ' xl-red' : ''}${hol ? ' xl-hol' : ''}${nev ? ' note-ev' : ''}"${nev ? nev.style + ` title="${esc(nev.title)}"` : hol ? ` title="${esc(hol)}"` : ''}><b>${dn}</b> <span>${XL_WD[wd]}</span>${nev ? nev.tag : ''}</td>`;
                 const tit = R.tit[iso] || '';
                 h += `<tr class="${iso === today ? 'xl-today' : ''}${wd === 0 ? ' xl-sun' : ''}" data-iso="${iso}">${dcell}${act.map((d, k) => { const c = xlCell(row[d.idx]);
                     return `<td class="xl-c ${c.cls}${me && d.idx === me.idx ? ' xl-me' : ''}" style="--pc:${col(d, k)}${c.bg ? ';--ab:' + c.bg : ''}">${esc(c.t)}</td>`; }).join('')}${dcell.replace('class="xl-d', 'class="xl-d xl-d2')}<td class="xl-rep">${tit ? esc(repDisplayName(tit)) : ''}</td></tr>`;
