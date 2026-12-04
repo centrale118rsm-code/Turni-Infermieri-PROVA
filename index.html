@@ -639,6 +639,7 @@
         body.dark-mode tr.today td { background: #3b1406 !important; border-color: #ea580c !important; }
 
         /* LOADER */
+        #loader.quick { opacity:0 !important; pointer-events:none; }   /* riapertura veloce: niente benvenuto (04/12/2026) */
         #loader {
             position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
             flex-direction:column; text-align:center; padding:20px;
@@ -4390,11 +4391,19 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 .ch-msg.sel { outline-color:var(--primary); }
 .ch-notes { flex:1; min-height:0; overflow:auto; padding:6px 14px 14px; }   /* note dei giorni dentro la Chat (03/12) */
 /* ═══ 04/12/2026 (Mat): tasto Chat/Note diviso in diagonale e sezione Note ═══ */
-#bnav .bn-split { position:relative; padding:0; overflow:hidden; background:linear-gradient(to bottom right, transparent calc(50% - .75px), rgba(203,213,225,.55) calc(50% - .75px), rgba(203,213,225,.55) calc(50% + .75px), transparent calc(50% + .75px)); }
-#bnav .bn-split .bs-a, #bnav .bn-split .bs-b { position:absolute; display:flex; flex-direction:column; align-items:center; gap:0; font-size:9.5px; line-height:1.05; pointer-events:none; }
-#bnav .bn-split .bs-a { left:9%; top:2px; } #bnav .bn-split .bs-b { right:9%; bottom:2px; }
-#bnav .bn-split .material-icons-round { font-size:18px; }
-#bnav .bn-split .ch-badge { top:1px; left:auto; right:3px; margin:0; }
+#bnav .bn-chat .bn-cn { display:flex; align-items:center; height:24px; }
+#bnav .bn-chat .bn-cn .material-icons-round { font-size:17px; } #bnav .bn-chat .bn-cn .material-icons-round + .material-icons-round { font-size:15px; margin-left:-3px; margin-top:8px; }
+#cn-pick { display:none; position:fixed; inset:0; z-index:6250; background:rgba(8,13,24,.5); backdrop-filter:blur(4px); align-items:flex-end; justify-content:center; padding:16px 14px calc(var(--bnav-h, 64px) + 14px); opacity:0; transition:opacity .2s; }
+#cn-pick.open { opacity:1; }
+@media (min-width:701px) { #cn-pick { align-items:center; padding:16px; } }
+.cn-box { display:grid; grid-template-columns:1fr 1fr; gap:12px; width:min(520px,100%); transform:translateY(16px); transition:transform .2s; }
+#cn-pick.open .cn-box { transform:none; }
+.cn-tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:180px; border:none; border-radius:22px; color:#fff; cursor:pointer; font-family:'Plus Jakarta Sans',sans-serif; box-shadow:0 14px 30px -12px rgba(0,0,0,.45); }
+.cn-tile.chat { background:linear-gradient(145deg,#2563eb,#7c3aed); } .cn-tile.note { background:linear-gradient(145deg,#f59e0b,#ea580c); }
+.cn-tile:active { transform:scale(.97); }
+.cn-tile .material-icons-round { font-size:64px; }
+.cn-tile b { font-size:1.35rem; font-weight:900; } .cn-tile small { font-size:.8rem; font-weight:600; opacity:.9; padding:0 8px; text-align:center; }
+.cn-tile em { position:absolute; top:10px; right:12px; min-width:24px; height:24px; padding:0 7px; box-sizing:border-box; border-radius:12px; background:#fff; color:#0f172a; font:900 .8rem/24px 'Plus Jakarta Sans',sans-serif; font-style:normal; }
 .nt-badge { display:none; position:absolute; bottom:2px; left:3px; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#f59e0b; color:#fff; font:800 10px/17px 'Plus Jakarta Sans',sans-serif; text-align:center; border:2px solid #0b2257; }
 .nt-badge.visible { display:block; }
 .hdr-notes { position:relative; } .hdr-notes .nt-badge { top:-4px; bottom:auto; left:auto; right:-4px; border-color:var(--bg-card); }
@@ -4950,6 +4959,16 @@ body.dark-mode #xl-view { background: #fff; }
 </div>
 
 <div id="loader">
+<script>
+// 04/12/2026 (Mat): se l'app si riapre da sola poco dopo (il telefono l'ha ricaricata tornando
+// dall'altra app o dopo un po' in secondo piano) niente schermata di benvenuto: si torna subito ai turni.
+(function() { const k = 'app_alive_' + location.pathname.replace(/index\.html$/, '');
+    try { const t = +localStorage.getItem(k) || 0; if(Date.now() - t < 20 * 60000) document.getElementById('loader').classList.add('quick'); } catch(e) {}
+    const mark = () => { try { localStorage.setItem(k, String(Date.now())); } catch(e) {} };
+    setInterval(() => { if(document.visibilityState === 'visible') mark(); }, 30000);
+    document.addEventListener('visibilitychange', mark); addEventListener('pagehide', mark); setTimeout(mark, 4000);
+})();
+</script>
     <div id="auto-loader">
         <div class="spinner"></div>
         <h3 style="color:var(--text-main);margin:0;font-size:1.1rem;font-weight:800">Inizializzazione...</h3>
@@ -21290,9 +21309,9 @@ function chatBadges() {
 (function chatInstall() {
     const bme = document.querySelector('#bnav button[data-k="me"]');
     if(bme && !document.querySelector('#bnav button[data-k="chat"]')) {
-        const b = document.createElement('button'); b.dataset.k = 'chat'; b.className = 'bn-chat bn-split'; b.setAttribute('aria-label', 'Chat e note');
-        b.setAttribute('onclick', 'event.stopPropagation();chatSplitTap(event, this)');
-        b.innerHTML = '<span class="bs-a"><span class="material-icons-round">forum</span>Chat</span><span class="bs-b"><span class="material-icons-round">sticky_note_2</span>Note</span><i class="ch-badge"></i><i class="nt-badge"></i>';
+        const b = document.createElement('button'); b.dataset.k = 'chat'; b.className = 'bn-chat'; b.setAttribute('aria-label', 'Chat e note');
+        b.setAttribute('onclick', 'event.stopPropagation();openChatNotePick()');
+        b.innerHTML = '<span class="bn-cn"><span class="material-icons-round">forum</span><span class="material-icons-round">sticky_note_2</span></span>Chat · Note<i class="ch-badge"></i><i class="nt-badge"></i>';
         bme.insertAdjacentElement('afterend', b);
     }
     const hme = Array.from(document.querySelectorAll('.app-actions .hdr-btn')).find(x => /openMyPage/.test(x.getAttribute('onclick') || ''));
@@ -21310,13 +21329,24 @@ function chatBadges() {
     const t = setInterval(() => { if(typeof fbReady !== 'undefined' && fbReady && !SERVER_MODE) { clearInterval(t); listenChat(); } }, 1500);
     setTimeout(() => clearInterval(t), 120000);
 })();
-// tocco sul tasto diviso: sopra la diagonale la Chat, sotto le Note
-function chatSplitTap(e, el) {
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / (r.width || 1), y = (e.clientY - r.top) / (r.height || 1);
-    if(!e.clientX && !e.clientY) { openChat(); return; }   // tastiera: la chat
-    if(x + y < 1) openChat(); else openNotes();
+// 04/12/2026 (Mat): il tasto Chat · Note apre due riquadri grandi, Chat a sinistra e Note a destra
+function openChatNotePick() {
+    vibrate();
+    let m = document.getElementById('cn-pick');
+    if(!m) {
+        m = document.createElement('div'); m.id = 'cn-pick'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Chat o note');
+        m.onclick = e => { if(e.target === m) closeChatNotePick(); };
+        document.body.appendChild(m);
+        try { BACK_BUTTON_CLOSERS['cn-pick'] = () => closeChatNotePick(); new MutationObserver(syncModalHistoryState).observe(m, { attributes: true, attributeFilter: ['class'] }); } catch(e) {}
+    }
+    const c = chatUnreadTotal(), k = chatNotesUnread();
+    m.innerHTML = `<div class="cn-box" onclick="event.stopPropagation()">
+        <button class="cn-tile chat" onclick="closeChatNotePick();openChat()"><span class="material-icons-round">forum</span><b>Chat</b><small>Con un collega o un gruppo</small>${c ? `<em>${c > 99 ? '99+' : c}</em>` : ''}</button>
+        <button class="cn-tile note" onclick="closeChatNotePick();openNotes()"><span class="material-icons-round">sticky_note_2</span><b>Note</b><small>Promemoria sui giorni</small>${k ? `<em>${k > 99 ? '99+' : k}</em>` : ''}</button>
+    </div>`;
+    m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10);
 }
+function closeChatNotePick() { const m = document.getElementById('cn-pick'); if(!m) return; m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 200); }
 </script>
 <script>
 // ═══ MI OFFRO: FASCE DI REPERIBILITÀ QUANDO SONO LIBERO (29/11/2026, richiesta di Mat) ═══
