@@ -3845,6 +3845,11 @@ body.dark-mode { --wk-gap-a: #1e3a8a; --wk-gap-b: #3b82f6; }
     #bnav button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: none; color: #cbd5e1; font: 700 10.5px 'Plus Jakarta Sans', sans-serif; padding: 4px 0; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     #bnav button .material-icons-round { font-size: 24px; }
     #bnav button:active { background: rgba(255,255,255,.14); color: #fff; }
+    /* 04/12/2026 (Mat): Oggi = pallino tondo "Mostra oggi" subito a sinistra del Menu */
+    #bnav .bn-today { flex: 0 0 auto; padding: 0 6px; }
+    #bnav .bn-today:active { background: none; }
+    #bnav .bn-dot { display: flex; align-items: center; justify-content: center; text-align: center; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(145deg, #f43f5e, #be123c); color: #fff; font: 900 9.5px/1.08 'Plus Jakarta Sans', sans-serif; letter-spacing: .02em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(225,29,72,.45), inset 0 0 0 2px rgba(255,255,255,.25); transition: transform .12s; }
+    #bnav .bn-today:active .bn-dot { transform: scale(.92); }
     #bnav .bn-inf { font: 900 15px/24px 'Plus Jakarta Sans', sans-serif; height: 24px; color: #fff; }
     html.acct-ro #bnav .bn-menu, html.acct-fam #bnav .bn-col { display: none; }
     /* la barra in alto sparisce: resta solo la striscia dei turni di adesso (28/11/2026).
@@ -5763,9 +5768,9 @@ body.dark-mode #xl-view { background: #fff; }
      In alto resta solo la striscia dei turni di adesso (la barra col titolo sparisce,
      tranne per il coordinatore che lì ha Esci e Modifica turni). -->
 <nav id="bnav" aria-label="Navigazione">
-    <button onclick="vibrate();scrollToToday()"><span class="material-icons-round">today</span>Oggi</button>
     <button data-k="notif" class="bn-notif" onclick="openNotifCenter()"><span class="material-icons-round">notifications</span>Avvisi<i id="bnav-notif-badge"></i></button>
     <button data-k="me" onclick="event.stopPropagation();openMyPage()"><span class="material-icons-round">person</span>Mia pagina</button>
+    <button class="bn-today" onclick="vibrate();scrollToToday()" aria-label="Mostra oggi"><span class="bn-dot">Mostra<br>oggi</span></button>
     <button data-k="menu" class="bn-menu" onclick="event.stopPropagation();toggleMenu()"><span class="material-icons-round">menu</span>Menu</button>
 </nav>
 
@@ -21408,13 +21413,13 @@ function chatBadges() {
     document.querySelectorAll('.nt-badge').forEach(b => { b.textContent = k > 99 ? '99+' : k; b.classList.toggle('visible', k > 0); });
 }
 (function chatInstall() {
-    // 04/12/2026 (Mat): Mia pagina sta a destra, vicino al Menu; Chat · Note subito dopo Oggi
-    const bme = document.querySelector('#bnav button:first-child');
+    // 04/12/2026 (Mat): Chat · Note per primo; Mostra oggi (pallino) e Menu a destra
+    const bme = document.getElementById('bnav');
     if(bme && !document.querySelector('#bnav button[data-k="chat"]')) {
         const b = document.createElement('button'); b.dataset.k = 'chat'; b.className = 'bn-chat'; b.setAttribute('aria-label', 'Chat e note');
         b.setAttribute('onclick', 'event.stopPropagation();openChatNotePick()');
         b.innerHTML = '<span class="bn-cn"><span class="material-icons-round">forum</span><span class="material-icons-round">sticky_note_2</span></span>Chat · Note<i class="ch-badge"></i><i class="nt-badge"></i>';
-        bme.insertAdjacentElement('afterend', b);
+        bme.insertAdjacentElement('afterbegin', b);
     }
     const hme = Array.from(document.querySelectorAll('.app-actions .hdr-btn')).find(x => /scrollToToday/.test(x.getAttribute('onclick') || ''));
     if(hme && !document.getElementById('hdr-chat')) {
