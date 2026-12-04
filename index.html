@@ -4406,6 +4406,7 @@ html.acct-ro #bnav .bn-chat, html.acct-fam #bnav .bn-chat, html.acct-ro .hdr-cha
 .cn-tile em { position:absolute; top:10px; right:12px; min-width:24px; height:24px; padding:0 7px; box-sizing:border-box; border-radius:12px; background:#fff; color:#0f172a; font:900 .8rem/24px 'Plus Jakarta Sans',sans-serif; font-style:normal; }
 .nt-badge { display:none; position:absolute; bottom:2px; left:3px; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#f59e0b; color:#fff; font:800 10px/17px 'Plus Jakarta Sans',sans-serif; text-align:center; border:2px solid #0b2257; }
 .nt-badge.visible { display:block; }
+.bn-chat .nt-badge { top:2px; bottom:auto; left:auto; right:50%; margin-right:5px; }   /* 04/12: in alto, non copre la scritta */
 .hdr-notes { position:relative; } .hdr-notes .nt-badge { top:-4px; bottom:auto; left:auto; right:-4px; border-color:var(--bg-card); }
 html.acct-ro .hdr-notes, html.acct-fam .hdr-notes { display:none; }
 .ch-hic.dn { background:rgba(245,158,11,.15); color:#b45309; }
@@ -5716,9 +5717,6 @@ body.dark-mode #xl-view { background: #fff; }
             <button class="hdr-btn" onclick="vibrate();scrollToToday()" title="Vai a oggi">
                 <span class="material-icons-round">today</span><span class="hdr-lbl">Oggi</span>
             </button>
-            <button class="hdr-btn" onclick="event.stopPropagation();openMyPage()" title="La mia pagina">
-                <span class="material-icons-round">person</span><span class="hdr-lbl">Mia pagina</span>
-            </button>
             <button class="hdr-btn driver-filter-btn" onclick="toggleDriverFilterDropdown(event)" title="Filtra operatori">
                 <span class="material-icons-round">groups</span><span class="hdr-lbl">Operatori</span>
                 <span id="driver-filter-badge" class="badge-dot"></span>
@@ -5726,6 +5724,9 @@ body.dark-mode #xl-view { background: #fff; }
             <button class="hdr-btn" onclick="openNotifCenter()" title="Avvisi">
                 <span class="material-icons-round">notifications</span><span class="hdr-lbl">Avvisi</span>
                 <span id="notif-badge" class="badge-dot"></span>
+            </button>
+            <button class="hdr-btn" onclick="event.stopPropagation();openMyPage()" title="La mia pagina">
+                <span class="material-icons-round">person</span><span class="hdr-lbl">Mia pagina</span>
             </button>
             <button class="hdr-btn menu-trigger" id="hdr-menu-btn" onclick="toggleMenu()" title="Menu" aria-haspopup="true">
                 <span class="material-icons-round">menu</span>
@@ -5755,8 +5756,8 @@ body.dark-mode #xl-view { background: #fff; }
      tranne per il coordinatore che lì ha Esci e Modifica turni). -->
 <nav id="bnav" aria-label="Navigazione">
     <button onclick="vibrate();scrollToToday()"><span class="material-icons-round">today</span>Oggi</button>
-    <button data-k="me" onclick="event.stopPropagation();openMyPage()"><span class="material-icons-round">person</span>Mia pagina</button>
     <button data-k="notif" class="bn-notif" onclick="openNotifCenter()"><span class="material-icons-round">notifications</span>Avvisi<i id="bnav-notif-badge"></i></button>
+    <button data-k="me" onclick="event.stopPropagation();openMyPage()"><span class="material-icons-round">person</span>Mia pagina</button>
     <button data-k="menu" class="bn-menu" onclick="event.stopPropagation();toggleMenu()"><span class="material-icons-round">menu</span>Menu</button>
 </nav>
 
@@ -9314,19 +9315,43 @@ body.dark-mode #xl-view { background: #fff; }
                 else if(!v) removed.push({ label: lbl, value: 'era ' + show(o), k, from: o, to: '' });
                 else changed.push({ label: lbl, value: show(o) + ' \u2192 ' + show(v), k, from: o, to: v });
             });
+            // 04/12/2026 (Mat): un solo avviso "I tuoi turni sono cambiati" con TUTTI i giorni in ordine,
+            // e un avviso a parte quando ti viene aggiunta o tolta una reperibilità.
             const push = obj => notifHistory.unshift(Object.assign({ id: Date.now() + Math.random(), ts: Date.now(), read:false, archived:false, date: new Date().toLocaleString(), type:'turno', owner: prefOwner() }, obj));
-            const alerts = [];
-            if(added.length >= 3) {
-                const months = [...new Set(added.map(a => a.label.split(' ').slice(-1)[0]))].join(', ');
-                push({ kind:'nuovi', title:`Nuovi turni pubblicati`, detail:`${added.length} giorni assegnati (${months})`, items: added, text:`<b>Nuovi turni pubblicati</b> \u2014 ${added.length} giorni` });
-                alerts.push(`<b>🆕 Nuovi turni pubblicati</b><br><span style="font-size:0.85rem;color:var(--text-sec)">${added.length} giorni assegnati (${months})</span>`);
-            } else added.forEach(a => { push({ kind:'nuovo', title:'Nuovo turno', detail:`${a.label}: ${a.value}`, text:`<b>🆕 Nuovo turno</b> \u2014 ${a.label}` }); alerts.push(`<b>🆕 Nuovo turno</b> \u2014 ${a.label}<br><span style="font-size:0.85rem;color:var(--text-sec)">${a.value}</span>`); });
-            if(changed.length > 3) {
-                push({ kind:'modifiche', title:'Turni modificati', detail:`${changed.length} giorni cambiati`, items: changed, text:`<b>Turni modificati</b> \u2014 ${changed.length} giorni` });
-                alerts.push(`<b>🔄 ${changed.length} turni modificati</b>`);
-            } else changed.forEach(a => { push({ kind:'modificato', title:'Turno modificato', detail:`${a.label}: ${a.value}`, text:`<b>🔄 Turno modificato</b> \u2014 ${a.label}` }); alerts.push(`<b>🔄 Turno modificato</b> \u2014 ${a.label}<br><span style="font-size:0.85rem;color:var(--text-sec)">${a.value}</span>`); });
-            removed.forEach(a => { push({ kind:'rimosso', title:'Turno rimosso', detail:`${a.label}: ${a.value}`, text:`<b>🗑️ Turno rimosso</b> \u2014 ${a.label}` }); alerts.push(`<b>🗑️ Turno rimosso</b> \u2014 ${a.label}<br><span style="font-size:0.85rem;color:var(--text-sec)">${a.value}</span>`); });
-            if(alerts.length) { saveNotifications(); updateBadge(); showChangeAlert2({ added, changed, removed }, myDriver && myDriver.name); if(document.getElementById('notif-center-modal').classList.contains('open')) renderNotifList(); }
+            const kDate = k => { const [m, d] = k.split('-'); return new Date(SHIFT_YEAR, MONTH_MAP[m] || 0, parseInt(d) || 1); };
+            const WD = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], dayLbl = k => WD[kDate(k).getDay()] + ' ' + formatNotifDateKey(k);
+            const byDate = (a, b) => kDate(a.k) - kDate(b.k);
+            const noRep = v => { const [code, sub] = (v || '').split('|'); const c = isRepStr(code) ? code.substring(0, code.indexOf('/')).trim() : code; return c + (sub ? '|' + sub : ''); };
+            const hasRep = v => isRepStr((v || '').split('|')[0]);
+            // i giorni dove cambia solo la reperibilità non sono "turni cambiati"
+            const sh = { added: [], changed: [], removed: [] }, repAdd = [], repDel = [];
+            added.concat(changed, removed).forEach(a => {
+                const f = noRep(a.from), t = noRep(a.to);
+                if(hasRep(a.to) && !hasRep(a.from)) repAdd.push({ label: dayLbl(a.k), value: 'aggiunta', k: a.k });
+                if(hasRep(a.from) && !hasRep(a.to)) repDel.push({ label: dayLbl(a.k), value: 'tolta', k: a.k });
+                if(f === t) return;
+                const x = { label: dayLbl(a.k), k: a.k, from: f, to: t };
+                if(!f) sh.added.push(Object.assign(x, { value: show(t) + ' (nuovo)' }));
+                else if(!t) sh.removed.push(Object.assign(x, { value: show(f) + ' → tolto' }));
+                else sh.changed.push(Object.assign(x, { value: show(f) + ' → ' + show(t) }));
+            });
+            const all = sh.added.concat(sh.changed, sh.removed).sort(byDate);
+            const alerts = all.length ? [1] : [];
+            if(all.length) {
+                const cnt = [sh.changed.length && `${sh.changed.length} ${sh.changed.length === 1 ? 'modificato' : 'modificati'}`, sh.added.length && `${sh.added.length} ${sh.added.length === 1 ? 'nuovo' : 'nuovi'}`, sh.removed.length && `${sh.removed.length} ${sh.removed.length === 1 ? 'tolto' : 'tolti'}`].filter(Boolean).join(', ');
+                if(sh.added.length >= 3 && !sh.changed.length && !sh.removed.length) {
+                    const months = [...new Set(sh.added.map(a => a.label.split(' ').slice(-1)[0]))].join(', ');
+                    push({ kind:'nuovi', title:'Nuovi turni pubblicati', detail:`${sh.added.length} giorni assegnati (${months})`, items: all, text:`<b>Nuovi turni pubblicati</b> — ${sh.added.length} giorni` });
+                } else push({ kind:'modifiche', title: all.length === 1 ? 'Un tuo turno è cambiato' : 'I tuoi turni sono cambiati', detail:`${all.length === 1 ? '1 giorno' : all.length + ' giorni'}: ${cnt}`, items: all, text:`<b>I tuoi turni sono cambiati</b> — ${cnt}` });
+            }
+            if(repAdd.length || repDel.length) {
+                const items = repAdd.concat(repDel).sort(byDate), one = items.length === 1;
+                const title = repAdd.length && repDel.length ? 'Le tue reperibilità sono cambiate' : repAdd.length ? (one ? 'Ti è stata aggiunta una reperibilità' : `Ti sono state aggiunte ${items.length} reperibilità`) : (one ? 'Ti è stata tolta una reperibilità' : `Ti sono state tolte ${items.length} reperibilità`);
+                push({ kind:'rep', title, detail: one ? items[0].label : items.length + ' giorni', items, text:`<b>${title}</b>` });
+                alerts.push(1);
+                if(!all.length) setTimeout(() => { try { showChangeAlert([`<b>📟 ${esc(title)}</b><br><span style="font-size:0.85rem;color:var(--text-sec)">${items.map(i => esc(i.label + ': ' + i.value)).join('<br>')}</span>`]); } catch(e) {} }, 300);
+            }
+            if(alerts.length) { saveNotifications(); updateBadge(); if(all.length) showChangeAlert2(sh, myDriver && myDriver.name); if(document.getElementById('notif-center-modal').classList.contains('open')) renderNotifList(); }
         }
         localStorage.setItem(snapKey, JSON.stringify(current));
         if(prefs.notifyRep !== false) checkReperibilitaReminder(myDriver);
@@ -9363,7 +9388,16 @@ body.dark-mode #xl-view { background: #fff; }
         const me = prefOwner(); if(me === 'OSPITE') return;
         let ch = false; notifHistory.forEach(n => { if(!n.owner) { n.owner = me; ch = true; } }); if(ch) saveNotifications();
     }
-    function myNotifs() { const me = prefOwner(); return me === 'OSPITE' ? [] : notifHistory.filter(n => n.owner === me); }
+    // 04/12/2026 (Mat): chi non è coordinatore o TESTER vede solo gli avvisi che riguardano lui:
+    // turni cambiati, reperibilità aggiunte/tolte, esito delle sue richieste (ferie, permessi...).
+    function notifIsStaff() { return !!(typeof isCoordinator !== 'undefined' && isCoordinator) || (typeof isTester === 'function' && isTester()); }
+    function notifIsPersonal(n) {
+        const k = notifKind(n);
+        if(['nuovi', 'nuovo', 'modificato', 'modifiche', 'rimosso', 'domani', 'esito_ok', 'esito_no'].includes(k)) return true;
+        if(k === 'rep') return !/in donazione/i.test(n.title || '');
+        return k === 'richiesta' && /^ins_/.test(String(n.id));   // vecchio avviso "Richiesta inserita nei turni"
+    }
+    function myNotifs() { const me = prefOwner(); if(me === 'OSPITE') return []; const all = notifIsStaff(); return notifHistory.filter(n => n.owner === me && (all || notifIsPersonal(n))); }
     function saveNotifications() { localStorage.setItem('notifications_history_nurses', JSON.stringify(notifHistory)); }
     function updateBadge() { const c = myNotifs().filter(n => !n.read && !n.archived).length; const b = document.getElementById('notif-badge'); if(c > 0) b.classList.add('visible'); else b.classList.remove('visible'); const bb = document.getElementById('bnav-notif-badge'); if(bb) bb.classList.toggle('visible', c > 0); }
     function openNotifCenter() {
@@ -9432,6 +9466,8 @@ body.dark-mode #xl-view { background: #fff; }
         domani:     { icon:'event',           color:'#0891b2', title:'Turno di domani' },
         richiesta:  { icon:'assignment',      color:'#7c3aed', title:'Nuova richiesta' },
         nota:       { icon:'sticky_note_2',   color:'#0d9488', title:'Nota per il coordinatore' },
+        esito_ok:   { icon:'verified',        color:'#16a34a', title:'Richiesta approvata' },
+        esito_no:   { icon:'block',           color:'#dc2626', title:'Richiesta rifiutata' },
         altro:      { icon:'notifications',   color:'#64748b', title:'Avviso' }
     };
     function notifKind(n) {
@@ -21307,14 +21343,15 @@ function chatBadges() {
     document.querySelectorAll('.nt-badge').forEach(b => { b.textContent = k > 99 ? '99+' : k; b.classList.toggle('visible', k > 0); });
 }
 (function chatInstall() {
-    const bme = document.querySelector('#bnav button[data-k="me"]');
+    // 04/12/2026 (Mat): Mia pagina sta a destra, vicino al Menu; Chat · Note subito dopo Oggi
+    const bme = document.querySelector('#bnav button:first-child');
     if(bme && !document.querySelector('#bnav button[data-k="chat"]')) {
         const b = document.createElement('button'); b.dataset.k = 'chat'; b.className = 'bn-chat'; b.setAttribute('aria-label', 'Chat e note');
         b.setAttribute('onclick', 'event.stopPropagation();openChatNotePick()');
         b.innerHTML = '<span class="bn-cn"><span class="material-icons-round">forum</span><span class="material-icons-round">sticky_note_2</span></span>Chat · Note<i class="ch-badge"></i><i class="nt-badge"></i>';
         bme.insertAdjacentElement('afterend', b);
     }
-    const hme = Array.from(document.querySelectorAll('.app-actions .hdr-btn')).find(x => /openMyPage/.test(x.getAttribute('onclick') || ''));
+    const hme = Array.from(document.querySelectorAll('.app-actions .hdr-btn')).find(x => /scrollToToday/.test(x.getAttribute('onclick') || ''));
     if(hme && !document.getElementById('hdr-chat')) {
         const b = document.createElement('button'); b.id = 'hdr-chat'; b.className = 'hdr-btn hdr-chat'; b.title = 'Chat e note';
         b.setAttribute('onclick', 'event.stopPropagation();openChat()');
@@ -23062,7 +23099,7 @@ function moChatThanks(holder, k, kind) {
         { k: 'rep', ico: 'phone_in_talk', lbl: 'Reperibilità' },
         { k: 'archivio', ico: 'archive', lbl: 'Archivio' }
     ];
-    const GROUP_OF = k => (k === 'richiesta' || k === 'nota') ? 'rich' : k === 'rep' ? 'rep' : 'turni';
+    const GROUP_OF = k => (k === 'richiesta' || k === 'nota' || k === 'esito_ok' || k === 'esito_no') ? 'rich' : k === 'rep' ? 'rep' : 'turni';
     const SENDER = { rich: 'Richieste', rep: 'Reperibilità', turni: 'Turni' };
     const avFrom = n => { const k = avKind(n); return k === 'nota' ? 'Note' : SENDER[GROUP_OF(k)]; };
     const avId = id => String(id);
@@ -23235,7 +23272,8 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
         const mine = avMine();
         box.innerHTML = FOLDERS.map(f => {
             const n = f.k === 'archivio' || f.k === 'star' ? 0 : mine.filter(x => !x.read && avIn(f.k, x)).length;
-            return `<button class="av-chip ${AV.folder === f.k ? 'on' : ''}" onclick="avFolder('${f.k}')"><span class="material-icons-round">${f.ico}</span>${f.lbl}${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`;
+            const lbl = f.k === 'rich' && !(typeof notifIsStaff === 'function' && notifIsStaff()) ? 'Le mie richieste' : f.lbl;   // 04/12: il dipendente vede solo le sue
+            return `<button class="av-chip ${AV.folder === f.k ? 'on' : ''}" onclick="avFolder('${f.k}')"><span class="material-icons-round">${f.ico}</span>${lbl}${n ? `<i>${n > 99 ? '99+' : n}</i>` : ''}</button>`;
         }).join('');
         const on = box.querySelector('.av-chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
@@ -23402,6 +23440,54 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
     window.updateArchiveAllBtnVisibility = function () {};
     window.clearAllNotif = window.avAllRead;
     window.avRender = avRender;
+    // ── 04/12/2026 (Mat): esito delle MIE richieste dal portale (ferie, permessi, cambi...) ──
+    // Approvata / rifiutata dal coordinatore e inserita nei turni: un avviso solo a chi l'ha chiesta.
+    // Lo stato visto si ricorda sul telefono: al primo avvio non arrivano gli arretrati.
+    const avReqNorm = n => String(n || '').toUpperCase().trim().replace(/\.$/, '');
+    const avReqVerdict = r => { const a = String(r.headNurseApproval || '').toLowerCase(); return (a === 'si' || a === 'approvata' || a === 'ok') ? 'ok' : (a === 'no' || a === 'rifiutata') ? 'no' : ''; };
+    function avReqSeen(me) { try { return JSON.parse(localStorage.getItem('av_req_seen_v1_' + me) || 'null'); } catch (e) { return null; } }
+    function avReqOnSnap(docs) {
+        const me = (typeof prefOwner === 'function') ? prefOwner() : 'OSPITE'; if (me === 'OSPITE') return;
+        const old = avReqSeen(me), first = !old, seen = old || {}, popups = [];
+        docs.forEach(d => {
+            const r = d.data() || {}, id = d.id; if (r.obscured || avReqNorm(r.name) !== avReqNorm(me)) return;
+            const v = avReqVerdict(r), ins = r.insertedInShifts ? 1 : 0, st = v + '|' + ins, was = seen[id];
+            seen[id] = st; if (first || was === st) return;   // richiesta nuova già decisa mentre l'app era chiusa: avvisa lo stesso
+            const [wv, wins] = (was || '|0').split('|');
+            const tipo = (typeof RICHIESTE_TYPE_LABELS !== 'undefined' && RICHIESTE_TYPE_LABELS[r.type]) || String(r.type || 'Richiesta').replace(/_/g, ' ');
+            const fd = x => x ? new Date(x).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' }) : '';
+            const per = r.dateFrom ? (r.dateTo && r.dateTo !== r.dateFrom ? `dal ${fd(r.dateFrom)} al ${fd(r.dateTo)}` : `il ${fd(r.dateFrom)}`) : '';
+            const add = (kind, nid, title, detail, ico) => {
+                if (notifHistory.some(n => String(n.id) === nid)) return;
+                notifHistory.unshift({ id: nid, ts: Date.now(), kind, title, detail, text: `<b>${esc(title)}</b> — ${esc(detail)}`, read: false, archived: false, date: new Date().toLocaleString(), type: 'turno', owner: me, reqId: id });
+                popups.push(`<b>${ico} ${esc(title)}</b><br><span style="font-size:0.85rem;color:var(--text-sec)">${esc(detail)}</span>`);
+            };
+            const what = tipo + (per ? ' · ' + per : '');
+            if (v === 'ok' && wv !== 'ok') add('esito_ok', 'esito_' + id + '_ok', 'La tua richiesta è stata approvata', what, '✅');
+            if (v === 'no' && wv !== 'no') add('esito_no', 'esito_' + id + '_no', 'La tua richiesta è stata rifiutata', what, '❌');
+            if (ins && wins !== '1') {
+                let done = false; try { done = !!localStorage.getItem('req_inserted_' + id); localStorage.setItem('req_inserted_' + id, '1'); } catch (e) {}
+                if (!done) add('esito_ok', 'ins_' + id, 'Richiesta inserita nei turni', what, '📅');
+            }
+        });
+        try { localStorage.setItem('av_req_seen_v1_' + me, JSON.stringify(seen)); } catch (e) {}
+        if (!popups.length) return;
+        saveNotifications(); updateBadge();
+        try { const m = document.getElementById('notif-center-modal'); if (m && m.classList.contains('open')) avRender(); } catch (e) {}
+        try { showChangeAlert(popups); } catch (e) {}
+    }
+    window.avReqOnSnap = avReqOnSnap;
+    let avReqOn = false;
+    function avReqListen() {
+        if (avReqOn || typeof db === 'undefined' || typeof fbReady === 'undefined' || !fbReady || (typeof SERVER_MODE !== 'undefined' && SERVER_MODE)) return;
+        if (typeof prefOwner !== 'function' || prefOwner() === 'OSPITE') return;
+        avReqOn = true;
+        const coll = typeof asProdCessioni === 'undefined' ? 'richieste_infermieri' : 'richieste_turni';
+        try { db.collection(coll).orderBy('timestamp', 'desc').limit(200).onSnapshot(snap => avReqOnSnap(snap.docs), e => { console.warn('Esiti richieste non leggibili:', e); avReqOn = false; }); }
+        catch (e) { avReqOn = false; }
+    }
+    setInterval(avReqListen, 5000); setTimeout(avReqListen, 3000);
+
     // indietro del telefono / Esc: prima chiude il dettaglio o la selezione
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return; const m = document.getElementById('notif-center-modal'); if (!m || !m.classList.contains('open')) return;
