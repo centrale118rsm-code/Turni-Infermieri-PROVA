@@ -390,6 +390,7 @@
         .td-date.date-red small { color: #ef4444; }
         /* 04/12/2026 (Mat): giorno con un evento per tutti (nota "a tutti" con colore): lampeggia */
         .xl-d.note-ev, #main-table .td-date.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite; color: var(--ev); }
+        body.lite #main-table .td-date.note-ev, body.lite .xl-d.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite !important; }   /* lampeggia anche in modalità leggera */
         @keyframes noteEvBlink { 0%, 100% { background: color-mix(in srgb, var(--ev) 10%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 2px var(--ev); } 50% { background: color-mix(in srgb, var(--ev) 42%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 3px var(--ev); } }
         .note-ev-tag { display: flex; align-items: center; justify-content: center; gap: 1px; max-width: 100%; margin-top: 2px; font-size: 0.52rem; font-weight: 800; line-height: 1.1; color: #fff; background: var(--ev); border-radius: 5px; padding: 1px 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
         .note-ev-tag .material-icons-round { font-size: 10px; flex: 0 0 auto; }
@@ -8865,7 +8866,7 @@ body.dark-mode #xl-view { background: #fff; }
         document.body.classList.toggle('pref-no-times', !prefs.showTimes);
         document.body.classList.toggle('pref-no-times-d', prefs.showTimesD === false);
         document.body.classList.toggle('pref-no-repbar', !prefs.showRepBars);
-        document.body.classList.toggle('lite', liteOn());
+        document.body.classList.toggle('lite', typeof liteStyleOn === 'function' ? liteStyleOn() : !!(prefs.lite || liteDevice()));
         if(prefs.textSize === 'xbig') prefs.textSize = 'big';
         // scritte nelle caselle (vista normale): Piccolo = come prima, Medio (predefinito) e Grande; le caselle si adattano da sole
         document.body.style.setProperty('--cfs', ({ small: 1, normal: 1.22, big: 1.45 })[prefs.textSize] || 1.22);
@@ -13923,7 +13924,12 @@ body.dark-mode #xl-view { background: #fff; }
     // 04/12/2026 (Mat): nota "a tutti" con un giorno che fa lampeggiare quel giorno nel calendario
     // (es. "Cena di Natale" il 17 dicembre). Campo hl = colore scelto ('' = non lampeggia).
     const NOTE_EV_COLORS = { rosso: '#dc2626', arancio: '#f97316', verde: '#16a34a', viola: '#9333ea', blu: '#2563eb' };
-    function noteEventsOn(iso) { if(!iso || !opNotesVer) return []; return noteList().filter(n => n.hl && NOTE_EV_COLORS[n.hl] && noteTo(n) === 'ALL' && n.date === iso); }
+    let noteEvCache = null;
+    function noteEventsOn(iso) {
+        if(!iso || !opNotesVer) return [];
+        if(!noteEvCache || noteEvCache.v !== opNotesVer) { const m = {}; noteList().forEach(n => { if(n.hl && NOTE_EV_COLORS[n.hl] && noteTo(n) === 'ALL' && n.date) (m[n.date] = m[n.date] || []).push(n); }); noteEvCache = { v: opNotesVer, m }; }
+        return noteEvCache.m[iso] || [];
+    }
     function noteEvDateAttrs(iso) {
         const ev = noteEventsOn(iso); if(!ev.length) return null;
         const t = ev.map(n => n.text || '').filter(Boolean);
@@ -15889,14 +15895,15 @@ body.dark-mode #xl-view { background: #fff; }
     // Una casella cambiata da un altro coordinatore arriva subito; una casella che qui è ancora
     // da salvare resta com'è (e al salvataggio si scrive solo lei, senza toccare le altre).
     function mergeRemoteOverrides(remote, inScope) {
-        const pend = pendingKeySet();
-        const keys = new Set([...Object.keys(remote), ...Object.keys(coordEditBaseline || {}), ...Object.keys(manualOverrides)]);
+        // 04/12/2026 (velocità): si guardano solo le caselle del mese arrivato (prima tutte, per ognuno dei 16 mesi)
+        const base = coordEditBaseline || {}, keys = new Set();
+        [remote, base, manualOverrides].forEach(o => Object.keys(o).forEach(k => { if(!inScope || inScope(k)) keys.add(k); }));
         keys.forEach(k => {
-            if(inScope && !inScope(k)) return;
             const r = remote[k];
-            if(!pend.has(k)) setOrDel(manualOverrides, k, r);
+            const was = JSON.stringify(base[k] || null), mine = JSON.stringify(manualOverrides[k] || null);
+            if(was === mine) setOrDel(manualOverrides, k, r);
             else {   // casella che sto modificando, cambiata nel frattempo da un altro coordinatore
-                const was = JSON.stringify((coordEditBaseline || {})[k] || null), now = JSON.stringify(r || null), mine = JSON.stringify(manualOverrides[k] || null);
+                const now = JSON.stringify(r || null);
                 if(was !== now && now !== mine) { coordConflicts[k] = r || null; coordConflictWarnSoon(); }
             }
             setOrDel(coordEditBaseline, k, r);
@@ -19538,17 +19545,15 @@ body.dark-mode #xl-view { background: #fff; }
     }
     // Nomi che non ci stanno (revisione 2/12): sul telefono "CAPI." diventava "CA…" e due colonne
     // sembravano uguali. Se il nome non entra: via il punto, carattere stretto, poi più piccolo (min 9,5 px).
+    // 04/12/2026 (velocità): prima tutte le scritture, poi tutte le letture (prima un ricalcolo della pagina per ogni nome)
     function thFitNames() {
-        document.querySelectorAll('#table-head .th-nm').forEach(el => {
-            el.classList.remove('th-nm-fit'); el.style.fontSize = '';
-            if(el.dataset.t) el.textContent = el.dataset.t;
-            if(el.scrollWidth <= el.clientWidth + 1) return;
-            el.dataset.t = el.textContent;
-            el.textContent = el.textContent.replace(/\.$/, '');
-            el.classList.add('th-nm-fit');
-            let fs = parseFloat(getComputedStyle(el).fontSize);
-            while(el.scrollWidth > el.clientWidth + 1 && fs > 9.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
-        });
+        const els = [...document.querySelectorAll('#table-head .th-nm')];
+        els.forEach(el => { el.classList.remove('th-nm-fit'); el.style.fontSize = ''; if(el.dataset.t) el.textContent = el.dataset.t; });
+        const over = els.filter(el => el.scrollWidth > el.clientWidth + 1);
+        if(!over.length) return;
+        over.forEach(el => { el.dataset.t = el.textContent; el.textContent = el.textContent.replace(/\.$/, ''); el.classList.add('th-nm-fit'); });
+        const m = over.map(el => ({ el, fs: parseFloat(getComputedStyle(el).fontSize), r: el.clientWidth / Math.max(1, el.scrollWidth) }));
+        m.forEach(x => { if(x.r < 1) x.el.style.fontSize = Math.max(9.5, Math.floor(x.fs * x.r * 2) / 2) + 'px'; });
     }
     window.addEventListener('resize', () => requestAnimationFrame(thFitNames));
     function renderTableHead() {
@@ -19745,7 +19750,11 @@ body.dark-mode #xl-view { background: #fff; }
         }
         mbCache = list; mbFor = finalData; mbLen = finalData.length; return list;
     }
-    function liteOn() { return !!(prefs && (prefs.lite || liteDevice())) || (typeof coordEditModeActive !== 'undefined' && coordEditModeActive && twVP.w <= 700); }
+    // 04/12/2026 (Mat: "deve essere velocissima"): i mesi vicini si disegnano sempre a finestre, anche sul
+    // computer (prima il calendario intero: 700 giorni × tutte le colonne, secondi di attesa a ogni ridisegno).
+    // Lo stile alleggerito (niente animazioni e ombre) resta solo per chi lo sceglie o per i telefoni Android/iPhone.
+    function liteOn() { return true; }
+    function liteStyleOn() { return !!(prefs && (prefs.lite || liteDevice())); }
     function liteBlockOf(r) { return monthBlocks().findIndex(b => r >= b.start && r <= b.end); }
     function liteTodayRow() { const t = new Date(); t.setHours(0, 0, 0, 0); const d = buildDaysIndex().find(x => x.date.getTime() === t.getTime()); return d ? d.rowIdx : null; }
     function liteCheckRange() {
@@ -19808,7 +19817,7 @@ body.dark-mode #xl-view { background: #fff; }
     // Tutte le caselle uguali: larghezza e altezza = quelle del contenuto più ingombrante
     // (più un piccolo margine). Si misura il calendario intero dopo ogni ridisegno; dopo una
     // modifica di poche righe si misurano solo quelle e le caselle possono solo crescere.
-    let cellFit = { w: 0, h: 0 };
+    let cellFit = { w: 0, h: 0 }, fitMode = '', fitSeen = new Set();
     function fitCalendarCells(onlyRows, headEl) {
         const table = document.getElementById('main-table'); if(!table) return;
         let headH = 0;
@@ -19834,11 +19843,17 @@ body.dark-mode #xl-view { background: #fff; }
         let probe = document.getElementById('cell-probe');
         if(!probe) { probe = document.createElement('div'); probe.id = 'cell-probe'; probe.setAttribute('aria-hidden', 'true'); document.body.appendChild(probe); }
         const uniq = new Map(); cells.forEach(c => { const k = c.className + '|' + c.innerHTML; if(!uniq.has(k)) uniq.set(k, c); });
-        probe.innerHTML = ''; uniq.forEach(c => probe.appendChild(c.cloneNode(true)));
+        // 04/12/2026 (velocità): si misurano solo le caselle mai viste con queste impostazioni; le altre hanno già la loro misura
+        const fmk = (typeof calCompactOn === 'function' && calCompactOn() ? 'c' : 'n') + ((prefs && prefs.textSize) || '') + (document.body.className.match(/pref-no-times(-d)?|pref-no-repbar|pref-text-\w+/g) || []).join() + innerWidth;
+        if(fitMode !== fmk) { fitMode = fmk; fitSeen = new Set(); }
+        const fresh = [...uniq.keys()].filter(k => !fitSeen.has(k)), known = fitSeen.size > 0 && cellFit.w > 0;
+        if(!fresh.length && known) { if(headEl) { headH = Math.ceil(headEl.getBoundingClientRect().height); fitHead(); } return; }
+        fresh.forEach(k => fitSeen.add(k)); if(fitSeen.size > 3000) fitSeen = new Set(fresh);
+        probe.innerHTML = ''; fresh.forEach(k => probe.appendChild(uniq.get(k).cloneNode(true)));
         if(headEl) headH = Math.ceil(headEl.getBoundingClientRect().height);   // stessa lettura delle copie: un solo ricalcolo
         measure([...probe.children]); probe.innerHTML = '';
         fitHead();
-        if(onlyRows) { w = Math.max(w, cellFit.w); h = Math.max(h, cellFit.h); }
+        if(onlyRows || known) { w = Math.max(w, cellFit.w); h = Math.max(h, cellFit.h); }
         // 04/12/2026 (Mat): nei mesi ancora vuoti (es. maggio 2027) le caselle "-" sono strette e i nomi
         // in alto si accorciavano a "P…": si tiene la misura dei mesi con i turni (ricordata sul telefono).
         if(!onlyRows) {
@@ -21041,7 +21056,8 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         const se = document.scrollingElement || document.documentElement;
         document.body.classList.toggle('has-more-right', se.scrollWidth - (window.scrollX + window.innerWidth) > 8);
     }
-    window.addEventListener('scroll', moreRight, { passive: true }); window.addEventListener('resize', moreRight);
+    let moreRightRaf = 0; const moreRightSoon = () => { if(!moreRightRaf) moreRightRaf = requestAnimationFrame(() => { moreRightRaf = 0; moreRight(); }); };   // 04/12: una volta per fotogramma, non a ogni evento
+    window.addEventListener('scroll', moreRightSoon, { passive: true }); window.addEventListener('resize', moreRightSoon);
     const vis = id => { const e = document.getElementById(id); if(!e) return false; const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && (e.classList.contains('open') || e.classList.contains('show') || cs.display === 'flex' || cs.display === 'block'); };
     function bnavOn() {
         const nav = document.getElementById('bnav'); if(!nav) return;
