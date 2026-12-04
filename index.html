@@ -8977,7 +8977,7 @@ body.dark-mode #xl-view { background: #fff; }
                 { id:'reqwin', icon:'open_in_new', label:'Richieste a parte', desc:'In una finestra accanto ai turni (sul computer)', color: MN_COLORS.link, run: () => window.openRichiesteWindow && window.openRichiesteWindow() }
             ] },
             { id:'svago', icon:'celebration', label:'Tempo libero', desc:'Derby con gli autisti, uscite, ruota della sfiga', color: MN_COLORS.svago, children: [
-                { id:'derby', icon:'sports_esports', label:'Derby del 118', desc:'Infermieri contro autisti: chi risponde meglio al centralino?', color:'#dc2626', run: () => openGioco() },
+                { id:'derby', icon:'sports_esports', label:'Derby del 118', desc:'Work in progress: in arrivo', color:'#dc2626', run: () => { if(typeof isTester === 'function' && isTester()) openGioco(); else ccToast('Derby del 118: work in progress, arriva presto!'); } },
                 { id:'dinner', icon:'restaurant', label:'Organizza un’uscita', desc:'Chi è libero per colazione, pranzo, cena…', color: MN_COLORS.svago, run: () => openDinnerModal() },
                 { id:'wheel', icon:'casino', label:'La ruota della sfiga', desc:'Estrai a sorte chi tocca', color: MN_COLORS.svago, run: () => openWheelModal() }
             ] },
