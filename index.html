@@ -26,7 +26,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Anton&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add_circle,add_task,arrow_downward,arrow_selector_tool,arrow_upward,backup,badge,balance,beach_access,bedtime,bolt,calendar_month,campaign,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_download,cloud_off,cloud_upload,delete,delete_forever,description,diversity_3,dock_to_bottom,done_all,donut_large,download,drag_indicator,edit,edit_calendar,edit_note,error,event_busy,event_upcoming,expand_less,expand_more,fact_check,filter_list,group,help,history,hourglass_top,info,ink_eraser,inventory_2,layers,login,logout,manage_accounts,more_horiz,move_down,nights_stay,notifications_active,notifications_off,open_in_new,open_with,person_add,person_off,person_remove,person_search,phone_in_talk,picture_as_pdf,print,redo,remove_circle,repeat,restart_alt,restore,save,save_as,schedule,search,settings,shield,space_dashboard,sticky_note_2,summarize,swap_horiz,sync,table_view,task_alt,today,tune,undo,upload,upload_file,verified,view_agenda,view_compact,visibility,visibility_off,warning,wb_twilight&display=block" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add_circle,add_task,arrow_downward,arrow_selector_tool,arrow_upward,backup,badge,balance,beach_access,bedtime,bolt,calendar_month,campaign,check,check_circle,chevron_left,chevron_right,close,cloud_done,cloud_download,cloud_off,cloud_upload,delete,delete_forever,description,diversity_3,dock_to_bottom,done_all,donut_large,download,drag_indicator,edit,edit_calendar,edit_note,error,event_busy,event_upcoming,expand_less,expand_more,fact_check,filter_list,group,help,history,hourglass_top,info,ink_eraser,inventory_2,layers,login,logout,manage_accounts,more_horiz,move_down,nights_stay,notifications_active,notifications_off,open_in_new,open_with,person_add,person_off,person_remove,person_search,phone_in_talk,picture_as_pdf,print,redo,remove_circle,repeat,restart_alt,restore,save,save_as,schedule,search,settings,shield,space_dashboard,sticky_note_2,summarize,swap_horiz,swap_vert,sync,table_view,task_alt,today,tune,undo,upload,upload_file,verified,view_agenda,view_compact,visibility,visibility_off,warning,wb_twilight&display=block" rel="stylesheet">
     <style>
         * { -webkit-tap-highlight-color: transparent; user-select: none; box-sizing: border-box; outline: none; }
         :root {
@@ -13585,7 +13585,6 @@ body.dark-mode #xl-view { background: #fff; }
     let coordOpTool = null;
     // Strumenti della faccia Assenze che chiedono qualcosa (prima stavano nella finestra della casella)
     const WHEEL_CELL_TOOLS = [
-        { id: 'perm', short: 'ORE PERM', icon: 'schedule',     label: 'Permesso a ore (legge o sindacale)', hint: 'tocca la casella: chiede le ore', fill: '#b45309' },
         { id: 'man',  short: 'ORE MANO', icon: 'edit',         label: 'Ore a mano',                         hint: 'tocca la casella: scrivi le ore del giorno', fill: '#0e7490' },
         { id: 'cn',   short: 'CAMBIO N', icon: 'swap_vert',    label: 'Cambio notte',                       hint: 'tocca la notte da cambiare con un collega', fill: '#1e3a8a' }
     ];
@@ -18001,6 +18000,8 @@ body.dark-mode #xl-view { background: #fff; }
         }
         let td = e.target.closest('td[data-col]'); if(!td) return;
         e.preventDefault();
+        // 04/12/2026 (Mat): PL e PS dalla ruota chiedono subito giornata intera o quante ore (niente più orologio a parte)
+        if(!coordPaintTool.clear && (coordPaintTool.subV === 'pl' || coordPaintTool.subV === 'ps') && typeof PERM_HOURLY !== 'undefined') { sepPermKind = coordPaintTool.subV; openCellToolPopup(+td.dataset.col, +td.dataset.row, 'perm'); return; }
         coordPainting = true; coordPaintBatchEntries = []; coordPaintTouchedKeys = new Set();
         paintOneCell(+td.dataset.row, +td.dataset.col);
     }
@@ -19493,7 +19494,7 @@ body.dark-mode #xl-view { background: #fff; }
         let list = (selectedDrivers.size === 0) ? visibleDrivers : visibleDrivers.filter(d => selectedDrivers.has(d.idx));
         const td = testColVisible() && drivers.find(d => d.test);
         // da TEST si vede per prima; in Modifica turni da TEST resta solo la sua colonna, così le prove non toccano i colleghi
-        if(td) list = coordEditModeActive ? [td] : [td].concat(list);
+        if(td) list = [td].concat(list);   // 04/12/2026 (Mat): anche in Modifica turni il TESTER vede e modifica tutte le colonne
         const me = prefMe(); rtMeIdx = me ? me.idx : null;
         // preferenza "la mia colonna per prima" (non in modifica turni: lì resta l'ordine vero)
         if(me && prefs.myColFirst && !coordEditModeActive && list.includes(me)) list = [me].concat(list.filter(d => d !== me));
