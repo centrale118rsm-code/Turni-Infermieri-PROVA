@@ -653,7 +653,6 @@
         body.dark-mode tr.today td { background: #3b1406 !important; border-color: #ea580c !important; }
 
         /* LOADER */
-        #loader.quick { opacity:0 !important; pointer-events:none; }   /* riapertura veloce: niente benvenuto (04/12/2026) */
         #loader {
             position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
             flex-direction:column; text-align:center; padding:20px;
@@ -4997,16 +4996,6 @@ body.dark-mode #xl-view { background: #fff; }
 </div>
 
 <div id="loader">
-<script>
-// 04/12/2026 (Mat): se l'app si riapre da sola poco dopo (il telefono l'ha ricaricata tornando
-// dall'altra app o dopo un po' in secondo piano) niente schermata di benvenuto: si torna subito ai turni.
-(function() { const k = 'app_alive_' + location.pathname.replace(/index\.html$/, '');
-    try { const t = +localStorage.getItem(k) || 0; if(Date.now() - t < 20 * 60000) document.getElementById('loader').classList.add('quick'); } catch(e) {}
-    const mark = () => { try { localStorage.setItem(k, String(Date.now())); } catch(e) {} };
-    setInterval(() => { if(document.visibilityState === 'visible') mark(); }, 30000);
-    document.addEventListener('visibilitychange', mark); addEventListener('pagehide', mark); setTimeout(mark, 4000);
-})();
-</script>
     <div id="auto-loader">
         <div class="spinner"></div>
         <h3 style="color:var(--text-main);margin:0;font-size:1.1rem;font-weight:800">Inizializzazione...</h3>
@@ -9141,7 +9130,7 @@ body.dark-mode #xl-view { background: #fff; }
             const lastUpText = `${lastUp.toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})} - ${lastUp.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}`;
             const optUpd = document.getElementById('options-last-update'); if(optUpd) optUpd.innerText = lastUpText;
         } catch(e) {}
-        const splashMinTime = new Promise(resolve => setTimeout(resolve, document.getElementById('loader').classList.contains('quick') ? 0 : 2800));   // 04/12 (Mat): il logo si disegna, passa l'ECG, poi si chiude
+        const splashMinTime = new Promise(resolve => setTimeout(resolve, 2800));   // 04/12 (Mat): il logo si disegna, passa l'ECG, poi si chiude
         // l'Excel si scarica in parallelo; intanto si chiede a Firebase se i turni vivono ormai solo lì
         // se l'ultima volta i turni erano già su Firebase, l'Excel (300 KB) non si scarica nemmeno
         let lastDs = null; try { lastDs = localStorage.getItem('data_source_' + DATA_NS); } catch(e) {}
