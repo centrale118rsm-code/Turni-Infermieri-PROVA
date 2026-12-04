@@ -1090,9 +1090,9 @@
         .ab-leg i.done { background:#64748b; } .ab-leg i.plan { background:repeating-linear-gradient(135deg, #64748b 0 3px, #cbd5e1 3px 6px); } .ab-leg i.free { background:var(--border); }
         .abd-counters2 { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; padding:8px 16px 4px; }
         /* revisione 2/12: assenze su un riposo che non contano; le mie cifre in cima al conteggio assenze */
-        .abd-off { display:flex; gap:10px; margin:8px 16px 4px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #0ea5e9 10%, var(--surface, #fff)); border:1px solid color-mix(in srgb, #0ea5e9 30%, transparent); font-size:13px; line-height:1.45; color:var(--text-main); }
+        .abd-off { display:flex; gap:10px; margin:8px 16px 4px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, #0ea5e9 10%, var(--bg-card, #fff)); border:1px solid color-mix(in srgb, #0ea5e9 30%, transparent); font-size:13px; line-height:1.45; color:var(--text-main); }
         .abd-off .material-icons-round { color:#0284c7; font-size:20px; }
-        .ab-mine { grid-column:1 / -1; padding:12px 14px; border-radius:14px; background:var(--surface, #fff); border:2px solid var(--primary); cursor:pointer; }
+        .ab-mine { grid-column:1 / -1; padding:12px 14px; border-radius:14px; background:var(--bg-card, #fff); border:2px solid var(--primary); cursor:pointer; }
         .ab-mine-h { display:flex; align-items:center; justify-content:space-between; font-size:15px; margin-bottom:8px; color:var(--text-main); }
         .ab-mine-g { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px 12px; }
         .ab-mine-g > div { display:flex; flex-direction:column; border-left:4px solid var(--pc); padding-left:8px; }
@@ -6301,7 +6301,9 @@ body.dark-mode #xl-view { background: #fff; }
         return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
     }
     function gateOkHash() { try { return localStorage.getItem(GATE_OK_KEY) || ''; } catch(e) { return ''; } }
-    function gateLocked() { return GATE_ENABLED && !SERVER_MODE && !!(appGate && appGate.on && appGate.hash) && gateOkHash() !== appGate.hash && gateSessionHash !== appGate.hash; }
+    // 04/12/2026 (Mat): TESTER ha libero accesso, niente password d'ingresso dell'app
+    function testerHere() { if(typeof isTester === 'function' && isTester()) return true; try { return localStorage.getItem('infermieri_identity_name') === TEST_OP || /"name":"TESTER"/.test(localStorage.getItem('acct118_prova') || '') || /"name":"TESTER"/.test(localStorage.getItem('acct118') || ''); } catch(e) { return false; } }
+    function gateLocked() { return !testerHere() && GATE_ENABLED && !SERVER_MODE && !!(appGate && appGate.on && appGate.hash) && gateOkHash() !== appGate.hash && gateSessionHash !== appGate.hash; }
     function gateApply(g) {
         const prevSig = JSON.stringify([appGate, appGatePw]);
         appGatePw = (g && typeof g === 'object' && typeof g.pw === 'string') ? g.pw : '';
@@ -6379,7 +6381,7 @@ body.dark-mode #xl-view { background: #fff; }
     const ACCT_T = ACCT_TEAMS[ACCT_TEAM], ACCT_O = ACCT_TEAMS[ACCT_OTHER];
     function acctRead() { try { const a = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); return a && a.name && (ACCT_TEAMS[a.team] || a.team === 'all') ? a : null; } catch(e) { return null; } }
     // own = operatore di questa app · other = entrato dall'altra app (sola lettura) · fam = familiare (sola lettura) · need = serve l'accesso
-    function acctKind(a) { if(!a) return 'need'; if(a.team === 'all') return ACCT_SHARED_ID[a.name] ? 'own' : 'need'; if(a.view === 'fam') return a.team === ACCT_TEAM ? 'fam' : 'need'; return a.team === ACCT_TEAM ? 'own' : 'other'; }
+    function acctKind(a) { if(!a) return 'need'; if(a.name === TEST_OP && a.view !== 'fam') return 'own';   /* 04/12/2026 (Mat): TESTER vale in tutte e due le app */ if(a.team === 'all') return ACCT_SHARED_ID[a.name] ? 'own' : 'need'; if(a.view === 'fam') return a.team === ACCT_TEAM ? 'fam' : 'need'; return a.team === ACCT_TEAM ? 'own' : 'other'; }
     const ACCT_ME0 = acctRead();
     let acctNeed = ACCT_ENABLED && !SERVER_MODE && acctKind(ACCT_ME0) === 'need';
     const ACCT_RO = (!ACCT_ENABLED || SERVER_MODE || acctNeed || acctKind(ACCT_ME0) === 'own') ? null : ACCT_ME0;
@@ -7191,7 +7193,7 @@ body.dark-mode #xl-view { background: #fff; }
     // in arrivo dal portale Richieste vengono inviate SOLO a chi risulta loggato
     // con lo stesso nome qui impostato. ──────────────────────────────────────
     let coordinatorName = null;
-    let isCoordinator = false;
+    let isCoordinator = userIdentity === TEST_OP;   // TESTER: coordinatore da subito (04/12/2026)
     function normalizeNameForMatch(n) {
         return (n || "").toString().toUpperCase().trim();
     }
@@ -7265,9 +7267,11 @@ body.dark-mode #xl-view { background: #fff; }
     // Cessione di reperibilità dal portale: entra da sola nel calendario (nessuna approvazione).
     // Dal 03/12 solo se spuntata in Area coordinatore › Automatiche.
     function reqIsAutoCessione(r) {
-        if(!r || r.obscured || r.type !== 'copertura_reperibilita') return false;
-        const pass = typeof auPasses === 'function' ? auPasses(r.id, r.type, r.timestamp) : true;
-        return r.autoApplied !== false && !(r.needsAccept === true && !r.accepted) && pass;   // la cessione dai portali aspetta l'ok del collega
+        if(!r || r.obscured) return false;
+        const pass = t => typeof auPasses === 'function' ? auPasses(r.id, t, r.timestamp) : t === 'copertura_reperibilita';
+        if(r.type === 'copertura_reperibilita') return r.autoApplied !== false && !(r.needsAccept === true && !r.accepted) && pass(r.type);   // la cessione dai portali aspetta l'ok del collega
+        if(r.type === 'cambio_turno' || r.type === 'cambio_riposo') return pass(r.type);
+        return false;
     }
     // Ultima richiesta già vista dal coordinatore su questo telefono (data di invio della richiesta).
     function reqSeenKey() { return 'req_seen_ts_' + normalizeNameForMatch(coordinatorName || ''); }
@@ -7325,6 +7329,7 @@ body.dark-mode #xl-view { background: #fff; }
     // quella del coordinatore apre l'area coordinatore.
     function openAdminLoginModal() {
         closeMenu();
+        if(typeof isTester === 'function' && isTester()) { setTimeout(() => openCoordConsole(), 200); return; }   // 04/12/2026 (Mat): TESTER entra senza password
         document.getElementById('admin-pw-input').value = "";
         document.getElementById('admin-pw-error').innerText = "";
         const coordIn = typeof isCoordLoggedIn === 'function' && isCoordLoggedIn();
@@ -8899,6 +8904,7 @@ body.dark-mode #xl-view { background: #fff; }
                 { id:'share', icon:'share', label:'Condividi l’app con un collega', desc:'Mandala su WhatsApp a chi non ce l’ha', color:'#16a34a', stay:true, run: () => shareAppWhatsApp() },
                 ...(ACCT_ENABLED && famCanUse() ? [{ id:'fam', icon:'family_restroom', label:'Condividi con un familiare', desc:'Il tuo codice fisso da dare al parente: vedrà solo i tuoi turni', color:'#16a34a', run: () => famOpen() }] : []),
                 { id:'riserv', icon:'lock', label:'Area coordinatore', desc:'Con la password del coordinatore', color: MN_COLORS.coord, run: () => openAdminLoginModal() },
+                ...(typeof isTester === 'function' && isTester() ? [{ id:'admpanel', icon:'admin_panel_settings', label:'Pannello admin', desc:'Pannello di controllo (solo TESTER)', color: MN_COLORS.coord, run: () => { closeMenu(); openAdminPanel(); } }] : []),
                 { id:'user', icon: ACCT_ENABLED ? 'logout' : 'switch_account', label: ACCT_ENABLED ? 'Esci' : 'Cambia utente', desc: userIdentity ? 'Ora sei ' + userIdentity : 'Scegli chi sei', color:'#94a3b8', run: () => requestChangeIdentity() }
             ] }
         ];
@@ -10351,7 +10357,7 @@ body.dark-mode #xl-view { background: #fff; }
             ${card('calendar_month', 'Calendario', 'Come si apre e cosa mostra', `
             <div class="opt-block"><div class="opt-txt"><span>All’apertura mostra</span><small>La schermata con cui parte l’app.</small></div>
                 ${seg('startPage', [['calendario', 'Calendario', 'view_agenda'], ['me', 'La mia pagina', 'person']])}</div>
-            <div class="opt-block"><div class="opt-txt"><span>Come vedere il calendario</span><small>Tabella: come sempre. Compatta: caselle piccole con la sigla. Giorni: una scheda per giorno, comoda sul telefono.</small></div>
+            <div class="opt-block"><div class="opt-txt"><span>Come vedere il calendario</span><small>Tabella: come sempre. Compatta: caselle piccole con la sigla. Giorni: una scheda per giorno, comoda sul telefono. Excel: come il file dei turni.</small></div>
                 ${seg('calView', [['normale', 'Tabella', 'table_chart'], ['compatta', 'Compatta', 'view_compact'], ['giorni', 'Giorni', 'view_day'], ['excel', 'Excel', 'grid_on']])}</div>
             ${sw('startToday', 'Parti dal giorno di oggi', 'All’apertura il calendario scorre fino a oggi.')}
             <div class="option-item"><div class="opt-txt"><span>Colleghi visibili</span><small>${nSel ? `Ne vedi ${nSel} su ${drivers.filter(d => !d.hidden).length}` : 'Vedi tutti i colleghi'}</small></div>
@@ -11669,6 +11675,7 @@ body.dark-mode #xl-view { background: #fff; }
     function desAdminOpen() {
         document.getElementById('des-mode-menu').classList.remove('open');
         if(desAdmin) { desAdminExit(); return; }
+        if(typeof isTester === 'function' && isTester()) { desAdmin = true; vibrate(); desRenderAll(false); desToast('Admin: puoi modificare le desiderate di tutti'); if(desMode === 'anno') desSetMode('tutti'); return; }   // 04/12/2026: TESTER senza password
         const m = document.getElementById('des-admin'); document.getElementById('da-pw').value = ''; document.getElementById('da-err').textContent = '';
         m.style.display = 'flex'; setTimeout(() => { m.classList.add('open'); document.getElementById('da-pw').focus(); }, 10);
     }
@@ -13591,7 +13598,7 @@ body.dark-mode #xl-view { background: #fff; }
         };
         const card = (q, note) => { const left = Math.round((q.max - q.used) * 100) / 100, plan = Math.round(Math.max(0, q.used - q.done) * 100) / 100;
             return `<div class="abd-c2" onclick="absToggle('${q.k}')">${ring(q)}<div class="abd-c2-t"><small>${q.label}</small><b>${absFmtQ(q.used, q.unit)} / ${q.max}${q.unit}</b>
-                <span class="abd-c2-s"><i class="done"></i>${absFmtQ(q.done, q.unit)} fatti <i class="plan"></i>${absFmtQ(plan, q.unit)} in programma</span>
+                <span class="abd-c2-s"><i class="done"></i>${absFmtQ(q.done, q.unit)} ${q.done === 1 && !q.unit ? 'fatto' : 'fatti'} <i class="plan"></i>${absFmtQ(plan, q.unit)} in programma</span>
                 <em class="${left < 0 ? 'over' : 'ok'}">${left < 0 ? 'oltre di ' + absFmtQ(-left, q.unit) : 'restano ' + absFmtQ(left, q.unit)}</em>${note ? `<small class="abd-c2-n">${note}</small>` : ''}</div></div>`; };
         // revisione 2/12: le assenze messe su un riposo (del ciclo P M N SM R o una R scritta) non contano: lo si dice
         const offDays = [];
@@ -15547,21 +15554,23 @@ body.dark-mode #xl-view { background: #fff; }
         let workedSoFar = elapsed.reduce((s,dd)=>s+computeDayInfo(dd.rowIdx,driverIdx).minutes,0);
         let targetSoFar = contractMinutesFor(getContractHours(driverIdx), elapsed.map(dd => dd.date), driverIdx);
         let delta = workedSoFar - targetSoFar;
-        let cls = delta>=0 ? 'ok' : 'low';
-        let msg = delta>=0 ? `IN CREDITO ${formatHM(delta)}` : `IN DEBITO ${formatHM(Math.abs(delta))}`;
+        // 02/12/2026 (revisione): sotto -2 h si consiglia un turno in più, sopra +4 h un riposo in più
+        // (stesse soglie dei Consigli); in mezzo è "in pari" e il riquadro non è rosso.
+        const low = delta <= -AI_THRESHOLD_LOW, high = delta >= AI_THRESHOLD_HIGH;
+        let cls = low ? 'low' : 'ok';
+        let msg = low ? `IN DEBITO ${formatHM(Math.abs(delta))}` : high ? `IN CREDITO ${formatHM(delta)}` : `IN PARI (${delta < 0 ? '−' : '+'}${formatHM(Math.abs(delta))})`;
+        const tip = low ? ' — valuta un turno in più nelle prossime settimane' : high ? ' — valuta un riposo in più nelle prossime settimane' : '';
         statusEl.innerHTML = `<div class="hc-today-card ${cls}">
-            <span class="material-icons-round">${delta>=0?'trending_up':'trending_down'}</span>
-            <div><div class="hc-today-main">AD OGGI: ${msg}</div><div class="hc-today-sub">${formatHM(workedSoFar)} lavorate su ${formatHM(targetSoFar)} contrattuali maturate da inizio anno${delta<0?' — valuta di inserire un riposo':''}</div></div>
+            <span class="material-icons-round">${low ? 'trending_down' : high ? 'trending_up' : 'check_circle'}</span>
+            <div><div class="hc-today-main">AD OGGI: ${msg}</div><div class="hc-today-sub">${formatHM(workedSoFar)} lavorate su ${formatHM(targetSoFar)} contrattuali maturate da inizio anno${tip}</div></div>
         </div>`;
 
         // proiezione prossime settimane, in base ai turni già pianificati a calendario
-        // revisione 2/12: settimane intere (lunedì-domenica), come nella tabella delle ore: anche quella in corso
-        // conta i giorni già passati, così il +/- è lo stesso che si vede nella tabella
-        let futureDays = days.filter(dd => dd.date > refDate);
+        // settimane intere (lunedì–domenica), a partire da quella di domani (02/12/2026)
+        const wk0 = getWeekRange((t => (t.setDate(t.getDate() + 1), t))(new Date(refDate))).start;
+        let futureDays = days.filter(dd => dd.date >= wk0);
         let weeksMap = {};
-        const wkKey = dd => ymd(getWeekRange(dd.date).start);
-        const wanted = new Set(futureDays.map(wkKey));
-        days.forEach(dd => { const k = wkKey(dd); if(wanted.has(k)) (weeksMap[k]=weeksMap[k]||[]).push(dd); });
+        futureDays.forEach(dd => { let wk = ymd(getWeekRange(dd.date).start); (weeksMap[wk]=weeksMap[wk]||[]).push(dd); });
         let weekKeys = Object.keys(weeksMap).sort().slice(0,4);
         let projEl = document.getElementById('hc-projection');
         if(!weekKeys.length) { projEl.innerHTML = ''; return; }
@@ -15569,11 +15578,12 @@ body.dark-mode #xl-view { background: #fff; }
             let group = weeksMap[wk];
             let tot = group.reduce((s,dd)=>s+computeDayInfo(dd.rowIdx,driverIdx).minutes,0);
             let d2 = tot - contractMinutesFor(getContractHours(driverIdx), group.map(dd => dd.date), driverIdx);
-            let startLbl = group[0].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}), endLbl = group[group.length-1].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
-            let cls2 = d2>=0?'pos':'neg', nPast = group.filter(dd => dd.date <= refDate).length;
-            return `<div class="hc-bd-row"><div><div class="hc-bd-main">Settimana ${startLbl} \u2013 ${endLbl}</div><div class="hc-bd-sub">${nPast ? 'settimana in corso, turni già messi' : 'turni già messi'}</div></div><div style="text-align:right"><div class="hc-bd-hours">${formatHM(tot)}</div><div class="hc-bd-delta ${cls2}">${d2>=0?'+':''}${formatHM(d2)}</div></div></div>`;
+            let startLbl = group[0].date.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'});
+            let cls2 = d2>=0?'pos':'neg';
+            const past = group.filter(dd => dd.date <= refDate).length;
+            return `<div class="hc-bd-row"><div><div class="hc-bd-main">${past ? 'Questa settimana' : 'Settimana dal ' + startLbl}</div><div class="hc-bd-sub">${past ? `dal ${startLbl}, ${past} ${past === 1 ? 'giorno già fatto' : 'giorni già fatti'}` : `${group.length} giorni in calendario`}</div></div><div style="text-align:right"><div class="hc-bd-hours">${formatHM(tot)}</div><div class="hc-bd-delta ${cls2}">${d2>=0?'+':''}${formatHM(d2)}</div></div></div>`;
         }).join('');
-        projEl.innerHTML = `<div class="admin-section-label" style="margin:0 18px 8px;"><span class="material-icons-round" style="font-size:14px">insights</span> Prossime settimane, con i turni già messi</div><div style="margin:0 18px;">${rows}</div>`;
+        projEl.innerHTML = `<div class="admin-section-label" style="margin:0 18px 8px;"><span class="material-icons-round" style="font-size:14px">insights</span> Prossime settimane pianificate</div><div style="margin:0 18px;">${rows}</div>`;
     }
     function renderMonthCalendarGrid(monthIdx, driverIdx) {
         const el = document.getElementById('hc-calendar-grid');
@@ -16407,18 +16417,23 @@ body.dark-mode #xl-view { background: #fff; }
         try {
             const meta = await cfgRef('anno_' + year).get();
             if(!meta.exists) { alert(`Nessun dato salvato per il ${year}.`); return; }
-            const m = meta.data(), cells = {};
-            for(let mi = 0; mi < 12; mi++) { const d = await cfgRef(monthDocName(year, mi)).get(); if(d.exists) Object.assign(cells, d.data().cells || {}); }
+            const m = meta.data(), cells = {}, tag = '@' + (year + 1);
+            const docs = await Promise.all(Array.from({ length: 12 }, (_, mi) => cfgRef(monthDocName(year, mi)).get()));
+            docs.forEach(d => { if(d.exists) Object.assign(cells, d.data().cells || {}); });
+            // anche l'anno dopo, come nell'anno attivo: lì ci sono le ferie dell'anno godute dopo dicembre
+            const nextDocs = await Promise.all(Array.from({ length: NEXT_YEAR_MONTHS }, (_, mi) => cfgRef(monthDocName(year + 1, mi)).get().catch(() => null)));
+            nextDocs.forEach(d => { if(d && d.exists) { const src = d.data().cells || {}; Object.keys(src).forEach(k => { cells[k.includes('@') ? k : k + tag] = src[k]; }); } });
             if(!isViewingArchive()) ccArchiveBackup = { finalData, rawFinalData, drivers, operatorConfig, excelParsedData, SHIFT_YEAR, selectedDrivers };
             const baseNames = (m.baseNames || []).filter(n => !(m.removed || {})[n]);
             setShiftYear(year);
-            excelParsedData = buildBlankYearData(year, baseNames);
+            excelParsedData = buildBlankYearData(year, baseNames, NEXT_YEAR_MONTHS);
             rawFinalData = JSON.parse(JSON.stringify(excelParsedData));
             finalData = JSON.parse(JSON.stringify(rawFinalData));
             const header = finalData[0];
             for(let r = 1; r < finalData.length; r++) {
                 const mName = finalData[r][0].v, dNum = finalData[r][1].v;
-                for(let i = 3; i < header.length; i++) { const ov = cells[overrideKey(header[i], mName, dNum)]; if(ov) finalData[r][i] = normalizeWrittenAbsence(Object.assign({}, finalData[r][i], { v: ov.v || '', subV: ov.subV || '', customMinutes: ov.customMinutes, perm: ov.perm, coY: ov.coY })); }
+                const ry = shiftRowYear(r);
+                for(let i = 3; i < header.length; i++) { const ov = cells[overrideKey(header[i], mName, dNum, ry)]; if(ov) finalData[r][i] = normalizeWrittenAbsence(Object.assign({}, finalData[r][i], { v: ov.v || '', subV: ov.subV || '', customMinutes: ov.customMinutes, perm: ov.perm, coY: ov.coY })); }
             }
             drivers = baseNames.map((name, i) => ({ name: (m.nameOverrides || {})[name] || nameOverrides[name] || name, idx: i + 3, originalName: name, virtual:false, hidden:false }));
             operatorConfig = normalizeOperatorConfig({ contract: m.contract || {}, allow: m.allow || {}, baseNames });
@@ -16491,14 +16506,14 @@ body.dark-mode #xl-view { background: #fff; }
                 </ul>
             </div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Backup</h3></div><div class="cc-panel-body">
-                <p class="cc-note" style="margin-bottom:12px">Un file con turni, reperibilità, operatori e anni archiviati. Tienilo su Google Drive: con quello si recupera tutto anche se Firebase venisse svuotato.</p>
+                <p class="cc-note" style="margin-bottom:12px">L’app fa da sola una copia al giorno e una alla settimana, alla prima apertura di chiunque (le trovi qui sotto, con il pulsante Ripristina). Questo invece è un file con turni, reperibilità, operatori e anni archiviati. Tienilo su Google Drive: con quello si recupera tutto anche se Firebase venisse svuotato.</p>
                 <div class="cc-inline-form">
                     <button class="cc-btn primary" onclick="downloadFullBackup()"><span class="msym">download</span>Scarica backup completo</button>
                     <button class="cc-btn" onclick="takeSnapshot('manuale').then(id => { if(id) { ccToast('Copia creata'); ccRefreshIfOpen(); } })"><span class="msym">save_as</span>Crea copia adesso</button>
                     <button class="cc-btn danger" onclick="pickBackupFile()"><span class="msym">upload</span>Ripristina da file…</button>
                 </div>
             </div></div>
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Copie automatiche</h3><span class="cc-hint">una al giorno, ultime 14</span></div><div class="cc-panel-body" id="dat-snaps"><p class="cc-note">Carico…</p></div></div>
+            <div class="cc-panel"><div class="cc-panel-head"><h3>Copie automatiche</h3><span class="cc-hint">una al giorno (ultime 14) e una a settimana (ultime 12)</span></div><div class="cc-panel-body" id="dat-snaps"><p class="cc-note">Carico…</p></div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Storico dei cambi</h3></div><div class="cc-panel-body"><p class="cc-note" style="margin-bottom:12px">Chi ha cambiato cosa e quando, fino a 3 mesi indietro, con la ricerca per infermiere e il pulsante Annulla.</p><button class="cc-btn" onclick="ccGo('storico')"><span class="msym">history</span>Apri lo storico dei cambi</button></div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Origine dei turni e anni</h3></div><div class="cc-panel-body">
                 ${ccSourcePanelHtml()}
@@ -16509,12 +16524,13 @@ body.dark-mode #xl-view { background: #fff; }
                         <button class="cc-btn danger" ${isViewingArchive() ? 'disabled' : ''} onclick="ccStartNewYear()"><span class="msym">event_upcoming</span>Chiudi il ${activeYear} e apri il ${activeYear + 1}</button>
 
                     </div></div>` : ''}
+                <p class="cc-note" style="margin-top:12px">A capodanno l’anno nuovo si apre da solo, al primo avvio dell’app dopo il 31 dicembre: il ${dataSourceMode === 'firebase' ? activeYear : SHIFT_YEAR} si chiude e resta consultabile in sola lettura da menu › Calendario › Anni passati${dataSourceMode === 'firebase' ? '' : ' (prima i turni vengono copiati su Firebase, perché gli anni archiviati vivono lì)'}. Prima viene fatta una copia di sicurezza.</p>
             </div></div>`;
         maybeDailySnapshot();
         // copie e storico si caricano dopo, senza bloccare la pagina
         listSnapshots().then(list => {
             const el = document.getElementById('dat-snaps'); if(!el) return;
-            el.innerHTML = list.length ? `<ul class="cc-list">${list.map(sn => `<li><span class="msym">backup</span><span class="cc-grow">${esc(fmt(sn.createdAt))}<small>${esc({ daily:'copia giornaliera', manuale:'copia manuale' }[sn.kind] || (sn.kind || '').replace(/-/g, ' '))} · ${Math.round((sn.size || 0) / 1024)} KB</small></span><button class="cc-btn sm" onclick="downloadSnapshot('${sn.id}')" title="Scarica"><span class="msym">download</span></button><button class="cc-btn sm danger" onclick="restoreSnapshot('${sn.id}')"><span class="msym">restore</span>Ripristina</button></li>`).join('')}</ul>` : `<p class="cc-note">Ancora nessuna copia: la prima si crea oggi.</p>`;
+            el.innerHTML = list.length ? `<ul class="cc-list">${list.map(sn => `<li><span class="msym">backup</span><span class="cc-grow">${esc(fmt(sn.createdAt))}<small>${esc({ daily:'copia giornaliera', settimanale:'copia della settimana', manuale:'copia manuale' }[sn.kind] || (sn.kind || '').replace(/-/g, ' '))} · ${Math.round((sn.size || 0) / 1024)} KB</small></span><button class="cc-btn sm" onclick="downloadSnapshot('${sn.id}')" title="Scarica"><span class="msym">download</span></button><button class="cc-btn sm danger" onclick="restoreSnapshot('${sn.id}')"><span class="msym">restore</span>Ripristina</button></li>`).join('')}</ul>` : `<p class="cc-note">Ancora nessuna copia: la prima si crea oggi.</p>`;
         });
     }
 
