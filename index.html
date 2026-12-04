@@ -6306,7 +6306,29 @@ body.dark-mode #xl-view { background: #fff; }
     try { ['infermieri_identity_name'].forEach(k => { if(localStorage.getItem(k) === 'TEST') localStorage.setItem(k, TEST_OP); });
         if(localStorage.getItem('id_pw_ok_TEST') === '1') localStorage.setItem('id_pw_ok_' + TEST_OP, '1');
         ['acct118_prova', 'acct118'].forEach(k => { const a = JSON.parse(localStorage.getItem(k) || 'null'); if(a && a.name === 'TEST') { a.name = TEST_OP; localStorage.setItem(k, JSON.stringify(a)); } }); } catch(e) {}
-    function isTester() { return typeof userIdentity !== 'undefined' && userIdentity === TEST_OP; }
+    // 04/12/2026 (Mat): entrando come TESTER si sceglie se avere autorizzazioni illimitate ('full')
+    // o simulare un dipendente ('dip': niente coordinatore né admin, avvisi solo personali, colonna TESTER).
+    function testerMode() { try { return localStorage.getItem('tester_mode') || ''; } catch(e) { return ''; } }
+    function isTester() { return typeof userIdentity !== 'undefined' && userIdentity === TEST_OP && testerMode() !== 'dip'; }
+    let testerAsking = false;
+    async function testerChooseMode(force) {
+        if(testerAsking || typeof userIdentity === 'undefined' || userIdentity !== TEST_OP || typeof ccDialog !== 'function') return;
+        if(!force && testerMode()) return;
+        testerAsking = true; const was = testerMode();
+        try {
+            try { closeMenu(); } catch(e) {}
+            const v = await ccDialog('Accesso TESTER', 'Come vuoi usare l’app? Puoi cambiarlo quando vuoi dal Menu.', [
+                { label: 'Simula un dipendente', kind: '', value: 'dip' },
+                { label: 'Autorizzazioni illimitate', kind: 'primary', value: 'full' }]);
+            if(!v) { if(!was) try { localStorage.setItem('tester_mode', 'full'); } catch(e) {} return; }
+            try { localStorage.setItem('tester_mode', v); } catch(e) {}
+            if(v !== (was || 'full')) location.reload();
+        } finally { testerAsking = false; }
+    }
+    setTimeout(function testerBootAsk() {
+        try { if(userIdentity !== TEST_OP) { localStorage.removeItem('tester_mode'); return; } } catch(e) { return; }
+        if(!testerMode()) testerChooseMode();
+    }, 2500);
     const PW_IDENTITIES = [COORD_ID, TEST_OP];
     const ID_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // password del coordinatore (03/12/2026: una sola, la stessa ovunque)
     function identityPwOk(pw) { return pwMatch(String(pw || '').trim().toLowerCase(), ID_PW_H); }
@@ -7255,14 +7277,15 @@ body.dark-mode #xl-view { background: #fff; }
     // in arrivo dal portale Richieste vengono inviate SOLO a chi risulta loggato
     // con lo stesso nome qui impostato. ──────────────────────────────────────
     let coordinatorName = null;
-    let isCoordinator = userIdentity === TEST_OP;   // TESTER: coordinatore da subito (04/12/2026)
+    let isCoordinator = userIdentity === TEST_OP && testerMode() !== 'dip';   // TESTER: coordinatore da subito (04/12/2026), tranne se simula un dipendente
     function normalizeNameForMatch(n) {
         return (n || "").toString().toUpperCase().trim();
     }
     let richiesteListenerStarted = false;
     function checkIfIAmCoordinator() {
         if(userIdentity === 'TEST') userIdentity = TEST_OP;
-        isCoordinator = userIdentity === COORD_ID || userIdentity === TEST_OP || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
+        try { if(userIdentity === TEST_OP) { if(!testerMode()) setTimeout(() => testerChooseMode(), 900); } else if(userIdentity) localStorage.removeItem('tester_mode'); } catch(e) {}   // 04/12: TESTER sceglie la modalità
+        isCoordinator = userIdentity === COORD_ID || (userIdentity === TEST_OP && testerMode() !== 'dip') || !!(userIdentity && coordinatorName && normalizeNameForMatch(userIdentity) === normalizeNameForMatch(coordinatorName));
         if(isCoordinator && !richiesteListenerStarted && fbReady) { richiesteListenerStarted = true; listenIncomingRequests(); }
         if(opNotesVer) { notesAfterChange(); noteNotify(); }
     }
@@ -8966,6 +8989,7 @@ body.dark-mode #xl-view { background: #fff; }
                 { id:'share', icon:'share', label:'Condividi l’app con un collega', desc:'Mandala su WhatsApp a chi non ce l’ha', color:'#16a34a', stay:true, run: () => shareAppWhatsApp() },
                 ...(ACCT_ENABLED && famCanUse() ? [{ id:'fam', icon:'family_restroom', label:'Condividi con un familiare', desc:'Il tuo codice fisso da dare al parente: vedrà solo i tuoi turni', color:'#16a34a', run: () => famOpen() }] : []),
                 { id:'riserv', icon:'lock', label:'Area coordinatore', desc:'Con la password del coordinatore', color: MN_COLORS.coord, run: () => openAdminLoginModal() },
+                ...(userIdentity === TEST_OP ? [{ id:'tmode', icon:'science', label: testerMode() === 'dip' ? 'TESTER: stai simulando un dipendente' : 'TESTER: autorizzazioni illimitate', desc:'Tocca per cambiare modalit\u00e0', color: MN_COLORS.coord, run: () => testerChooseMode(true) }] : []),
                 ...(typeof isTester === 'function' && isTester() ? [{ id:'admpanel', icon:'admin_panel_settings', label:'Pannello admin', desc:'Pannello di controllo (solo TESTER)', color: MN_COLORS.coord, run: () => { closeMenu(); openAdminPanel(); } }] : []),
                 { id:'user', icon: ACCT_ENABLED ? 'logout' : 'switch_account', label: ACCT_ENABLED ? 'Esci' : 'Cambia utente', desc: userIdentity ? 'Ora sei ' + userIdentity : 'Scegli chi sei', color:'#94a3b8', run: () => requestChangeIdentity() }
             ] }
@@ -20691,6 +20715,26 @@ body.dark-mode #xl-view { background: #fff; }
         backToast('Premi di nuovo indietro per uscire');
         backExitTimer = setTimeout(() => { backExitTimer = null; backPushGuard(); }, 2500);
     });
+    // 04/12/2026 (Mat): i tasti della barra in basso (e quelli in alto) aprono UNA pagina alla volta:
+    // se sei in Avvisi e tocchi Mia pagina, Avvisi si chiude e si apre Mia pagina (e viceversa).
+    const NAV_PAGES = { me: ['me-modal'], notif: ['notif-center-modal'], chat: ['chat-modal', 'cn-pick'], menu: ['menu-dropdown'], oggi: [] };
+    const NAV_CLOSE = { 'chat-modal': () => closeChat(), 'me-modal': () => closeMyPage(), 'notif-center-modal': () => closeNotifCenter(), 'menu-dropdown': () => closeMenu() };
+    function navKeyOf(b) {
+        if(b.dataset && b.dataset.k && NAV_PAGES[b.dataset.k]) return b.dataset.k;
+        const oc = b.getAttribute('onclick') || '';
+        return /openMyPage/.test(oc) ? 'me' : /openNotifCenter/.test(oc) ? 'notif' : /openChat|openNotes|openChatNotePick/.test(oc) ? 'chat' : /toggleMenu/.test(oc) ? 'menu' : /scrollToToday/.test(oc) ? 'oggi' : null;
+    }
+    function navCloseOthers(key) {
+        const keep = NAV_PAGES[key] || [];
+        backOverlays().forEach(el => {
+            if(keep.includes(el.id)) return;
+            try { const f = NAV_CLOSE[el.id] || BACK_BUTTON_CLOSERS[el.id]; if(f) f(); else backGenericClose(el); } catch(e) { console.warn('Barra:', e); }
+        });
+    }
+    document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('#bnav > button, .app-actions > .hdr-btn'); if(!b) return;
+        const k = navKeyOf(b); if(k) navCloseOthers(k);
+    }, true);
 
     // ══════════════════════════════════════════════════════════════════
     // MANIGLIA LATERALE — apre/chiude il pannello Richieste trascinando in orizzontale.
