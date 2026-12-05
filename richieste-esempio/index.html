@@ -1412,22 +1412,26 @@
         // Cessione di reperibilità (03/12/2026): entra nei turni solo dopo che il collega che la
         // prende ha accettato (tasti Accetto / Rifiuto nella sua riga). Le richieste vecchie, senza
         // "needsAccept", restano come prima.
-        const repWaitsAccept = (r) => !!r && r.type === 'copertura_reperibilita' && !r.obscured && r.needsAccept === true && !r.accepted;
+        const repWaitsAccept = (r) => !!r && (r.type === 'copertura_reperibilita' || (r.type === 'cambio_turno' && !!r.swapWith && !r.shiftMove)) && !r.obscured && r.needsAccept === true && !r.accepted;
         const repSameName = (a, b) => !!a && !!b && normalizeRepNameR(a) === normalizeRepNameR(b);
         window.answerCessione = async function(id, ok) {
             const r = (requests || []).find(x => x.id === id);
             if (!r || !repWaitsAccept(r)) return;
-            if (!repSameName(currentUser, r.swapWith) && !window.isAdmin) { alert("Solo " + r.swapWith + " può rispondere a questa cessione."); return; }
+            const isCambio = r.type === 'cambio_turno';
+            if (!repSameName(currentUser, r.swapWith) && !window.isAdmin) { alert("Solo " + r.swapWith + " può rispondere a " + (isCambio ? "questo cambio turno." : "questa cessione.")); return; }
             const quando = (r.dateFrom || "").split("-").reverse().join("/") + (r.timeSlot ? " (" + r.timeSlot + ")" : "");
-            if (!confirm(ok ? "Prendi tu la reperibilità di " + r.name + " del " + quando + "?\n\nEntrerà in automatico nel programma turni." : "Rifiuti la reperibilità di " + r.name + " del " + quando + "?")) return;
+            const SNx = { M: 'mattina', P: 'pomeriggio', N: 'notte', R: 'riposo' };
+            const cosa = isCambio ? "il cambio turno con " + r.name + " del " + quando + (r.myShift && r.otherShift ? " (" + r.name + " fa " + (SNx[r.otherShift] || r.otherShift) + ", tu fai " + (SNx[r.myShift] || r.myShift) + ")" : "") : "la reperibilità di " + r.name + " del " + quando;
+            if (!confirm(ok ? (isCambio ? "Accetti " : "Prendi tu ") + cosa + "?\n\nEntrerà in automatico nel programma turni." : "Rifiuti " + cosa + "?")) return;
             try {
                 if (ok) {
                     const upd = { accepted: true, acceptedBy: currentUser || "", acceptedAt: new Date().toISOString() };
                     await updateDoc(doc(db, "richieste_infermieri", id), upd);
-                    if (BIBBIA_CONFIG_R.autoSyncReperibilita !== false) await syncReperibilitaOverrides(id, { ...r, ...upd });
+                    if (isCambio) await syncTurnoOverride(id, { ...r, ...upd });
+                    else if (BIBBIA_CONFIG_R.autoSyncReperibilita !== false) await syncReperibilitaOverrides(id, { ...r, ...upd });
                 } else {
                     await updateDoc(doc(db, "richieste_infermieri", id), { refused: true, refusedBy: currentUser || "", refusedAt: new Date().toISOString(), obscured: true });
-                    await removeReperibilitaOverrides(id);
+                    if (isCambio) await syncTurnoOverride(id, { ...r, obscured: true }); else await removeReperibilitaOverrides(id);
                 }
             } catch (e) { console.error(e); alert("Non sono riuscito a salvare la risposta: riprova."); }
         };
@@ -2159,7 +2163,7 @@
                 insertedInShifts:  false,
                 insertedAt:        null
             };
-            if (payload.type === 'copertura_reperibilita') { payload.needsAccept = true; payload.accepted = false; }   // serve l'ok del collega
+            if (payload.type === 'copertura_reperibilita' || (payload.type === 'cambio_turno' && payload.swapWith && !payload.shiftMove)) { payload.needsAccept = true; payload.accepted = false; }   // serve l'ok del collega (cambio turno dal 05/12/2026, Mat)
             if (reqType === 'cambio_turno') {
                 payload.nightSwap = !!nightSwap;
                 payload.otherDate = nightSwap ? nightSwap.otherDate : null;
@@ -2236,7 +2240,7 @@
         // e solo se l'automazione "Cambio turno automatico" è attiva nella Bibbia.
         async function syncTurnoOverride(requestId, r) {
             const overrideRef = doc(db, "turno_overrides", requestId);
-            if (r.type !== 'cambio_turno' || r.obscured || !r.swapWith || !r.dateFrom) {
+            if (r.type !== 'cambio_turno' || r.obscured || !r.swapWith || !r.dateFrom || (r.needsAccept === true && !r.accepted)) {
                 await deleteDoc(overrideRef).catch(() => {});
                 return;
             }
@@ -2268,7 +2272,7 @@
                 let requestId;
                 if (window.editingId) {
                     const oldR = requests.find(x => x.id === window.editingId);
-                    if (oldR && payload.type === 'copertura_reperibilita' && ['name', 'swapWith', 'timeSlot', 'dateFrom'].every(k => (oldR[k] ?? null) === (payload[k] ?? null))) {
+                    if (oldR && (payload.type === 'copertura_reperibilita' || payload.type === 'cambio_turno') && oldR.type === payload.type && ['name', 'swapWith', 'timeSlot', 'dateFrom', 'myShift', 'otherShift', 'otherDate'].every(k => (oldR[k] ?? null) === (payload[k] ?? null))) {
                         // stessa cessione: l'ok del collega già dato resta valido (e le vecchie non lo chiedono)
                         if (oldR.needsAccept === true) payload.accepted = !!oldR.accepted; else { delete payload.needsAccept; delete payload.accepted; }
                     }
