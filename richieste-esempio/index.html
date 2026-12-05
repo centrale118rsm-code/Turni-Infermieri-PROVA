@@ -1404,6 +1404,30 @@
 
         // Le cessioni di reperibilità entrano da sole nel programma turni: sono già "inserite"
         // (verdi, senza spunta). Resta la possibilità di modificarle o ritirarle.
+        // Richieste già passate nei turni dall'app infermieri (Area coordinatore › Automatiche):
+        // registro infermieri26_config/<ns>automazioni_fatte. L'app ufficiale usa i documenti
+        // "prova_" e non segna la richiesta qui, quindi lo stato si legge dal registro.
+        // 05/12/2026 (Mat): il cambio turno accettato dal collega diventa verde "Inserita automaticamente".
+        let AU_CFG_R = {}, AU_DONE_R = {};
+        (async () => {
+            try { await authReadyPromise; } catch (e) {}
+            onSnapshot(doc(db, "infermieri26_config", INF_APP_NS + "automazioni"), (d) => { AU_CFG_R = d.exists() ? (d.data() || {}) : {}; if (window.renderRequests) window.renderRequests(); }, (err) => console.warn("Automatiche non leggibili:", err));
+            onSnapshot(doc(db, "infermieri26_config", INF_APP_NS + "automazioni_fatte"), (d) => { AU_DONE_R = d.exists() ? ((d.data() || {}).r || {}) : {}; if (window.renderRequests) window.renderRequests(); }, (err) => console.warn("Registro automatiche non leggibile:", err));
+        })();
+        // '' = niente di automatico · 'auto' / 'mano' = già nei turni · 'arriva' = cambio accettato che
+        // l'app sta per scrivere nei turni (il motore passa ogni 15 minuti)
+        function autoState(r) {
+            if (!r || r.obscured) return '';
+            const d = AU_DONE_R[r.id];
+            if (d) return (d.how === 'auto' || d.how === 'mano') ? d.how : '';   // bloccata / annullata: resta al coordinatore
+            if (r.type !== 'cambio_turno' || !r.swapWith || r.shiftMove || r.needsAccept !== true || !r.accepted || r.refused) return '';
+            if (r.headNurseApproval === 'no' || r.headNurseApproval === 'rifiutata' || r.headNurseApproval === 'attesa') return '';
+            const x = (AU_CFG_R.tipi || {}).cambio_turno, set = !!x && typeof x.on === 'boolean';
+            if (set && !x.on) return '';
+            const since = (x && x.since) || (!set ? '2026-12-03T20:40:00.000Z' : '');
+            if (since && String(r.timestamp || '') < since) return '';
+            return 'arriva';
+        }
         function isAutoRep(r) {
             return !!r && r.type === 'copertura_reperibilita' && !r.obscured && !(r.needsAccept === true && !r.accepted) && (r.autoApplied === true || BIBBIA_CONFIG_R.autoSyncReperibilita !== false);
         }
@@ -2481,6 +2505,7 @@
             if (r.headNurseApproval === 'no') return false;
             if (r.insertedInShifts) return false;
             if (isAutoRep(r)) return false;
+            if (autoState(r)) return false;
             return true;
         };
         function formatDateShort(iso) {
@@ -2533,10 +2558,10 @@
                         </div>`;
                 }
 
-                const auto = isAutoRep(r);
+                const auto = isAutoRep(r), aSt = autoState(r);
                 const rowClass = r.obscured ? "row-obscured"
                     : r.headNurseApproval === 'no' ? "row-rejected"
-                    : (r.insertedInShifts || auto) ? "row-confirmed"
+                    : (r.insertedInShifts || auto || aSt) ? "row-confirmed"
                     : "row-pending";
 
                 // Stato scritto in parole (oltre al colore della riga).
@@ -2547,8 +2572,10 @@
                         else if (r.headNurseApproval === 'no') chips += `<span class="status-chip st-no">✗ Non approvata</span>`;
                         else                                   chips += `<span class="status-chip st-wait">⏳ Da approvare</span>`;
                     }
+                    if (r.needsAccept === true && r.accepted && r.swapWith) chips += `<span class="status-chip st-ok">✓ Accettato da ${esc(r.swapWith)}</span>`;
                     if (auto) chips += `<span class="status-chip st-ok">✓ Inserita in automatico</span>`;
-                    else if (r.insertedInShifts) chips += `<span class="status-chip st-ok">✓ Inserita nei turni</span>`;
+                    else if (aSt === 'auto' || aSt === 'arriva' || (r.insertedInShifts && r.autoInserted)) chips += `<span class="status-chip st-ok">✓ Inserita automaticamente</span>`;
+                    else if (r.insertedInShifts || aSt === 'mano') chips += `<span class="status-chip st-ok">✓ Inserita nei turni</span>`;
                     else if (r.headNurseApproval !== 'no' && !repWaitsAccept(r)) chips += `<span class="status-chip st-wait">⏳ Da inserire nei turni</span>`;
                 }
 
@@ -2559,7 +2586,7 @@
                 const acceptHtml = repWaitsAccept(r) ? ((repSameName(currentUser, r.swapWith) || window.isAdmin)
                     ? `<span style="display:inline-flex;gap:6px;flex-wrap:wrap"><button class="btn-quick-insert" style="background:#059669;color:#fff;border-color:#059669" onclick="event.stopPropagation(); window.answerCessione('${r.id}', true)">Accetto</button><button class="btn-quick-insert" style="background:#fff;color:#dc2626;border-color:#ef4444" onclick="event.stopPropagation(); window.answerCessione('${r.id}', false)">Rifiuto</button></span>`
                     : `<span style="color:#d97706;font-weight:800;background:rgba(255,255,255,0.7);padding:2px 6px;border-radius:4px;font-size:0.65rem;border:1px solid #f59e0b;">⏳ Attende l'ok di ${esc(r.swapWith)}</span>`) : '';
-                const insertButton = (!r.obscured && !auto && window.isAdmin) ? `
+                const insertButton = (!r.obscured && !auto && !aSt && window.isAdmin) ? `
                     <button class="btn-quick-insert ${r.insertedInShifts ? 'inserted' : ''}" onclick="event.stopPropagation(); window.toggleInserted('${r.id}', ${!!r.insertedInShifts})">
                         <span class="material-icons-round" style="font-size:14px">${r.insertedInShifts ? 'check_circle' : 'radio_button_unchecked'}</span>
                         ${r.insertedInShifts ? 'Inserito' : 'Segna inserito'}
@@ -2650,8 +2677,12 @@
                         <div class="detail-value" style="font-size:0.95rem;">
                             ${isAutoRep(r)
                                 ? `<span style="color:#059669;font-weight:700;">✓ Inserita in automatico nel programma turni</span><div style="font-size:0.78rem;color:#64748b;font-weight:600;margin-top:4px;">Le fasce cedute compaiono subito nel calendario delle reperibilità: non serve spuntarla.</div>`
+                                : autoState(r) === 'arriva'
+                                ? `<span style="color:#059669;font-weight:700;">✓ Inserita automaticamente</span><div style="font-size:0.78rem;color:#64748b;font-weight:600;margin-top:4px;">Il collega ha accettato: il cambio compare nei turni entro pochi minuti.</div>`
+                                : (autoState(r) === 'auto' || autoState(r) === 'mano')
+                                ? `<span style="color:#059669;font-weight:700;">✓ ${autoState(r) === 'auto' ? 'Inserita automaticamente' : 'Inserita nei turni'}${AU_DONE_R[r.id].at ? ' il ' + new Date(AU_DONE_R[r.id].at).toLocaleString('it-IT') : ''}</span>`
                                 : r.insertedInShifts
-                                ? `<span style="color:#059669;font-weight:700;">✓ Inserita il ${r.insertedAt ? new Date(r.insertedAt).toLocaleString('it-IT') : 'Data non disponibile'}</span>`
+                                ? `<span style="color:#059669;font-weight:700;">✓ ${r.autoInserted ? 'Inserita automaticamente' : 'Inserita'} il ${r.insertedAt ? new Date(r.insertedAt).toLocaleString('it-IT') : 'Data non disponibile'}</span>`
                                 : `<span style="color:#64748b;font-weight:700;">⏳ In attesa di inserimento</span>`}
                         </div>
                      </div>`;
