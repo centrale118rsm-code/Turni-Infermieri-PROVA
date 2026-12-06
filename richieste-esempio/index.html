@@ -156,6 +156,12 @@
         .fab:active { transform: scale(0.95); }
         .fab .material-icons-round { font-size: 26px; }
 
+        .draft-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 700; width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #1e293b; color: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: 0.85rem; font-weight: 600; }
+        .draft-bar .draft-txt { flex: 1; line-height: 1.3; }
+        .draft-bar button { border: none; border-radius: 10px; padding: 8px 12px; font: inherit; font-weight: 800; cursor: pointer; }
+        .draft-bar .draft-go { background: #3b82f6; color: #fff; }
+        .draft-bar .draft-no { background: transparent; color: #cbd5e1; }
+        .fullday-wrap { font-weight: 800; margin-bottom: 8px; }
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
             z-index: 2000; display: none; align-items: flex-end; justify-content: center;
@@ -501,11 +507,11 @@
     </div>
 
     <!-- MODAL AGGIUNGI / MODIFICA -->
-    <div id="add-modal" class="modal-overlay" onclick="window.closeModal('add-modal', event)">
+    <div id="add-modal" class="modal-overlay">
         <div class="modal-content" onclick="event.stopPropagation()">
             <div class="modal-header">
                 <h3 id="modal-title-add">Nuova Richiesta</h3>
-                <span class="material-icons-round" style="cursor:pointer; color:var(--text-sec)" onclick="window.closeModal('add-modal')">close</span>
+                <span class="material-icons-round" style="cursor:pointer; color:var(--text-sec)" onclick="window.closeAddModal()">close</span>
             </div>
             
             <form id="requestForm" onsubmit="window.saveRequest(event)">
@@ -689,6 +695,17 @@
                         <label>Al Giorno <span style="text-transform:none;font-weight:400;color:#94a3b8">(opzionale)</span></label>
                         <input type="date" id="reqDateTo" class="form-control">
                     </div>
+                </div>
+
+                <!-- Recupero ore (06/12/2026, Mat): a ore (dalle/alle, anche per più giorni di fila) o a giornata intera -->
+                <div class="form-group" id="hours-group" style="display:none">
+                    <label class="checkbox-wrapper fullday-wrap" id="fullDayWrap"><input type="checkbox" id="reqFullDay"> Giornata intera (anche più giorni di fila)</label>
+                    <label id="hoursLabel">Orario del recupero (ogni giorno)</label>
+                    <div class="hours-row" id="hoursRow">
+                        <div><small>dalle</small><input type="time" id="reqHourFrom" class="form-control" step="300"></div>
+                        <div><small>alle</small><input type="time" id="reqHourTo" class="form-control" step="300"></div>
+                    </div>
+                    <div class="days-hint" id="hoursHint"></div>
                 </div>
 
                 <div class="form-group" id="days-group">
@@ -1812,13 +1829,47 @@
             if (APPROVAL_TYPES.includes(val)) {
                 approvalGroup.style.display = 'block';
             }
+            document.getElementById('hours-group').style.display = HOUR_TYPES.includes(val) ? 'block' : 'none';
+            document.getElementById('reqHourFrom').required = false; document.getElementById('reqHourTo').required = false;
+            if (HOUR_TYPES.includes(val)) applyHoursMode();
+            else document.getElementById('reqFullDay').checked = false;
         });
+        // Recupero ore (06/12/2026, Mat, come nel portale autisti): "dalle" e "alle" (anche per più giorni
+        // di fila, stesso orario ogni giorno) oppure "Giornata intera" con i giorni effettivi.
+        const HOUR_TYPES = ['recupero_ore'];
+        const isFullDay = () => document.getElementById('reqType').value === 'recupero_ore' && document.getElementById('reqFullDay').checked;
+        function hoursMinutes(from, to) {
+            const m = t => { const p = String(t || '').split(':'); return p.length === 2 ? (+p[0]) * 60 + (+p[1]) : NaN; };
+            let d = m(to) - m(from); if (isNaN(d)) return null; if (d <= 0) d += 24 * 60;   // a cavallo della mezzanotte
+            return d;
+        }
+        function hoursLabel(min) { return Math.floor(min / 60) + 'h' + (min % 60 ? String(min % 60).padStart(2, '0') : ''); }
+        function hoursText(r) { if (r && r.fullDay) return 'giornata intera'; if (!r || !r.hourFrom || !r.hourTo) return ''; const d = hoursMinutes(r.hourFrom, r.hourTo); return `${r.hourFrom}–${r.hourTo}${d ? ' (' + hoursLabel(d) + ')' : ''}`; }
+        function updateHoursHint() {
+            const f = document.getElementById('reqHourFrom').value, t = document.getElementById('reqHourTo').value, el = document.getElementById('hoursHint');
+            const d = f && t ? hoursMinutes(f, t) : null;
+            el.textContent = d ? 'Durata: ' + hoursLabel(d) : '';
+        }
+        ['reqHourFrom', 'reqHourTo'].forEach(id => document.getElementById(id).addEventListener('input', updateHoursHint));
+        function applyHoursMode() {
+            if (!HOUR_TYPES.includes(document.getElementById('reqType').value)) return;
+            const full = isFullDay();
+            document.getElementById('hoursLabel').style.display = full ? 'none' : '';
+            document.getElementById('hoursRow').style.display = full ? 'none' : '';
+            document.getElementById('hoursHint').style.display = full ? 'none' : '';
+            document.getElementById('reqHourFrom').required = !full; document.getElementById('reqHourTo').required = !full;
+            document.getElementById('date-to-group').style.display = 'block';
+            document.getElementById('days-group').style.display = full ? 'block' : 'none';
+            updateHoursHint();
+        }
+        document.getElementById('reqFullDay').addEventListener('change', applyHoursMode);
 
         // ============================================================
         // OPEN ADD / EDIT MODAL
         // ============================================================
         window.openAddModal = function(presetType) {
             if (!currentUser) { alert("Attendi qualche istante, sto ancora verificando chi sei..."); return; }
+            hideDraftBar();
             window.editingId = null;
             document.getElementById('modal-title-add').textContent = "Nuova Richiesta";
             document.getElementById('requestForm').reset();
@@ -1837,13 +1888,17 @@
             window.openModal('add-modal');
         };
 
-        window.editRequest = async function(id) {
-            const r = requests.find(x => x.id === id);
-            if (!r) return;
-            window.editingId = id;
+        // draft = bozza da riprendere (vedi offerDraft): senza id è una richiesta nuova
+        window.editRequest = async function(id, draft) {
+            const found = id ? requests.find(x => x.id === id) : null;
+            if (!found && !draft) return;
+            const r = Object.assign({}, found || {}, draft || {});
+            hideDraftBar();
+            window.editingId = found ? id : null;
             window.closeModal('detail-modal');
 
-            document.getElementById('modal-title-add').textContent = "Modifica Richiesta";
+            document.getElementById('modal-title-add').textContent = found ? "Modifica Richiesta" : "Nuova Richiesta";
+            document.getElementById('requestForm').reset();   // niente residui di una richiesta aperta prima
             const nameSelect = document.getElementById('reqName');
             nameSelect.disabled = !(currentUser === 'Centrale 118' || currentUser === 'Ospite' || window.isAdmin);
             nameSelect.value = r.name;
@@ -1856,6 +1911,10 @@
             if (r.dateTo && r.dateTo !== r.dateFrom) document.getElementById('reqDateTo').value = r.dateTo;
             if (r.effectiveDays && r.effectiveDays !== "N/A") document.getElementById('reqDays').value = r.effectiveDays;
             if (r.notes) document.getElementById('reqNotes').value = r.notes;
+            document.getElementById('reqHourFrom').value = r.hourFrom || ''; document.getElementById('reqHourTo').value = r.hourTo || '';
+            // recupero senza orario (anche quelli di prima) = giornata intera
+            document.getElementById('reqFullDay').checked = r.type === 'recupero_ore' && (r.fullDay === true || (r.fullDay !== false && !r.hourFrom));
+            applyHoursMode();
 
             if (r.type === 'cambio_turno') {
                 const modeR = document.querySelector(`input[name="cambioMode"][value="${r.nightSwap ? 'notte' : 'giorno'}"]`);
@@ -1885,7 +1944,7 @@
                 }
             }
 
-            document.getElementById('btnSubmit').textContent = "SALVA MODIFICHE";
+            document.getElementById('btnSubmit').textContent = found ? "SALVA MODIFICHE" : "INVIA RICHIESTA";
             window.openModal('add-modal');
         };
 
@@ -1929,6 +1988,7 @@
             snapshot.forEach(d => { if (SAFE_ID.test(d.id)) requests.push({ id: d.id, ...d.data() }); });
             window.renderRequests();
             tryOpenPendingDeepLink();
+            if (!(snapshot.metadata && snapshot.metadata.fromCache)) offerDraft();
         }));
 
         // ============================================================
@@ -2172,6 +2232,10 @@
                 // non l'invio della richiesta in sé.
             }
 
+            const fullDay = reqType === 'recupero_ore' && isFullDay();
+            const isHours = HOUR_TYPES.includes(reqType) && !fullDay;
+            const hFrom = isHours ? document.getElementById('reqHourFrom').value : '', hTo = isHours ? document.getElementById('reqHourTo').value : '';
+            if (isHours && (!hFrom || !hTo || !hoursMinutes(hFrom, hTo))) { alert("Indica l'orario del recupero: dalle e alle."); return; }
             const payload = {
                 name:             document.getElementById('reqName').value,
                 type:             reqType,
@@ -2181,7 +2245,10 @@
                 otherShift:       otherShift,
                 dateFrom:         dFrom,
                 dateTo:           (reqType === 'copertura_reperibilita' || !dToRaw) ? dFrom : dToRaw,
-                effectiveDays:    (reqType === 'copertura_reperibilita') ? "N/A" : (document.getElementById('reqDays').value || "1"),
+                hourFrom:         isHours ? hFrom : null,
+                hourTo:           isHours ? hTo : null,
+                fullDay:          fullDay || null,
+                effectiveDays:    (reqType === 'copertura_reperibilita' || isHours) ? "N/A" : (document.getElementById('reqDays').value || "1"),
                 notes:            document.getElementById('reqNotes').value.trim(),
                 headNurseApproval: APPROVAL_TYPES.includes(reqType) ? 'si' : 'non_richiesta',
                 insertedInShifts:  false,
@@ -2225,7 +2292,8 @@
             const SHIFT_NAMES_SUMMARY = { M: 'Mattina', P: 'Pomeriggio', N: 'Notte' };
             if (payload.myShift && !payload.nightSwap) html += row('Il tuo turno', SHIFT_NAMES_SUMMARY[payload.myShift] || payload.myShift);
             if (payload.otherShift && !payload.nightSwap) html += row('Turno di ' + (payload.swapWith || 'collega'), SHIFT_NAMES_SUMMARY[payload.otherShift] || payload.otherShift);
-            if (payload.type !== 'copertura_reperibilita' && payload.type !== 'cambio_turno') html += row('Giorni effettivi', payload.effectiveDays);
+            if (payload.hourFrom || payload.fullDay) html += row('Orario', payload.fullDay ? 'Giornata intera' : esc(hoursText(payload)));
+            if (payload.type !== 'copertura_reperibilita' && payload.type !== 'cambio_turno' && payload.effectiveDays !== 'N/A') html += row('Giorni effettivi', payload.effectiveDays);
             if (payload.notes) html += row('Note', payload.notes);
 
             // Per le richieste di assenza (ferie, permessi, ecc.) chiediamo se il consenso
@@ -2254,7 +2322,7 @@
 
         // Torna al form per correggere, senza perdere quanto già compilato.
         window.backToEditRequest = function(e) {
-            if (e && e.target !== e.currentTarget) return;
+            if (e && (e.target !== e.currentTarget || (overlayDownTarget && overlayDownTarget !== e.currentTarget))) return;
             window.closeModal('confirm-request-modal');
             window.openModal('add-modal');
         };
@@ -2326,6 +2394,7 @@
                 document.getElementById('requestForm').reset();
                 window.editingId = null;
                 pendingRequestPayload = null;
+                clearDraft();
                 document.getElementById('reqType').dispatchEvent(new Event('change'));
                 window.closeModal('confirm-request-modal');
                 if (navigator.vibrate) navigator.vibrate(50);
@@ -2518,6 +2587,7 @@
             const dFrom = formatDateIt(r.dateFrom), dTo = formatDateIt(r.dateTo || r.dateFrom);
             let t = dFrom === dTo ? dFrom : `${dFrom} - ${dTo}`;
             if (r.type === 'copertura_reperibilita' && r.timeSlot) t += ` (${r.timeSlot})`;
+            if (r.hourFrom || r.fullDay) t += ` · ${hoursText(r)}`;
             return t;
         }
 
@@ -2696,7 +2766,7 @@
 
             const dFrom   = new Date(r.dateFrom).toLocaleDateString('it-IT');
             const dTo     = new Date(r.dateTo).toLocaleDateString('it-IT');
-            const periodStr = (r.type === 'copertura_reperibilita' || dFrom === dTo) ? 'Il ' + dFrom : 'Dal ' + dFrom + ' al ' + dTo;
+            const periodStr = ((r.type === 'copertura_reperibilita' || dFrom === dTo) ? 'Il ' + dFrom : 'Dal ' + dFrom + ' al ' + dTo) + (r.hourFrom || r.fullDay ? ', ' + esc(hoursText(r)) : '');
             const urlTurni  = `https://centrale118rsm-code.github.io/Turni-Infermieri-2026/?date=${encodeURIComponent(r.dateFrom || "")}#${encodeURIComponent(r.dateFrom || "")}`;
 
             html += `<div class="detail-item">
@@ -2709,7 +2779,7 @@
                         </div>
                      </div>`;
 
-            if (r.type !== 'copertura_reperibilita') {
+            if (r.type !== 'copertura_reperibilita' && r.effectiveDays !== 'N/A') {
                 html += `<div class="detail-item"><div class="detail-label">Giorni Effettivi</div><div class="detail-value">${esc(r.effectiveDays)}</div></div>`;
             }
 
@@ -2789,17 +2859,91 @@
         // ============================================================
         // MODAL HELPERS
         // ============================================================
+        // 06/12/2026 (Mat: "stavo modificando una richiesta e si è chiusa all'improvviso"):
+        //  - una finestra si chiude col tocco fuori solo se il tocco è INIZIATO fuori: prima bastava
+        //    selezionare del testo (o trascinare il dito) e finire sopra lo sfondo per chiuderla;
+        //  - la finestra della richiesta non si chiude più toccando fuori, solo con la X;
+        //  - riaprire una finestra appena chiusa annulla la chiusura ancora in corso (prima, entro
+        //    0,3 secondi, la finestra spariva lo stesso);
+        //  - quello che si sta scrivendo resta in una bozza sul telefono: se la pagina si ricarica
+        //    (app riaperta, pannello ricaricato, telefono che chiude la scheda) si può riprendere.
+        let overlayDownTarget = null;
+        document.addEventListener('pointerdown', (e) => { overlayDownTarget = e.target; }, true);
+        const modalCloseTimers = {};
         window.openModal = function(id) {
+            clearTimeout(modalCloseTimers[id]);
             document.getElementById(id).style.display = 'flex';
             setTimeout(() => document.getElementById(id).classList.add('open'), 10);
         };
 
         window.closeModal = function(id, e) {
-            if (e && e.target !== e.currentTarget) return;
+            if (e && (e.target !== e.currentTarget || (overlayDownTarget && overlayDownTarget !== e.currentTarget))) return;
             const m = document.getElementById(id);
             m.classList.remove('open');
-            setTimeout(() => m.style.display = 'none', 300);
+            clearTimeout(modalCloseTimers[id]);
+            modalCloseTimers[id] = setTimeout(() => m.style.display = 'none', 300);
         };
+        window.closeAddModal = function() { clearDraft(); window.closeModal('add-modal'); };
+
+        // ── Bozza della richiesta che si sta scrivendo ──
+        const DRAFT_KEY = '118_bozza_' + location.pathname;   // una per portale (autisti, infermieri ed esempi stanno sullo stesso sito)
+        const DRAFT_MAX_AGE = 24 * 3600 * 1000;
+        let draftOffered = false;
+        function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} hideDraftBar(); }
+        function readDraft() {
+            try {
+                const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+                if (!d || !d.type || Date.now() - (d.at || 0) > DRAFT_MAX_AGE) return null;
+                return d;
+            } catch (e) { return null; }
+        }
+        function saveDraft() {
+            const m = document.getElementById('add-modal');
+            if (!m.classList.contains('open') && m.style.display !== 'flex') return;
+            const g = id => document.getElementById(id);
+            if (!g('reqType').value) return;
+            const d = {
+                at: Date.now(), user: currentUser || '', editingId: window.editingId || null,
+                name: g('reqName').value, type: g('reqType').value, swapWith: g('reqNameSwap').value,
+                dateFrom: g('reqDateFrom').value, dateTo: g('reqDateTo').value,
+                effectiveDays: g('reqDays').value, daysManual: g('reqDays').dataset.manual || '',
+                notes: g('reqNotes').value, hourFrom: g('reqHourFrom').value, hourTo: g('reqHourTo').value,
+                fullDay: g('reqFullDay').checked,
+                myShift: g('reqMyShift').value, otherShift: g('reqOtherShift').value,
+                timeSlot: [...document.querySelectorAll('input[name="reqTimeSlot"]:checked')].map(cb => cb.value).join(', ')
+            };
+            if (d.type === 'cambio_turno' && cambioIsNight()) Object.assign(d, { nightSwap: true, dateFrom: g('reqMyNight').value, otherDate: g('reqOtherNight').value });
+            try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
+        }
+        ['input', 'change'].forEach(ev => document.getElementById('requestForm').addEventListener(ev, () => setTimeout(saveDraft, 0)));
+        document.getElementById('typeTiles').addEventListener('click', () => setTimeout(saveDraft, 0));
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveDraft(); });
+        window.addEventListener('pagehide', saveDraft);
+        function hideDraftBar() { const b = document.getElementById('draftBar'); if (b) b.remove(); }
+        // Alla riapertura del portale: se c'è una richiesta lasciata a metà, si propone di riprenderla.
+        function offerDraft() {
+            if (draftOffered) return;
+            const d = readDraft();
+            if (!d) { draftOffered = true; return; }
+            if (d.user && currentUser && d.user !== currentUser) { draftOffered = true; return; }
+            if (document.getElementById('add-modal').style.display === 'flex') return;
+            draftOffered = true;
+            const what = (d.editingId ? 'la modifica di ' : '') + (getLabel(d.type) || 'una richiesta') + (d.dateFrom ? ' del ' + formatDateIt(d.dateFrom) : '');
+            const bar = document.createElement('div');
+            bar.id = 'draftBar';
+            bar.className = 'draft-bar';
+            bar.innerHTML = `<span class="material-icons-round">edit_note</span><div class="draft-txt">Avevi lasciato a metà ${esc(what)}</div>
+                <button type="button" class="draft-go">Riprendi</button><button type="button" class="draft-no">Scarta</button>`;
+            bar.querySelector('.draft-go').onclick = () => { hideDraftBar(); restoreDraft(d); };
+            bar.querySelector('.draft-no').onclick = () => clearDraft();
+            document.body.appendChild(bar);
+        }
+        function restoreDraft(d) {
+            const base = d.editingId ? requests.find(x => x.id === d.editingId) : null;
+            const over = Object.assign({}, d);
+            delete over.editingId;
+            window.editRequest(base ? base.id : null, over);
+        }
     </script>
 </body>
 </html>
