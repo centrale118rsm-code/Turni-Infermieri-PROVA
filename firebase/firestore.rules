@@ -145,10 +145,11 @@ service cloud.firestore {
     // ma lo scrive solo il telefono che in "Chi sei?" ha scelto proprio quel nome.
     // Giorni: "MM-GG" -> "F" (ferie) o "P" (permesso); note: "MM-GG" -> testo; ok: giorni barrati.
     // In riunione l'admin (password nell'app) scrive anche le colonne degli altri: lo segna in adminBy.
+    // at: "MM-GG" -> ora (ms) in cui il giorno è stato messo, serve per il contorno rosso del 3° in ferie.
     // Non si cancella: si svuota.
     match /infermieri26_desiderate/{did} {
       function okDesiderate(d) {
-        return d.keys().hasOnly(['ns', 'year', 'name', 'days', 'notes', 'ok', 'adminBy', 'byUid', 'updatedAt'])
+        return d.keys().hasOnly(['ns', 'year', 'name', 'days', 'notes', 'ok', 'at', 'adminBy', 'byUid', 'updatedAt'])
             && d.keys().hasAll(['ns', 'year', 'name', 'days', 'byUid', 'updatedAt'])
             && okNs(d.ns)
             && d.year is int && d.year >= 2026 && d.year <= 2035
@@ -157,6 +158,7 @@ service cloud.firestore {
             && d.days is map && d.days.size() <= 366
             && (!('notes' in d) || (d.notes is map && d.notes.size() <= 366))
             && (!('ok' in d) || (d.ok is map && d.ok.size() <= 366))
+            && (!('at' in d) || (d.at is map && d.at.size() <= 366))
             && d.byUid == request.auth.uid && d.updatedAt == request.time;
       }
       allow read: if signedIn();
