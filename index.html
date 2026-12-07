@@ -11310,6 +11310,20 @@ body.dark-mode #xl-view { background: #fff; }
             return Math.max(0, a.max.co - a.allow.co + back);
         } catch(e) { return null; }
     }
+    // 07/12/2026 (Mat, Bedetti): giorni dell'anno delle desiderate che nei turni sono già ferie
+    // residue dell'anno aperto (sub v, o C.O. gen-mar senza coY), contati come nel conteggio assenze.
+    function desResInShifts(d, y) {
+        const out = new Set(); y = y || desYear;
+        if(!d || y - 1 !== SHIFT_YEAR || !finalData.length || typeof absRestDay !== 'function') return out;
+        for(let r = 1; r < finalData.length; r++) {
+            if(shiftRowYear(r) !== y) continue;
+            const cell = finalData[r][d.idx] || {}, sub = String(cell.subV || '').trim().toLowerCase(), m = MONTH_MAP[finalData[r][0].v];
+            let v = String(cell.v || '').trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim();
+            if(+cell.coY > SHIFT_YEAR || absRestDay(r, d.idx) || (!ABS_CYCLE[sub] && /^r(iposo)?$/i.test(v))) continue;
+            if(sub === 'v' || (sub === 'f' && m < CO_CARRY_MONTHS)) out.add(String(m + 1).padStart(2, '0') + '-' + String(parseInt(finalData[r][1].v)).padStart(2, '0'));
+        }
+        return out;
+    }
     // spettanze della persona per le desiderate: ferie nuove (co), permessi (sp), ferie residue (res)
     function desLimits(d) { const al = desAllow(d); return { co: al.co, sp: al.sp, res: desResidueMax(d) }; }
     // true se il passaggio da b ad c supera una spettanza (solo se quel conto è cresciuto)
@@ -11649,10 +11663,14 @@ body.dark-mode #xl-view { background: #fff; }
         }
         if(!me) { el.innerHTML = `<span>Per scrivere le tue ferie desiderate scegli chi sei.</span><span class="des-who"><button onclick="requestChangeIdentityDirect()">Scegli chi sei</button></span>`; return; }
         const c = desCount(desDaysOf(me), desYear), al = desAllow(me), rmax = desResidueMax(me);
+        // residue: quelle desiderate + quelle già nei turni; le desiderate F che nei turni sono residue contano come residue
+        let rIn = new Set(); try { rIn = desResInShifts(me, desYear); } catch(e) {}
+        const rRes = desResolve(desDaysOf(me), desYear), dupS = Object.keys(rRes).filter(k => rRes[k].t === 'S' && rIn.has(k)).length, fIn = Object.keys(rRes).filter(k => rRes[k].t === 'F' && rIn.has(k)).length;
+        const sAll = c.s - dupS + rIn.size, fEff = c.f - fIn, rAll = rmax != null ? rmax - (rIn.size ? dupS : 0) + rIn.size : null;
         const save = { ok:['cloud_done', 'Salvato'], saving:['sync', 'Salvo…'], err:['cloud_off', 'Non salvato'], offline:['cloud_off', 'Solo su questo telefono'] }[desSaveState] || ['cloud_done', 'Salvato'];
         el.innerHTML = (desIsPS() ? `<span class="des-pill"><b class="des-ps-tag">${desPSTag()}</b> a nome di <b>${esc(me.name)}</b></span><span class="des-who"><button onclick="desPSPick()">cambia</button> · <button onclick="desLogOpen()">Storico</button></span>` : '')
-            + `<span class="des-pill${rmax != null && c.s > rmax ? ' over' : ''}" title="Ferie residue del ${desYear - 1}: quelle che restano dell'anno ${desYear - 1}"><i style="background:var(--bg-ferie)"></i>Residue ${desYear - 1} <b>${c.s}</b>${rmax != null ? '/' + rmax : ''}</span>`
-            + `<span class="des-pill${c.f > al.co ? ' over' : ''}" title="Ferie nuove del ${desYear}"><i style="background:var(--bg-cong)"></i>Ferie ${desYear} <b>${c.f}</b>/${al.co}</span>`
+            + `<span class="des-pill${rAll != null && sAll > rAll ? ' over' : ''}" title="Ferie residue del ${desYear - 1} programmate nel ${desYear}${rIn.size ? ': ' + rIn.size + ' già nei turni' : ''}"><i style="background:var(--bg-ferie)"></i>Residue ${desYear - 1} <b>${sAll}</b>${rAll != null ? '/' + rAll : ''}${rIn.size ? ` <small>(${rIn.size} nei turni)</small>` : ''}</span>`
+            + `<span class="des-pill${fEff > al.co ? ' over' : ''}" title="Ferie nuove del ${desYear}${fIn ? ' (' + fIn + ' giorni chiesti come ' + desYear + ' sono residue nei turni)' : ''}"><i style="background:var(--bg-cong)"></i>Ferie ${desYear} <b>${fEff}</b>/${al.co}</span>`
             + `<span class="des-pill${c.p > al.sp ? ' over' : ''}"><i style="background:var(--bg-perm)"></i>Permessi <b>${c.p}</b>/${al.sp}</span>`
             + (c.auto ? `<span class="des-pill"><i style="background:var(--c-R)"></i>Riposi al 5° giorno <b>${c.auto}</b></span>` : '')
             + `<span class="des-save${desSaveState === 'err' || desSaveState === 'offline' ? ' err' : ''}" title="${save[1]}"><span class="material-icons-round">${save[0]}</span><span class="des-save-t">${save[1]}</span></span>`;
@@ -14300,7 +14318,7 @@ body.dark-mode #xl-view { background: #fff; }
             + `<div class="ab-kpi2 today"><small>Assenti oggi</small><b>${absentToday.length}<span> ${absentToday.length === 1 ? 'persona' : 'persone'}</span></b><em>${esc(absentToday.slice(0, 4).join(', ') || 'nessuno')}${absentToday.length > 4 ? '…' : ''}</em></div>`;
         const otherKeys = ABS_OTHER, otherShown = rows.some(r => otherKeys.some(k => r.counts[k])), psShown = rows.some(r => r.hours.ps > 0);
         const headL = `<th class="ab-op">${year ? 'Anno ' + SHIFT_YEAR : mName}</th>`;
-        const head = `<th>Ferie (C.O.)</th><th>Perm. straord.</th><th>Perm. notte</th><th>Perm. legge</th>${psShown ? '<th>Sindacale</th>' : ''}<th>Malattia</th><th>Recuperi</th><th title="Ferie residue del ${SHIFT_YEAR - 1} fatte nel ${SHIFT_YEAR}">Res. ${SHIFT_YEAR - 1}</th>${year ? `<th title="Ferie del ${SHIFT_YEAR} messe nel ${SHIFT_YEAR + 1} (ferie residue)">Res. ${SHIFT_YEAR} nel ${SHIFT_YEAR + 1}</th>` : ''}${otherShown ? '<th>Altre</th>' : ''}<th>Totale</th>`;
+        const head = `<th>Ferie (C.O.)</th><th>Perm. straord.</th><th>Perm. notte</th><th>Perm. legge</th>${psShown ? '<th>Sindacale</th>' : ''}<th>Malattia</th><th>Recuperi</th>${year ? `<th title="Ferie residue anno ${SHIFT_YEAR} programmate nel ${SHIFT_YEAR + 1}">Res. ${SHIFT_YEAR} nel ${SHIFT_YEAR + 1}</th>` : '<th title="Ferie residue fatte in questo mese">Ferie res.</th>'}${otherShown ? '<th>Altre</th>' : ''}<th>Totale</th>`;
         const body = rows.map((r, i) => {
             const c = k => r.counts[k] || 0, other = otherKeys.reduce((a, k) => a + c(k), 0), q = year ? absQuota(r) : null;
             return { attrs: `class="${r.isMe ? 'me' : ''}" onclick="absOpenDetail(${r.d.idx})"`,
@@ -14310,7 +14328,7 @@ body.dark-mode #xl-view { background: #fff; }
                     <td>${year ? absMeter3(q.pn) : absPillN(c('pn'), 'pn')}</td>
                     <td>${year ? absMeter3(q.pl) : absPillN(r.hours.pl, 'pl', 'h')}</td>
                     ${psShown ? `<td>${absPillN(r.hours.ps, 'ps', 'h')}</td>` : ''}
-                    <td>${absPillN(c('m'), 'm')}</td><td>${absPillN(c('r'), 'r')}</td><td>${absPillN(c('v'), 'v')}</td>${year ? `<td>${absPillN(r.nextF || 0, 'v')}</td>` : ''}
+                    <td>${absPillN(c('m'), 'm')}</td><td>${absPillN(c('r'), 'r')}</td>${year ? `<td>${absPillN(r.nextF || 0, 'v')}</td>` : `<td>${absPillN(c('v'), 'v')}</td>`}
                     ${otherShown ? `<td>${other ? `<span class="ab-pill" style="--pc:#94a3b8" title="${esc(otherKeys.filter(k => c(k)).map(k => ABS_TYPES[k].label + ' ' + c(k)).join(', '))}">${other}</span>` : '<span class="ab-dot">·</span>'}</td>` : ''}
                     <td><span class="ab-tot">${r.total || '·'}</span></td>` };
         });
@@ -14324,7 +14342,7 @@ body.dark-mode #xl-view { background: #fff; }
     function absResHtml(r, Q) {
         if(!r || !Q || !Q.co) return '';
         const nx = r.nextF || 0, left = Math.round((Q.co.max - Q.co.used) * 100) / 100, g = n => n === 1 ? 'giorno' : 'giorni';
-        return `<div class="ab-res" style="grid-template-columns:1fr"><div style="--pc:${typeColor('v')}"><small>Ferie residue in programma nel ${SHIFT_YEAR + 1}</small><b>${nx} ${g(nx)} effettivi</b><em>ferie del ${SHIFT_YEAR} messe nel ${SHIFT_YEAR + 1} (senza i riposi) · contano nelle ferie ${SHIFT_YEAR} · ${left > 0 ? 'ne restano ' + absFmtQ(left, '') + ' da mettere' : left < 0 ? 'oltre di ' + absFmtQ(-left, '') : 'nessuna rimasta'}</em></div></div>`;
+        return `<div class="ab-res" style="grid-template-columns:1fr"><div style="--pc:${typeColor('v')}"><small>Ferie residue anno ${SHIFT_YEAR} programmate nel ${SHIFT_YEAR + 1}</small><b>${nx} ${g(nx)} effettivi</b><em>ferie del ${SHIFT_YEAR} messe nel ${SHIFT_YEAR + 1} (senza i riposi) · contano nelle ferie ${SHIFT_YEAR} · ${left > 0 ? 'ne restano ' + absFmtQ(left, '') + ' da mettere' : left < 0 ? 'oltre di ' + absFmtQ(-left, '') : 'nessuna rimasta'}</em></div></div>`;
     }
     // dettaglio della persona: contatori con fatti/in programma/restano e grafico mese per mese
     function renderAbsDetail() {
@@ -16295,7 +16313,7 @@ body.dark-mode #xl-view { background: #fff; }
         const item = k => {
             const T = ABS_TYPES[k], list = r.dates[k] || [], n = list.length;
             // 07/12/2026 (Mat): si dice a quale anno valgono le ferie
-            const yNote = k === 'f' ? `Ferie ${SHIFT_YEAR}${r.nextF ? ` (anche ${r.nextF} ${r.nextF === 1 ? 'giorno' : 'giorni'} messi nel ${SHIFT_YEAR + 1})` : ''} · ` : k === 'v' ? `Ferie del ${SHIFT_YEAR - 1} fatte nel ${SHIFT_YEAR} · ` : '';
+            const yNote = k === 'f' ? `Ferie ${SHIFT_YEAR}${r.nextF ? ` (anche ${r.nextF} ${r.nextF === 1 ? 'giorno' : 'giorni'} messi nel ${SHIFT_YEAR + 1})` : ''} · ` : '';
             const sub = yNote + (k === 'p' && (r.counts.pn || 0) ? `+ ${r.counts.pn} usati dai permessi notte` : (n ? absRanges(list).length + (absRanges(list).length === 1 ? ' periodo' : ' periodi') : 'nessuno'));
             return `<div class="abd-item ${absOpenKey === k ? 'open' : ''} ${n ? '' : 'empty'}" id="abd-${k}">
                 <div class="abd-row" ${n ? `onclick="absToggle('${k}')"` : ''} style="--pc:${typeColor(k)}"><span class="sw"></span><span class="t"><b>${T.label}</b><small>${sub}</small></span><span class="n">${n}</span>${n ? '<span class="material-icons-round">expand_more</span>' : ''}</div>
