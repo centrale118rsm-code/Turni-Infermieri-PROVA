@@ -6300,6 +6300,7 @@ body.dark-mode #xl-view { background: #fff; }
     const DEFAULT_SCHEDULE_DIURNI = Object.assign({}, SCHEDULE_DIURNI);
     // Orari dei diurnisti che cambiano da una data in poi (prima valgono quelli sopra o delle impostazioni).
     const DIURNI_FROM = [ { from: '2026-10-01', m: '07:00 - 13:00', p: '13:00 - 19:00' } ];
+    let fmtCellCtx = null;   // casella che si sta disegnando { info, r, c } (per il riposo del ciclo dentro le ferie residue)
     let fmtDateCtx = null;   // giorno della riga che si sta disegnando (per gli orari dei diurnisti)
     function diurniSched(code, when) {
         code = String(code || '').toLowerCase();
@@ -11339,6 +11340,7 @@ body.dark-mode #xl-view { background: #fff; }
         if(!info) return mine ? '<div class="cell empty des-mine">+</div>' : '<div class="cell empty">-</div>';
         const box = t => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">${t}</div>`;
         if(info.t === 'V') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1}, già nei turni">${box('FERIE<br>RESIDUE')}</div>`;
+        if(info.t === 'VR' && info.fifth) return `<div class="cell spec-ferie" title="Ferie residue già nei turni sul giorno di riposo del ciclo: non scala le ferie">${box('FERIE RES.<span class="des-auto">+ RIPOSO</span>')}</div>`;   // come nel calendario turni
         if(info.t === 'VR') return `<div class="cell t-R" title="${info.fifth ? 'Giorno di riposo del ciclo dentro le ferie residue: non scala le ferie' : 'Riposo dentro le ferie residue del ' + (desYear - 1) + ', già nei turni'}">${box(`RIPOSO<span class="des-auto">${info.fifth ? 'riposo del ciclo' : 'ferie residue'}</span>`)}</div>`;
         if(info.t === 'F') return `<div class="cell spec-cong">${box('FERIE')}</div>`;
         if(info.t === 'S') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1} (contano sulle ferie rimaste del ${desYear - 1})">${box(`FERIE RES.<span class="des-auto">${desYear - 1}</span>`)}</div>`;
@@ -20359,7 +20361,7 @@ body.dark-mode #xl-view { background: #fff; }
         let prevRow = finalData[i-1];
         const isoDate = ymd(dateObj); fmtDateCtx = isoDate;
         rtCols.forEach(d => {
-            let cellInfo = row[d.idx] || { v:"", subV:"" };
+            let cellInfo = row[d.idx] || { v:"", subV:"" }; fmtCellCtx = { info: cellInfo, r: i, c: d.idx };
             let prevCellInfo = prevRow ? prevRow[d.idx] : null;
             let v = (cellInfo.v || "").toString().trim();
             if(isRepStr(v)) { let si = v.indexOf('/'); if(si !== -1) v = v.substring(0, si).trim(); }
@@ -20593,6 +20595,10 @@ body.dark-mode #xl-view { background: #fff; }
     // ── formatCell ────────────────────────────────────────────────────────────
     // repOverride: HTML della reperibilità a fasce (badge + striscia); se passato sostituisce
     // il vecchio riconoscimento dal testo della cella ("M/R").
+    function fmtResRiposo(info) {
+        const x = fmtCellCtx; if(!x || x.info !== info || typeof absCycleCode !== 'function') return '';
+        try { return absCycleCode(x.r, x.c) === 'R' ? '<div class="riposo-sub" title="Giorno di riposo del ciclo: non scala le ferie">+ RIPOSO</div>' : ''; } catch(e) { return ''; }
+    }
     function formatCell(info, prevInfo, showGraziella = false, repOverride) {
         let rawValStr = (info.v || "").toString().trim();
         let val       = rawValStr;
@@ -20654,7 +20660,7 @@ body.dark-mode #xl-view { background: #fff; }
         if(subVal === "z")
             return `<div class="cell spec-coord"><div style="flex:1;display:flex;align-items:center;text-align:center;">SOSTITUZIONE<br>COORD.</div>${repHtml}</div>`;
         if(subVal === "v")
-            return `<div class="cell spec-ferie"><div style="flex:1;display:flex;align-items:center;text-align:center;">FERIE<br>RESIDUE</div>${repHtml}</div>`;
+            return `<div class="cell spec-ferie"><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">FERIE<br>RESIDUE${fmtResRiposo(info)}</div>${repHtml}</div>`;
         if(subVal === "r")
             return `<div class="cell spec-rec"><div style="flex:1;display:flex;align-items:center;text-align:center;">RECUPERO</div>${repHtml}</div>`;
 
