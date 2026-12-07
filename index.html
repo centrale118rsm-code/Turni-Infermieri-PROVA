@@ -10155,8 +10155,10 @@ body.dark-mode #xl-view { background: #fff; }
     // quelle del ciclo (absCycleCode), come nel file Excel.
     function absFerieSub(r, c) { const s = String(((finalData[r] || [])[c] || {}).subV || '').trim().toLowerCase(); return s === 'f' || s === 'v'; }
     function absCellIsR(r, c) { return /^r(iposo)?$/i.test(String(((finalData[r] || [])[c] || {}).v || '').split('/')[0].trim()); }
+    const ABS_FIFTH_FROM = 2027;   // 07/12/2026 (Mat): la regola del 5° giorno vale dal 2027; il 2026 resta col riposo del ciclo
+    function absFifthYear(r) { try { return shiftRowYear(r) >= ABS_FIFTH_FROM; } catch(e) { return true; } }
     function absFifthRest(rowIdx, colIdx) {
-        if(rowIdx < 1 || !finalData[rowIdx] || !absFerieSub(rowIdx, colIdx) || absCellIsR(rowIdx, colIdx)) return false;
+        if(rowIdx < 1 || !finalData[rowIdx] || !absFerieSub(rowIdx, colIdx) || absCellIsR(rowIdx, colIdx) || !absFifthYear(rowIdx)) return false;
         let start = rowIdx; while(start - 1 >= 1 && finalData[start - 1] && absFerieSub(start - 1, colIdx)) start--;
         let run = 0;
         for(let r = start; r <= rowIdx; r++) {
@@ -10166,7 +10168,7 @@ body.dark-mode #xl-view { background: #fff; }
         return false;
     }
     // giorno di assenza che non conta (riposo): ferie → 5° giorno o R scritto; altre assenze → riposo del ciclo
-    function absRestDay(r, c) { return absFerieSub(r, c) ? (absCellIsR(r, c) || absFifthRest(r, c)) : absCycleCode(r, c) === 'R'; }
+    function absRestDay(r, c) { return absFerieSub(r, c) && absFifthYear(r) ? (absCellIsR(r, c) || absFifthRest(r, c)) : absCycleCode(r, c) === 'R'; }
     // ore di un giorno di assenza secondo absCycleCode
     function absCycleMinutes(code, rowIdx, colIdx) {
         if(code === 'D') return minutesFromRange(diurniSched('m', repRowDate(rowIdx)));
@@ -11373,7 +11375,8 @@ body.dark-mode #xl-view { background: #fff; }
             else out[key] = { t: 'V' };
         });
         // 07/12/2026 (Mat): ferie residue o ferie già inserite nei turni = barretta sottile (ins) in ogni casella
-        yd.forEach(({ key }) => { const o = out[key]; if(o && desInShifts(d, key, y)) out[key] = Object.assign({}, o, { ins: true }); });
+        // 07/12/2026 (Mat): la barretta si vede solo entrando come Admin
+        if(desAdmin) yd.forEach(({ key }) => { const o = out[key]; if(o && desInShifts(d, key, y)) out[key] = Object.assign({}, o, { ins: true }); });
         return out;
     }
     function desInShifts(d, key, y) {
@@ -12389,7 +12392,7 @@ body.dark-mode #xl-view { background: #fff; }
     }
 
     // ── accesso admin per la riunione (password semplice, solo su questo telefono finché resta aperto) ──
-    const DES_ADMIN_H = ['fae848e91ad34aacc53d7afd83762610ce73a840ae9e24ba84dc248725c05346'];
+    const DES_ADMIN_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a', 'ecb111b62599ec5b2b9077f52493656ba27ca9f8d59c99fbda8753632ac73dba'];   // 07/12/2026 (Mat): password "coord." (vale anche "cord.")
     function desAdminOpen() {
         document.getElementById('des-mode-menu').classList.remove('open');
         if(desAdmin) { desAdminExit(); return; }
