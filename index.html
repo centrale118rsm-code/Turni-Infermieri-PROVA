@@ -27364,7 +27364,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         { id: 'riposo-smonto', s: 'Riposo dopo lo smonto', liv: 'oro', k: 'gen', e: 1, t: 'Non fare mai saltare il riposo dopo lo smonto notte' },
         { id: 'max7', s: 'Max 7 giorni senza riposo', liv: 'oro', k: 'gen', e: 1, t: 'Mai più di 7 giorni tra un riposo e l’altro' },
         { id: 'blocchi5', s: 'Blocchi da 5 settimane', liv: 'oro', k: 'gen', e: 1, g: 'blocks', t: 'Blocchi da turnista di 5 settimane, poi entra chi non fa turni da più tempo', d: 'Il lunedì dopo la 5ª settimana il turnista torna diurnista.' },
-        { id: 'max-ferie', s: 'Max 2 in ferie', liv: 'oro', k: 'gen', e: 1, g: 'maxFerie', t: 'Ferie: massimo 2 persone alla volta', d: 'Il motore non mette in ferie un terzo quando ce ne sono già due.' },
+        { id: 'max-ferie', s: 'Max 3 in ferie', liv: 'oro', k: 'gen', e: 1, g: 'maxFerie', t: 'Ferie: massimo 3 infermieri alla volta', d: 'Il motore non mette in ferie un quarto quando ce ne sono già tre.' },   // 13/12/2026 (Mat): infermieri massimo 3
         { id: 'blocchi-ferie', s: '5 settimane e ferie', liv: 'oro', k: 'gen', t: 'Non protrarre mai le 5 settimane di turno oltre 5 giorni se chi deve subentrare è in ferie' },
         { id: 'proposta', s: 'Proposta con conferma', liv: 'oro', k: 'fun', t: 'Modifica turni: l’interessato riceve la proposta sull’app e conferma; se non accetta, il responsabile riceve l’avviso e cerca altre soluzioni' },
         { id: 'mrp', s: 'Mattina › riposo › pomeriggio', liv: 'argento', k: 'gen', e: 1, g: 'mBeforeRest', t: 'Mattina › riposo › pomeriggio è la regola', d: 'Il riposo del diurnista arriva dopo una mattina e prima di un pomeriggio.' },
@@ -27770,7 +27770,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         rules.balance = bbOn('riposo-extra');
         rules.noFestRest = bbOn('festivo');
         rules.sunEq = bbOn('domeniche');
-        return GTEngine.mergeOpts({ model: g.model || adm2DefModel(), turni: g.turni || 'pmnsr', nights: Math.max(1, Math.min(2, coverageMin.N || 1)), covM: coverageMin.M, covP: coverageMin.P, maxFerie: 2, maxRun: bbOn('max7') ? 7 : 6, lookAhead: true, rules });
+        return GTEngine.mergeOpts({ model: g.model || adm2DefModel(), turni: g.turni || 'pmnsr', nights: Math.max(1, Math.min(2, coverageMin.N || 1)), covM: coverageMin.M, covP: coverageMin.P, maxFerie: 3, maxRun: bbOn('max7') ? 7 : 6, lookAhead: true, rules });
     }
     // notti a persona al giorno: il minimo dell'app o il numero più frequente nei 36 giorni prima dei turni nuovi (infermieri: 3)
     function adm2Nights() {
