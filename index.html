@@ -3931,6 +3931,24 @@ body.dark-mode .nq-fh { color:#f9a8d4; }
 .nq-fl-w { color:var(--text-sec); }
 .nq-fl-r b { font-variant-numeric:tabular-nums; }
 .nq-fl-t, .nq-fl-e { font-size:.75rem; color:var(--text-sec); font-weight:700; padding-top:4px; }
+/* 13/12/2026 (Mat): festivi non lavorati divisi per motivo */
+.nq-why { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; padding:0 0 2px 2px; font-size:.7rem; }
+.nq-why > span, .nq-why-t { display:inline-flex; align-items:center; gap:3px; }
+.nq-why-leg > span { display:block; }
+.nq-why-leg > span .material-icons-round { vertical-align:-2px; margin-right:3px; }
+.nq-why > span { padding:1px 7px 1px 5px; border-radius:999px; font-weight:700; color:var(--wc); background:color-mix(in srgb, var(--wc) 12%, transparent); border:1px solid color-mix(in srgb, var(--wc) 35%, transparent); }
+.nq-why .material-icons-round, .nq-why-leg .material-icons-round, .nq-why-t .material-icons-round { font-size:.95em; }
+.nq-why > span.nq-why-0 { color:var(--text-sec); background:none; border-color:transparent; font-weight:600; }
+.nq-why em { margin-left:auto; font-style:normal; color:var(--text-sec); font-weight:700; }
+.nq-why-leg { display:flex; flex-direction:column; gap:3px; }
+.nq-why-leg > span .material-icons-round, .nq-why-leg b, .nq-why-t { color:var(--wc); }
+.nq-fl-r.no { opacity:.85; }
+.nq-fl-r.no .nq-fl-w { font-weight:600; }
+.nq-note { display:flex; gap:8px; align-items:flex-start; margin:8px 0; padding:9px 11px; border-radius:12px; background:rgba(71,85,105,.08); border:1px solid rgba(71,85,105,.2); font-size:.8rem; line-height:1.35; }
+.nq-note.fest { background:rgba(219,39,119,.07); border-color:rgba(219,39,119,.3); }
+.nq-note > .material-icons-round { font-size:1.15rem; color:#475569; margin-top:1px; }
+.nq-note.fest > .material-icons-round { color:#db2777; }
+body.dark-mode .nq-why > span:not(.nq-why-0) { filter:brightness(1.4); }
 /* classifica: bottoni delle voci e riquadro della media */
 .nq-chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:6px; }
 .nq-chips button { display:flex; align-items:center; gap:6px; padding:9px 10px; border-radius:12px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-main); font:inherit; font-size:.8rem; font-weight:700; cursor:pointer; text-align:left; }
@@ -14645,6 +14663,47 @@ body.dark-mode #xl-view { background: #fff; }
         if(info.justified && !info.pnTail && prevPlainNight(rowIdx, colIdx)) return minutesFromRange(SCHEDULE["SM"]);   // assenza sul festivo dopo una notte: lo smonto conta
         return 0;
     }
+    // 13/12/2026 (Mat, dal collega che faceva i turni su Excel): il numero dei festivi da solo crea malumori.
+    // Per ogni festivo NON lavorato si dice il perché: 'scelta' = ferie, permessi o recuperi sul festivo, o
+    // festivo non lavorato/non goduto attaccato a un periodo di assenza chiesto; 'riposo' = riposo del ciclo
+    // (o del diurnista) capitato sul festivo; 'casa' = festivo non goduto o non lavorato da solo (lasciato a
+    // casa dal servizio); 'altro' = malattia, lutto, gravidanza, distacco, aspettativa. I festivi non devono
+    // essere uguali per tutti: chi sceglie di stare a casa ne fa meno.
+    const FEST_SCELTA = ['f', 'v', 'p', 'pn', 'r', 'pl', 'ps', 'c', 's', 'a'];
+    const FEST_WHY = {
+        scelta: { l: 'a casa per scelta', s: 'per scelta', d: 'ferie, permessi o recuperi', ic: 'beach_access', col: '#0891b2' },
+        riposo: { l: 'riposo sul festivo', s: 'riposo', d: 'il riposo del suo turno capitava sul festivo', ic: 'hotel', col: '#64748b' },
+        casa: { l: 'lasciato a casa', s: 'lasciato a casa', d: 'festivo non goduto: lasciato a casa dal servizio', ic: 'home', col: '#d97706' },
+        altro: { l: 'malattia o altro', s: 'malattia o altro', d: 'malattia, lutto, gravidanza, distacco, aspettativa', ic: 'healing', col: '#9333ea' }
+    };
+    function festCell(r, c) {
+        const x = (finalData[r] || [])[c] || {};
+        return { sub: String(x.subV || '').trim().toLowerCase(), own: String(x.v || '').split('/')[0].trim() };
+    }
+    function festWhyNot(rowIdx, colIdx) {
+        const { sub, own } = festCell(rowIdx, colIdx), isR = /^(r|riposo)$/i.test(own);
+        if(sub === 'ng' || sub === 'nl') return festLinked(rowIdx, colIdx) ? 'scelta' : 'casa';
+        if(sub && SPECIAL_SUBCODES[sub] !== undefined) {
+            if(isR && (sub === 'f' || sub === 'v') && !absFerieRLeft(rowIdx, colIdx)) return 'riposo';   // riposo scritto dentro le ferie (fino al 2026)
+            if(FEST_SCELTA.includes(sub)) return 'scelta';
+            return sub === 'z' ? '' : 'altro';
+        }
+        if(isR) return 'riposo';
+        return '';
+    }
+    // festivo non lavorato attaccato a un'assenza chiesta: andando avanti e indietro (fino a 4 giorni) si
+    // saltano riposi, smonti e altri festivi; il primo giorno che si trova deve essere ferie/permesso/recupero
+    function festLinked(rowIdx, colIdx) {
+        return [-1, 1].some(dir => {
+            for(let r = rowIdx + dir, n = 0; n < 4 && r >= 1 && r < finalData.length; r += dir, n++) {
+                const { sub, own } = festCell(r, colIdx);
+                if(FEST_SCELTA.includes(sub)) return true;
+                if(sub === 'ng' || sub === 'nl' || sub === 'x' || (!sub && /^(r|riposo|s|sm)$/i.test(own))) continue;
+                return false;
+            }
+            return false;
+        });
+    }
     // ═══ EQUITÀ DELL'ANNO (versione 2) ═══════════════════════════════════
     // Ogni numero con lo scarto dalla media della squadra; in alto media, chi ne ha di più e
     // chi di meno; reperibilità di domenica o festivo. Sul telefono una scheda per persona.
@@ -14655,7 +14714,7 @@ body.dark-mode #xl-view { background: #fff; }
         const all = buildDaysIndex(), days = eqPeriod === 'oggi' ? all.filter(dd => dd.date <= today) : all;
         const R = repData(), me = prefMe();
         const rows = drivers.filter(d => !d.hidden).map(d => {
-            const r = { d, isMe: !!me && me.idx === d.idx, notti: 0, dom: 0, sab: 0, we: 0, fest: 0, festH: 0, festList: [], repT: 0, repF: 0, repH: 0, repCop: 0, worked: 0, active: false };
+            const r = { d, isMe: !!me && me.idx === d.idx, notti: 0, dom: 0, sab: 0, we: 0, fest: 0, festH: 0, festList: [], festNo: { scelta: 0, riposo: 0, casa: 0, altro: 0 }, repT: 0, repF: 0, repH: 0, repCop: 0, worked: 0, active: false };
             days.forEach(dd => {
                 const info = computeDayInfo(dd.rowIdx, d.idx); r.worked += info.minutes || 0; if(info.code) r.active = true;
                 const c = info.justified ? '' : info.code;
@@ -14665,7 +14724,8 @@ body.dark-mode #xl-view { background: #fff; }
                     if(g === 0) r.dom++; if(g === 6) r.sab++;
                     if(c === 'N' || c === 'M+N') r.notti++;
                 }
-                if(HOLIDAYS[`${dd.monthIdx}-${dd.day}`]) { const fm = festDayMinutes(dd.rowIdx, d.idx, info, works); r.festH += fm; if(fm > 0) { r.fest++; r.festList.push({ date: dd.date, name: HOLIDAYS[`${dd.monthIdx}-${dd.day}`], what: festDayLabel(info, works), min: fm }); } }   // 09/12/2026 (Mat): festivo = ha lavorato dentro il giorno festivo (anche lo smonto)
+                if(HOLIDAYS[`${dd.monthIdx}-${dd.day}`]) { const fm = festDayMinutes(dd.rowIdx, d.idx, info, works); r.festH += fm; if(fm > 0) { r.fest++; r.festList.push({ date: dd.date, name: HOLIDAYS[`${dd.monthIdx}-${dd.day}`], what: festDayLabel(info, works), min: fm }); }
+                    else { const why = festWhyNot(dd.rowIdx, d.idx); if(why) { r.festNo[why]++; r.festList.push({ date: dd.date, name: HOLIDAYS[`${dd.monthIdx}-${dd.day}`], why, what: info.justified && info.label ? String(info.label) : '', min: 0 }); } } }   // 13/12/2026 (Mat): perché non l'ha lavorato   // 09/12/2026 (Mat): festivo = ha lavorato dentro il giorno festivo (anche lo smonto)
                 const iso = ymd(dd.date);
                 if(R.tit[iso] === d.originalName) { r.repT++; if(repIsFestive(iso)) r.repF++; }
                 (repBaseDays(R)[iso] || []).forEach((who, s) => { if(who === d.originalName) r.repH += REP_SLOTS[s].minutes; });   // ore inserite dal coordinatore
@@ -22213,7 +22273,7 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         { k: 'repT', l: 'Reperibilità', s: 'Rep', sub: 'turni da titolare', ic: 'phone_in_talk', col: '#16a34a' },
         { k: 'repF', l: 'Rep. festive', s: 'Rep F', sub: 'domeniche e festivi', ic: 'event', col: '#ea580c' },
         { k: 'repCop', l: 'Rep. coperte', s: 'Cop', sub: 'ore fatte per i colleghi', ic: 'handshake', col: '#9333ea', fmt: m => Math.round(m / 60), doers: true },
-        { k: 'saldo', l: 'Saldo ore', s: 'Saldo', sub: 'ore fatte meno ore dovute', ic: 'schedule', col: '#475569', signed: true, fmt: m => fmtHM(m, true) || '0:00' }
+        { k: 'saldo', l: 'Ore +/− da gennaio', s: 'Ore +/−', sub: 'credito o debito di ore', ic: 'schedule', col: '#475569', signed: true, fmt: m => fmtHM(m, true) || '0:00' }   // 13/12/2026 (Mat): "Saldo ore" non si capiva
     ];
     let nqMetric = 'notti';
     const nqTxt = (c, v) => c.fmt ? c.fmt(v) : (Math.round(v * 10) / 10).toString().replace('.', ',');
@@ -22223,10 +22283,18 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
     // 09/12/2026 (Mat): toccando una persona nei Festivi si apre l'elenco dei giorni festivi fatti
     let nqFestOpen = null;
     function nqFestToggle(idx) { vibrate(); nqFestOpen = nqFestOpen === idx ? null : idx; renderEquity(); }
+    // 13/12/2026 (Mat): nell'elenco anche i festivi NON lavorati, con il perché
     function nqFestListHtml(r) {
-        const L = r.festList || [];
-        if(!L.length) return `<div class="nq-fl"><div class="nq-fl-e">Nessun festivo lavorato nel periodo.</div></div>`;
-        return `<div class="nq-fl">${L.map(x => `<div class="nq-fl-r"><span class="nq-fl-d">${esc(x.date.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}<small>${esc(x.name || '')}</small></span><span class="nq-fl-w">${esc(x.what)}</span><b>${fmtHM(x.min)} h</b></div>`).join('')}<div class="nq-fl-t">${L.length} ${L.length === 1 ? 'festivo' : 'festivi'} · ${fmtHM(r.festH || 0)} h</div></div>`;
+        const L = r.festList || [], n = L.filter(x => !x.why).length;
+        if(!L.length) return `<div class="nq-fl"><div class="nq-fl-e">Nessun festivo nel periodo.</div></div>`;
+        const row = x => { const W = x.why ? FEST_WHY[x.why] : null;
+            return `<div class="nq-fl-r ${W ? 'no' : ''}"${W ? ` style="--wc:${W.col}"` : ''}><span class="nq-fl-d">${esc(x.date.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}<small>${esc(x.name || '')}</small></span><span class="nq-fl-w">${W ? `<span class="nq-why-t"><span class="material-icons-round">${W.ic}</span>${esc(W.l)}</span>${x.what ? ' · ' + esc(x.what.toLowerCase()) : ''}` : esc(x.what)}</span><b>${W ? '—' : fmtHM(x.min) + ' h'}</b></div>`; };
+        return `<div class="nq-fl">${L.map(row).join('')}<div class="nq-fl-t">${n} ${n === 1 ? 'festivo lavorato' : 'festivi lavorati'} · ${fmtHM(r.festH || 0)} h</div></div>`;
+    }
+    // sotto il nome: perché non ha lavorato gli altri festivi (solo le voci che ci sono)
+    function nqWhyHtml(r) {
+        const F = r.festNo || {}, ks = Object.keys(FEST_WHY).filter(k => F[k] > 0), av = r.fest + (F.riposo || 0) + (F.casa || 0);
+        return `<div class="nq-why">${ks.length ? ks.map(k => `<span style="--wc:${FEST_WHY[k].col}" title="${esc(FEST_WHY[k].d)}"><span class="material-icons-round">${FEST_WHY[k].ic}</span>${F[k]} ${esc(FEST_WHY[k].s)}</span>`).join('') : '<span class="nq-why-0">nessun festivo saltato</span>'}${av ? `<em title="Festivi in cui non era a casa per scelta né in malattia">lavorati ${r.fest} su ${av} disponibili</em>` : ''}</div>`;
     }
     function nqSetMetric(k) { vibrate(); nqMetric = k; nqFestOpen = null; renderEquity(); }
 
@@ -22250,7 +22318,9 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         const chips = `<div class="nq-chips">${NQ.map(x => `<button class="${x.k === c.k ? 'on' : ''}" style="--c:${x.col}" onclick="nqSetMetric('${x.k}')"><span class="material-icons-round">${x.ic}</span>${x.l}</button>`).join('')}</div>`;
         const list = rows.slice().sort((a, b) => b[c.k] - a[c.k]);
         const a = avg[c.k], top = list[0], low = c.doers ? list.filter(r => r[c.k] > 0).pop() : list[list.length - 1];
-        const hero = `<div class="nq-hero" style="--c:${c.col}"><span class="material-icons-round">${c.ic}</span><div><small>${c.l}${c.sub ? ' · ' + c.sub : ''}</small><b>${c.signed ? '' : nqTxt(c, a)}</b><em>${c.signed ? 'chi ha ore in più e chi in meno' : 'media della squadra'}</em></div>
+        const fNote = c.k === 'fest' ? `<div class="nq-note fest"><span class="material-icons-round">info</span><div><b>I festivi NON devono essere uguali per tutti.</b> Chi sceglie di stare a casa (ferie o permessi sul festivo o attaccati) ne fa meno per scelta e non li recupera a spese degli altri. L’equità vale solo tra chi era disponibile: per questo accanto a ognuno c’è il motivo dei festivi non lavorati.</div></div>`
+            : c.k === 'saldo' ? `<div class="nq-note"><span class="material-icons-round">info</span><div><b>Credito o debito di ore accumulato dall’inizio dell’anno</b>: ore fatte (assenze giustificate comprese) meno ore dovute da contratto, ${eqPeriod === 'oggi' ? 'fino a oggi' : 'su tutto il ' + SHIFT_YEAR + ' (anche i turni già scritti nei mesi che vengono)'}. Non c’è il riporto dell’anno prima. Il saldo settimana per settimana è nella propria pagina, nel riquadro «Il mio saldo ore».</div></div>` : '';
+        const hero = fNote + `<div class="nq-hero" style="--c:${c.col}"><span class="material-icons-round">${c.ic}</span><div><small>${c.l}${c.sub ? ' · ' + c.sub : ''}</small><b>${c.signed ? '' : nqTxt(c, a)}</b><em>${c.signed ? 'chi è in credito (+) e chi in debito (−) di ore da gennaio' : 'media della squadra'}</em></div>
             ${!c.signed && top && low ? `<div class="nq-hl"><span class="hi">▲ ${esc(top.d.name)} <b>${nqTxt(c, top[c.k])}</b></span><span class="lo">▼ ${esc(low.d.name)} <b>${nqTxt(c, low[c.k])}</b></span></div>` : ''}</div>`;
         let bars;
         if(c.signed) {
@@ -22260,11 +22330,11 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         } else {
             const m = Math.max(1, ...list.map(r => r[c.k])), fh = c.k === 'fest';   // 09/12/2026 (Mat): accanto al numero dei festivi, le ore di festivo
             bars = list.map(r => { const v = r[c.k], lv = nqLvl(c, v, a);
-                return `<div class="nq-row ${r.isMe ? 'me' : ''} ${fh ? 'fh' : ''} ${fh && nqFestOpen === r.d.idx ? 'open' : ''}"${fh ? ` onclick="nqFestToggle(${r.d.idx})" role="button" title="Tocca per vedere quando"` : ''}><span class="nq-n">${esc(r.d.name)}</span><div class="nq-track"><i class="${lv}" style="width:${v / m * 100}%;--c:${c.col}"></i><u style="left:${a / m * 100}%"></u></div><b class="nq-v ${lv}">${nqTxt(c, v)}</b>${fh ? `<span class="nq-fh" title="Ore lavorate dentro i giorni festivi">${fmtHM(r.festH || 0)} h</span>` : ''}</div>${fh && nqFestOpen === r.d.idx ? nqFestListHtml(r) : ''}`; }).join('');
+                return `<div class="nq-row ${r.isMe ? 'me' : ''} ${fh ? 'fh' : ''} ${fh && nqFestOpen === r.d.idx ? 'open' : ''}"${fh ? ` onclick="nqFestToggle(${r.d.idx})" role="button" title="Tocca per vedere quando"` : ''}><span class="nq-n">${esc(r.d.name)}</span><div class="nq-track"><i class="${lv}" style="width:${v / m * 100}%;--c:${c.col}"></i><u style="left:${a / m * 100}%"></u></div><b class="nq-v ${lv}">${nqTxt(c, v)}</b>${fh ? `<span class="nq-fh" title="Ore lavorate dentro i giorni festivi">${fmtHM(r.festH || 0)} h</span>` + nqWhyHtml(r) : ''}</div>${fh && nqFestOpen === r.d.idx ? nqFestListHtml(r) : ''}`; }).join('');
         }
         const fhAvg = c.k === 'fest' && rows.length ? rows.reduce((t, r) => t + (r.festH || 0), 0) / rows.length : 0;
-        const fhLeg = c.k === 'fest' ? `<span>Tocca una persona per vedere quando ha fatto i festivi.</span><span><span class="nq-fh">h</span> ore di festivo: solo quelle dentro il giorno festivo (notte del festivo 19:45-24, smonto 00-07:20 se cade sul festivo; diurnisti e ore a mano come nella casella) · media ${fmtHM(fhAvg)} h</span>` : '';
-        return chips + hero + `<div class="nq-bars">${bars}<div class="nq-leg"><u></u> ${c.signed ? 'pari: né ore in più né in meno' : 'linea della media'}${fhLeg}</div></div>`;
+        const fhLeg = c.k === 'fest' ? `<span>Tocca una persona per vedere tutti i festivi: quelli fatti e, per gli altri, il perché.</span><span class="nq-why-leg">${Object.keys(FEST_WHY).map(k => `<span style="--wc:${FEST_WHY[k].col}"><span class="material-icons-round">${FEST_WHY[k].ic}</span><b>${esc(FEST_WHY[k].l)}</b>: ${esc(FEST_WHY[k].d)}</span>`).join('')}</span><span><span class="nq-fh">h</span> ore di festivo: solo quelle dentro il giorno festivo (notte del festivo 19:45-24, smonto 00-07:20 se cade sul festivo; diurnisti e ore a mano come nella casella) · media ${fmtHM(fhAvg)} h</span>` : '';
+        return chips + hero + `<div class="nq-bars">${bars}<div class="nq-leg"><u></u> ${c.signed ? 'pari: né in credito né in debito' : 'linea della media'}${fhLeg}</div></div>`;
     }
 </script>
 <script>
@@ -26517,7 +26587,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
 
         // ── 4. diurnisti, settimana per settimana ──
         var st = {};
-        ids.forEach(function (id) { st[id] = { wkRest: 0, festWork: 0, m: 0, p: 0, extraN: 0, lastExtraN: '0000-01-01', debt: 0, sunFree: 0 }; });
+        ids.forEach(function (id) { st[id] = { wkRest: 0, festWork: 0, festAv: 0, m: 0, p: 0, extraN: 0, lastExtraN: '0000-01-01', debt: 0, sunFree: 0 }; });
         function countShift(iso, test) { var n = 0; ids.forEach(function (id) { if (!isAbs(iso, id) && test(vOf(iso, id))) n++; }); return n; }
         function credit(iso, id) {
             var c = cell(iso, id); if (!c) return 0;
@@ -26587,7 +26657,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
                 if (!G[iso]) return { m: 0, p: 0 };
                 return { m: Math.max(0, opts.covM - countShift(iso, isM)), p: Math.max(0, opts.covP - countShift(iso, isP)) };
             });
-            var wkMean = mean(function (id) { return st[id].wkRest; }), festMean = mean(function (id) { return st[id].festWork; }), sunMean = mean(function (id) { return st[id].sunFree; });
+            var wkMean = mean(function (id) { return st[id].wkRest; }), festRate = (function () { var w = 0, a = 0; ids.forEach(function (id) { w += st[id].festWork; a += st[id].festAv; }); return a ? w / a : 0; })(), sunMean = mean(function (id) { return st[id].sunFree; });
             people.forEach(function (pp) {
                 // un riposo in più o in meno si può (le ore si recuperano la settimana dopo), ma costa
                 // settimana intera: un riposo in più solo se serve a non fare più di 6 giorni di fila (es. l'ingresso in turno)
@@ -26607,7 +26677,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
                     if (R.weekendRest && (g === 0 || g === 6 || (R.friRest && g === 5))) s += 6 * (R.eqOp ? Math.max(0.2, 1 + 0.5 * (wkMean - st[id].wkRest)) : 1);
                     if (R.sunEq && g === 0) s += 12 * Math.max(-2, Math.min(2, sunMean - st[id].sunFree));   // domeniche libere uguali (Area admin)
                     if (R.noFestRest && g !== 0 && hol[dateOf(iso).getMonth() + '-' + dateOf(iso).getDate()]) s -= 60;   // Area admin (Mat): mai il riposo del diurnista sul festivo
-                    else if (R.eqFest && fest(iso)) s += 3 * Math.max(0.2, 1 + 0.5 * (st[id].festWork - festMean));
+                    else if (R.eqFest && fest(iso)) s += 3 * Math.max(0.2, 1 + 0.5 * (st[id].festWork - festRate * st[id].festAv));   // 13/12/2026 (Mat): festivi equi solo tra chi è disponibile
                     var pv = vOf(addDays(iso, -1), id); if (pv === 'S') s += 10;
                 });
                 if (set.length >= 2) { for (var a = 1; a < set.length; a++) if (set[a] === set[a - 1] + 1) s += 4; }
@@ -26722,7 +26792,9 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
                     var v = vOf(iso, id), a = isAbs(iso, id);
                     if ((g === 0 || g === 6) && (REST[v] || a)) st[id].wkRest++;
                     if (g === 0 && (REST[v] || a)) st[id].sunFree++;   // lo smonto di domenica non è domenica libera (Mat)
-                    if (fest(iso) && WORK[v] && !a) st[id].festWork++;
+                    // 13/12/2026 (Mat): i festivi si confrontano solo sui giorni in cui uno era disponibile (non in ferie, permesso,
+                    // malattia…): chi sceglie di stare a casa non viene compensato con altri festivi, chi ha lavorato non è penalizzato
+                    if (fest(iso) && !a) { st[id].festAv++; if (WORK[v]) st[id].festWork++; }
                 });
             });
         }
@@ -27227,7 +27299,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         { id: 'rep-distanza', s: 'Reperibilità distanziate', liv: 'argento', k: 'gen', e: 1, g: 'repGap', t: 'Reperibilità non ravvicinate (almeno 4 giorni tra una e l’altra)' },
         { id: 'isolato', s: 'Riposo isolato favorito', liv: 'argento', k: 'gen', t: 'Favorisci chi fa un solo riposo isolato (mattina/riposo/pomeriggio) rispetto a chi ne fa due o più attaccati o viene dal riposo dello smonto notte' },
         { id: 'riposo-extra', s: 'Riposo extra ±7 ore', liv: 'argento', k: 'gen', e: 1, d: 'Le ore di ognuno restano fra −7 e +7 rispetto alle 36 settimanali: riposo in più a chi è avanti, un riposo in meno a chi è indietro (solo diurnisti).', t: 'Riposo extra quando le ore si avvicinano a +7, togli il riposo quando si avvicinano a −7' },
-        { id: 'festivi-media', s: 'Festivi in media', liv: 'argento', k: 'eq', t: 'Festivi divisi in media (chi li può fare tutti, chi li attacca alle ferie, chi li ha sul riposo da turnista, chi li fa di notte: 4 ore invece di 7)' },
+        { id: 'festivi-media', s: 'Festivi equi tra i disponibili', liv: 'argento', k: 'eq', e: 1, t: 'I festivi NON devono essere uguali per tutti: l’equità vale solo tra chi è disponibile. Chi sceglie di stare a casa su un festivo (ferie o permessi sul festivo o attaccati) non viene compensato con altri festivi, e chi ha lavorato non viene penalizzato', d: 'La creazione automatica confronta i festivi lavorati con quelli in cui ognuno era disponibile (non in ferie, permesso o malattia). In Conteggio orario › Equità › Festivi, accanto al numero, il perché dei festivi non lavorati: a casa per scelta, riposo sul festivo, lasciato a casa, malattia.' },   // 13/12/2026 (Mat)
         { id: 'festivi-6h', s: 'Festivi non goduti 6 ore', liv: 'argento', k: 'eq', t: 'I festivi non goduti valgono sempre 6 ore' },
         { id: 'rep-assegnate', s: 'Conti su rep assegnate', liv: 'argento', k: 'eq', t: 'I conteggi delle reperibilità si fanno sulle reperibilità assegnate, non sui cambi fatti dopo' },
         { id: 'malattia-rep', s: 'Malattia e reperibilità', liv: 'argento', k: 'eq', t: 'Malattia: si recuperano le reperibilità perse (non più di una in più al mese); il turno non si recupera e non ci si riallinea con la copertura' },
