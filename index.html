@@ -3931,6 +3931,48 @@ body.dark-mode .nq-fh { color:#f9a8d4; }
 .nq-fl-w { color:var(--text-sec); }
 .nq-fl-r b { font-variant-numeric:tabular-nums; }
 .nq-fl-t, .nq-fl-e { font-size:.75rem; color:var(--text-sec); font-weight:700; padding-top:4px; }
+/* 13/12/2026 (Mat): Natale e Capodanno (Equità) e pagina «Come si fanno i turni» */
+.fs-who { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin:8px 0; }
+.fs-who > div { padding:10px 12px; border-radius:14px; background:var(--card-bg, #fff); border:1px solid var(--border); box-shadow:inset 4px 0 0 #b91c1c; }
+.fs-who small { display:block; font-size:.72rem; font-weight:800; color:var(--text-sec); text-transform:uppercase; letter-spacing:.03em; }
+.fs-who b { display:block; font-size:1.02rem; margin-top:2px; line-height:1.35; }
+.fs-who b small { display:inline; text-transform:none; letter-spacing:0; font-weight:600; }
+.fs-who em { font-style:normal; font-size:.72rem; color:var(--text-sec); }
+.fs-order { font-size:.78rem; margin:0 0 8px; color:var(--text-main); }
+.fs-order small { font-weight:800; color:var(--text-sec); }
+.fs-order small small, .fs-who b small { color:var(--text-sec); font-size:.72rem; }
+.fs-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:12px; }
+.fs-t { border-collapse:collapse; width:100%; font-size:.74rem; }
+.fs-t th, .fs-t td { padding:5px 6px; border-bottom:1px solid var(--border); text-align:center; white-space:nowrap; }
+.fs-t tbody th { text-align:left; position:sticky; left:0; background:var(--card-bg, #fff); z-index:1; font-weight:700; }
+.fs-t thead th { position:sticky; top:0; background:var(--bg); font-size:.7rem; }
+.fs-t .now { background:rgba(185,28,28,.06); }
+.fs-t tr.me th { color:var(--primary); }
+.fs-t td.fs-n { font-weight:800; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.fs-c { display:block; margin:1px auto; padding:1px 5px; border-radius:6px; font-weight:700; font-size:.68rem; min-width:46px; }
+.fs-c.star { background:#b91c1c; color:#fff; }
+.fs-c.on { background:rgba(185,28,28,.12); color:#b91c1c; }
+.fs-c.off { color:var(--text-sec); font-weight:600; }
+.fs-c.none { color:var(--text-sec); opacity:.5; }
+.fs-c.nat.star { background:#15803d; } .fs-c.nat.on { background:rgba(21,128,61,.12); color:#15803d; }
+.nq-leg .fs-c { display:inline-block; min-width:0; margin:0 2px 0 6px; }
+body.dark-mode .fs-c.on { color:#fca5a5; } body.dark-mode .fs-c.nat.on { color:#86efac; }
+#rg-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:6200; backdrop-filter:blur(8px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity 0.3s; }
+#rg-modal.open { opacity:1; }
+#rg-modal .modal-content { max-width:720px; max-height:94vh; width:100%; }
+#rg-modal.open .modal-content { transform:translateY(0); }
+#rg-body { overflow-y:auto; padding:6px 18px 22px; }
+.rg-intro { font-size:.86rem; line-height:1.45; margin:4px 0 12px; }
+.rg-intro small { color:var(--text-sec); }
+.rg-sec { margin:0 0 14px; }
+.rg-sec h4 { display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:.82rem; font-weight:600; color:var(--text-sec); }
+.rg-medal { padding:3px 10px; border-radius:999px; background:var(--lc); color:#fff; font-weight:800; font-size:.78rem; }
+.rg-sec ol { margin:0; padding-left:26px; }
+.rg-sec li { padding:7px 0; border-bottom:1px dashed var(--border); font-size:.84rem; line-height:1.4; }
+.rg-sec li::marker { color:var(--lc); font-weight:800; }
+.rg-sec li b { display:block; }
+.rg-sec li span { color:var(--text-main); }
+.rg-sec li em { display:block; font-size:.72rem; color:var(--text-sec); font-style:normal; margin-top:2px; }
 /* 13/12/2026 (Mat): festivi non lavorati divisi per motivo */
 .nq-why { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:center; padding:0 0 2px 2px; font-size:.7rem; }
 .nq-why > span, .nq-why-t { display:inline-flex; align-items:center; gap:3px; }
@@ -9415,6 +9457,7 @@ body.dark-mode #xl-view { background: #fff; }
             { id:'app', icon:'tune', label:'Opzioni App', desc:'Opzioni, guida, aggiorna, esci', color: MN_COLORS.imp, children: [
                 { id:'opts', icon:'settings', label:'Opzioni', desc:'Le tue preferenze: aspetto, calendario, notifiche', color: MN_COLORS.imp, run: () => openOptionsModal() },
                 { id:'guida', icon:'menu_book', label:'Guida', desc:'Come si usa l’app e l’area Richieste', color:'#0ea5e9', run: () => openGuide() },
+                { id:'regole', icon:'gavel', label:'Come si fanno i turni', desc:'Le regole dei turni, in ordine di importanza', color:'#b45309', run: () => openRegole() },   // 13/12/2026 (Mat)
                 { id:'share', icon:'share', label:'Condividi l’app con un collega', desc:'Mandala su WhatsApp a chi non ce l’ha', color:'#16a34a', stay:true, run: () => shareAppWhatsApp() },
                 ...(ACCT_ENABLED && famCanUse() ? [{ id:'fam', icon:'family_restroom', label:'Condividi con un familiare', desc:'Il tuo codice fisso da dare al parente: vedrà solo i tuoi turni', color:'#16a34a', run: () => famOpen() }] : []),
                 { id:'riserv', icon:'lock', label:'Area coordinatore', desc:'Con la password del coordinatore', color: MN_COLORS.coord, run: () => openAdminLoginModal() },
@@ -14704,6 +14747,31 @@ body.dark-mode #xl-view { background: #fff; }
             return false;
         });
     }
+    // 13/12/2026 (Mat): come per i festivi, anche notti e weekend dicono il perché di quelli non fatti.
+    // Weekend: ogni sabato o domenica non lavorato ha il suo motivo (lo smonto conta come riposo).
+    function dayWhyNot(rowIdx, colIdx) {
+        const w = festWhyNot(rowIdx, colIdx); if(w) return w;
+        return /^(s|sm)$/i.test(festCell(rowIdx, colIdx).own) ? 'riposo' : '';
+    }
+    // ruolo del giorno: guardando indietro il primo turno scritto (maiuscolo = turnista, minuscolo = diurnista)
+    function dayRoleAt(rowIdx, colIdx) {
+        for(let r = rowIdx, n = 0; r >= 1 && n < 45; r--, n++) {
+            const { sub, own } = festCell(r, colIdx); if(sub && SPECIAL_SUBCODES[sub] !== undefined && sub !== 'z') continue;
+            const u = own.toUpperCase().replace(/\s+/g, '');
+            if(!own || own === '-' || /^x$/i.test(own)) continue;
+            if(/^[a-z]/.test(own)) return 'd';
+            if(['M', 'P', 'N', 'S', 'SM', 'R', 'M+N', 'MN', 'RIPOSO'].includes(u)) return 't';
+        }
+        return '';
+    }
+    // Notti: un'assenza da turnista che cade sulla notte del ciclo è una notte saltata, con il suo motivo
+    function nightWhyNot(rowIdx, colIdx) {
+        const { sub } = festCell(rowIdx, colIdx);
+        if(!sub || SPECIAL_SUBCODES[sub] === undefined || sub === 'z' || sub === 'pn') return '';
+        if(absCycleCode(rowIdx, colIdx) !== 'N' || dayRoleAt(rowIdx - 1, colIdx) !== 't') return '';
+        if(sub === 'ng' || sub === 'nl') return festLinked(rowIdx, colIdx) ? 'scelta' : 'casa';
+        return FEST_SCELTA.includes(sub) ? 'scelta' : 'altro';
+    }
     // ═══ EQUITÀ DELL'ANNO (versione 2) ═══════════════════════════════════
     // Ogni numero con lo scarto dalla media della squadra; in alto media, chi ne ha di più e
     // chi di meno; reperibilità di domenica o festivo. Sul telefono una scheda per persona.
@@ -14714,7 +14782,7 @@ body.dark-mode #xl-view { background: #fff; }
         const all = buildDaysIndex(), days = eqPeriod === 'oggi' ? all.filter(dd => dd.date <= today) : all;
         const R = repData(), me = prefMe();
         const rows = drivers.filter(d => !d.hidden).map(d => {
-            const r = { d, isMe: !!me && me.idx === d.idx, notti: 0, dom: 0, sab: 0, we: 0, fest: 0, festH: 0, festList: [], festNo: { scelta: 0, riposo: 0, casa: 0, altro: 0 }, repT: 0, repF: 0, repH: 0, repCop: 0, worked: 0, active: false };
+            const r = { d, isMe: !!me && me.idx === d.idx, notti: 0, dom: 0, sab: 0, we: 0, fest: 0, festH: 0, festList: [], festNo: { scelta: 0, riposo: 0, casa: 0, altro: 0 }, weNo: { scelta: 0, riposo: 0, casa: 0, altro: 0 }, nottiNo: { scelta: 0, riposo: 0, casa: 0, altro: 0 }, turnDays: 0, repT: 0, repF: 0, repH: 0, repCop: 0, worked: 0, active: false };
             days.forEach(dd => {
                 const info = computeDayInfo(dd.rowIdx, d.idx); r.worked += info.minutes || 0; if(info.code) r.active = true;
                 const c = info.justified ? '' : info.code;
@@ -14724,6 +14792,10 @@ body.dark-mode #xl-view { background: #fff; }
                     if(g === 0) r.dom++; if(g === 6) r.sab++;
                     if(c === 'N' || c === 'M+N') r.notti++;
                 }
+                // 13/12/2026 (Mat): weekend e notti non fatti, con il motivo; giorni da turnista
+                if(!works && (dd.date.getDay() === 0 || dd.date.getDay() === 6)) { const w = dayWhyNot(dd.rowIdx, d.idx); if(w) r.weNo[w]++; }
+                { const nw = nightWhyNot(dd.rowIdx, d.idx); if(nw) r.nottiNo[nw]++; }
+                if(['M', 'P', 'N', 'M+N', 'S', 'SM', 'R'].includes(String(info.code || '')) && !info.justified) r.turnDays++;
                 if(HOLIDAYS[`${dd.monthIdx}-${dd.day}`]) { const fm = festDayMinutes(dd.rowIdx, d.idx, info, works); r.festH += fm; if(fm > 0) { r.fest++; r.festList.push({ date: dd.date, name: HOLIDAYS[`${dd.monthIdx}-${dd.day}`], what: festDayLabel(info, works), min: fm }); }
                     else { const why = festWhyNot(dd.rowIdx, d.idx); if(why) { r.festNo[why]++; r.festList.push({ date: dd.date, name: HOLIDAYS[`${dd.monthIdx}-${dd.day}`], why, what: info.justified && info.label ? String(info.label) : '', min: 0 }); } } }   // 13/12/2026 (Mat): perché non l'ha lavorato   // 09/12/2026 (Mat): festivo = ha lavorato dentro il giorno festivo (anche lo smonto)
                 const iso = ymd(dd.date);
@@ -22292,9 +22364,16 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         return `<div class="nq-fl">${L.map(row).join('')}<div class="nq-fl-t">${n} ${n === 1 ? 'festivo lavorato' : 'festivi lavorati'} · ${fmtHM(r.festH || 0)} h</div></div>`;
     }
     // sotto il nome: perché non ha lavorato gli altri festivi (solo le voci che ci sono)
-    function nqWhyHtml(r) {
-        const F = r.festNo || {}, ks = Object.keys(FEST_WHY).filter(k => F[k] > 0), av = r.fest + (F.riposo || 0) + (F.casa || 0);
-        return `<div class="nq-why">${ks.length ? ks.map(k => `<span style="--wc:${FEST_WHY[k].col}" title="${esc(FEST_WHY[k].d)}"><span class="material-icons-round">${FEST_WHY[k].ic}</span>${F[k]} ${esc(FEST_WHY[k].s)}</span>`).join('') : '<span class="nq-why-0">nessun festivo saltato</span>'}${av ? `<em title="Festivi in cui non era a casa per scelta né in malattia">lavorati ${r.fest} su ${av} disponibili</em>` : ''}</div>`;
+    // 13/12/2026 (Mat): anche notti e weekend (k = 'fest', 'we', 'notti')
+    function nqWhyHtml(r, k) {
+        k = k || 'fest';
+        const F = (k === 'we' ? r.weNo : k === 'notti' ? r.nottiNo : r.festNo) || {}, ks = Object.keys(FEST_WHY).filter(x => F[x] > 0);
+        const none = k === 'we' ? 'nessun weekend saltato' : k === 'notti' ? 'nessuna notte saltata per assenze' : 'nessun festivo saltato';
+        let em = '';
+        if(k === 'notti') em = r.turnDays ? `<em title="Giorni con un turno da turnista (mattina, pomeriggio, notte, smonto, riposo)">${r.turnDays} giorni da turnista</em>` : '<em>mai turnista nel periodo</em>';
+        else { const n = k === 'we' ? r.we : r.fest, av = n + (F.riposo || 0) + (F.casa || 0);
+            if(av) em = `<em title="Giorni in cui non era a casa per scelta né in malattia">lavorati ${n} su ${av} disponibili</em>`; }
+        return `<div class="nq-why">${ks.length ? ks.map(x => `<span style="--wc:${FEST_WHY[x].col}" title="${esc(FEST_WHY[x].d)}"><span class="material-icons-round">${FEST_WHY[x].ic}</span>${F[x]} ${esc(FEST_WHY[x].s)}</span>`).join('') : `<span class="nq-why-0">${none}</span>`}${em}</div>`;
     }
     function nqSetMetric(k) { vibrate(); nqMetric = k; nqFestOpen = null; renderEquity(); }
 
@@ -22319,6 +22398,7 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
         const list = rows.slice().sort((a, b) => b[c.k] - a[c.k]);
         const a = avg[c.k], top = list[0], low = c.doers ? list.filter(r => r[c.k] > 0).pop() : list[list.length - 1];
         const fNote = c.k === 'fest' ? `<div class="nq-note fest"><span class="material-icons-round">info</span><div><b>I festivi NON devono essere uguali per tutti.</b> Chi sceglie di stare a casa (ferie o permessi sul festivo o attaccati) ne fa meno per scelta e non li recupera a spese degli altri. L’equità vale solo tra chi era disponibile: per questo accanto a ognuno c’è il motivo dei festivi non lavorati.</div></div>`
+            : c.k === 'we' || c.k === 'notti' ? `<div class="nq-note"><span class="material-icons-round">info</span><div>${c.k === 'we' ? 'Sotto ogni nome, perché non ha lavorato gli altri sabati e domeniche: assenze chieste, riposo (o smonto) del turno, malattia.' : 'Le notti le fa solo chi è turnista. Sotto ogni nome, le notti saltate perché in quel giorno del turno era assente (ferie, permessi, malattia…) e quanti giorni ha fatto da turnista.'} Chi è stato a casa per scelta ne ha meno per scelta: non va compensato.</div></div>`
             : c.k === 'saldo' ? `<div class="nq-note"><span class="material-icons-round">info</span><div><b>Credito o debito di ore accumulato dall’inizio dell’anno</b>: ore fatte (assenze giustificate comprese) meno ore dovute da contratto, ${eqPeriod === 'oggi' ? 'fino a oggi' : 'su tutto il ' + SHIFT_YEAR + ' (anche i turni già scritti nei mesi che vengono)'}. Non c’è il riporto dell’anno prima. Il saldo settimana per settimana è nella propria pagina, nel riquadro «Il mio saldo ore».</div></div>` : '';
         const hero = fNote + `<div class="nq-hero" style="--c:${c.col}"><span class="material-icons-round">${c.ic}</span><div><small>${c.l}${c.sub ? ' · ' + c.sub : ''}</small><b>${c.signed ? '' : nqTxt(c, a)}</b><em>${c.signed ? 'chi è in credito (+) e chi in debito (−) di ore da gennaio' : 'media della squadra'}</em></div>
             ${!c.signed && top && low ? `<div class="nq-hl"><span class="hi">▲ ${esc(top.d.name)} <b>${nqTxt(c, top[c.k])}</b></span><span class="lo">▼ ${esc(low.d.name)} <b>${nqTxt(c, low[c.k])}</b></span></div>` : ''}</div>`;
@@ -22328,12 +22408,12 @@ body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !im
             bars = list.map(r => { const v = r[c.k], w = Math.abs(v) / m * 50, lv = nqLvl(c, v);
                 return `<div class="nq-row ${r.isMe ? 'me' : ''}"><span class="nq-n">${esc(r.d.name)}</span><div class="nq-track sym"><i class="${lv}" style="${v < 0 ? `right:50%` : `left:50%`};width:${w}%"></i><u style="left:50%"></u></div><b class="nq-v ${lv}">${nqTxt(c, v)}</b></div>`; }).join('');
         } else {
-            const m = Math.max(1, ...list.map(r => r[c.k])), fh = c.k === 'fest';   // 09/12/2026 (Mat): accanto al numero dei festivi, le ore di festivo
+            const m = Math.max(1, ...list.map(r => r[c.k])), fh = c.k === 'fest', wy = c.k === 'we' || c.k === 'notti';   // 09/12/2026 (Mat): accanto al numero dei festivi, le ore di festivo
             bars = list.map(r => { const v = r[c.k], lv = nqLvl(c, v, a);
-                return `<div class="nq-row ${r.isMe ? 'me' : ''} ${fh ? 'fh' : ''} ${fh && nqFestOpen === r.d.idx ? 'open' : ''}"${fh ? ` onclick="nqFestToggle(${r.d.idx})" role="button" title="Tocca per vedere quando"` : ''}><span class="nq-n">${esc(r.d.name)}</span><div class="nq-track"><i class="${lv}" style="width:${v / m * 100}%;--c:${c.col}"></i><u style="left:${a / m * 100}%"></u></div><b class="nq-v ${lv}">${nqTxt(c, v)}</b>${fh ? `<span class="nq-fh" title="Ore lavorate dentro i giorni festivi">${fmtHM(r.festH || 0)} h</span>` + nqWhyHtml(r) : ''}</div>${fh && nqFestOpen === r.d.idx ? nqFestListHtml(r) : ''}`; }).join('');
+                return `<div class="nq-row ${r.isMe ? 'me' : ''} ${fh ? 'fh' : ''} ${fh && nqFestOpen === r.d.idx ? 'open' : ''}"${fh ? ` onclick="nqFestToggle(${r.d.idx})" role="button" title="Tocca per vedere quando"` : ''}><span class="nq-n">${esc(r.d.name)}</span><div class="nq-track"><i class="${lv}" style="width:${v / m * 100}%;--c:${c.col}"></i><u style="left:${a / m * 100}%"></u></div><b class="nq-v ${lv}">${nqTxt(c, v)}</b>${fh ? `<span class="nq-fh" title="Ore lavorate dentro i giorni festivi">${fmtHM(r.festH || 0)} h</span>` + nqWhyHtml(r) : ''}${wy ? nqWhyHtml(r, c.k) : ''}</div>${fh && nqFestOpen === r.d.idx ? nqFestListHtml(r) : ''}`; }).join('');
         }
         const fhAvg = c.k === 'fest' && rows.length ? rows.reduce((t, r) => t + (r.festH || 0), 0) / rows.length : 0;
-        const fhLeg = c.k === 'fest' ? `<span>Tocca una persona per vedere tutti i festivi: quelli fatti e, per gli altri, il perché.</span><span class="nq-why-leg">${Object.keys(FEST_WHY).map(k => `<span style="--wc:${FEST_WHY[k].col}"><span class="material-icons-round">${FEST_WHY[k].ic}</span><b>${esc(FEST_WHY[k].l)}</b>: ${esc(FEST_WHY[k].d)}</span>`).join('')}</span><span><span class="nq-fh">h</span> ore di festivo: solo quelle dentro il giorno festivo (notte del festivo 19:45-24, smonto 00-07:20 se cade sul festivo; diurnisti e ore a mano come nella casella) · media ${fmtHM(fhAvg)} h</span>` : '';
+        const fhLeg = (c.k === 'we' || c.k === 'notti') ? `<span class="nq-why-leg">${Object.keys(FEST_WHY).filter(k => c.k === 'we' ? k !== 'casa' : k !== 'riposo').map(k => `<span style="--wc:${FEST_WHY[k].col}"><span class="material-icons-round">${FEST_WHY[k].ic}</span><b>${esc(k === 'riposo' ? 'riposo o smonto' : FEST_WHY[k].l)}</b>: ${esc(k === 'riposo' ? 'il riposo o lo smonto del suo turno capitava di sabato o domenica' : k === 'casa' ? 'festivo non goduto o non lavorato, da solo' : FEST_WHY[k].d)}</span>`).join('')}</span>` : c.k === 'fest' ? `<span>Tocca una persona per vedere tutti i festivi: quelli fatti e, per gli altri, il perché.</span><span class="nq-why-leg">${Object.keys(FEST_WHY).map(k => `<span style="--wc:${FEST_WHY[k].col}"><span class="material-icons-round">${FEST_WHY[k].ic}</span><b>${esc(FEST_WHY[k].l)}</b>: ${esc(FEST_WHY[k].d)}</span>`).join('')}</span><span><span class="nq-fh">h</span> ore di festivo: solo quelle dentro il giorno festivo (notte del festivo 19:45-24, smonto 00-07:20 se cade sul festivo; diurnisti e ore a mano come nella casella) · media ${fmtHM(fhAvg)} h</span>` : '';
         return chips + hero + `<div class="nq-bars">${bars}<div class="nq-leg"><u></u> ${c.signed ? 'pari: né in credito né in debito' : 'linea della media'}${fhLeg}</div></div>`;
     }
 </script>
@@ -27928,6 +28008,118 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         document.head.appendChild(s);
     }
 
+</script>
+<script>
+// GENERATO il 13/12/2026 dai file Excel 2022…2026 (foglio TURNI): per anno e persona i turni del
+// 24, 25, 26 e 31 dicembre e dell'1 gennaio dello stesso anno. Codici: M P N S R = turnista, m p r = diurnista,
+// M+N, "·x" = assenza (·f ferie, ·v residue, ·ng/·nl festivo non goduto/non lavorato, ·m malattia, ·p permesso…).
+const STORICO_FESTE = {"2022":{"GIANCECCHI":["S","R","P","P","P"],"CAPICCHIONI":["R","P","M","M","R"],"ANGELINI":["S","R","P","P","R"],"MARANI":["R","P","M","M","·v"],"RICCIOTTI":["·f","·f","·f","N","P"],"PODESCHI":["m","p","m","p","p"],"CANGINI":["P","M","N","m","M"],"BEDETTI":["P","M","N","N","m"],"CASADEI":["·f","·f","·f","","·ng"],"MOSCONI":["N","S","r","R","N"],"MOSCA":["p","·f","·f","·f","N"],"MORGANTI":["·f","·f","·f","r","S"],"TINI":["","","","","·v"],"CHIARUZZI":["N","S","R","R","M"],"SHAROV":["M","N","S","S","S"],"PALUMBO":["·f","·f","·f","r",""],"ALBERTINI":["r","m","p","·r","·ng"],"MINI":["M","N","S","S","·ng"]},"2023":{"GIANCECCHI":["R","P","M","M","M"],"ANGELINI":["N","S","R","R","M"],"CAPICCHIONI":["R","·p","M","M","N"],"RICCIOTTI":["","","","","S"],"PODESCHI":["M","N","S","·f","m"],"CANGINI":["","","","S","r"],"BEDETTI":["·f","·f","·f","·f","S"],"CASADEI":["M","N","S","S","·v"],"MOSCONI":["P","M","N","N","P"],"MOSCA":["","","","r","·v"],"MORGANTI":["","","","","N"],"CHIARUZZI":["P","M","N","N","P"],"SHAROV":["S","R","","P","R"],"MINI":["·f","·f","P","P","R"],"PALUMBO":["S","R","P","·f","p"],"FRISONI":["·f","·f","·f","·f",""]},"2024":{"CAPICCHIONI":["S","R","P","","N"],"ANGELINI":["·f","P","M","P","P"],"BEDETTI":["S","R","·ng","N","P"],"PODESCHI":["P","M","N","P","·v"],"GIANCECCHI":["N","S","R","R","N"],"CASADEI":["R","·ng","P","N","R"],"MOSCONI":["P","M","N","R","S"],"MOSCA":["·f","·f","·f","·p","·v"],"MORGANTI":["P","M","N","N",""],"CHIARUZZI":["S","P","M","S","S"],"MACHEROZZI":["·m","·m","·ng","p","p"],"SHAROV":["M","N","S","","M"],"MINI":["·f","P","M","M","M"],"PALUMBO":["N","S","R","R","·v"],"TINI":["N","S","R","·f",""],"GATTI":["R","p","m","M","R"],"PACELLI":["M","N","S","S",""],"TIBURZI":["R","R","P","P",""],"LEPRI":["p","m","p","M",""],"CASTELLANI":["M","N","S","S",""],"CANGINI":["r","","","m",""],"RICCIOTTI":["","","","","m"]},"2025":{"FRISONI":["·p","","","·r",""],"GIANCECCHI":["P","M","N","N","M"],"CAPICCHIONI":["R","P","M","M","·nl"],"ANGELINI":["S","R","P","P","P"],"BEDETTI":["r","·ng","m","S","S"],"PODESCHI":["S","R","P","P","N"],"CASADEI":["S","R","P","P","S"],"MOSCONI":["M","N","S","S","M"],"MOSCA":["M","M","N","·f","P"],"MORGANTI":["P","N","S","S","S"],"CHIARUZZI":["N","S","R","R","R"],"MACHEROZZI":["M","N","S","m","m"],"SHAROV":["p","m","·ng","p","R"],"MINI":["N","S","R","·f","N"],"PALUMBO":["·f","·nl","·nl","·f","P"],"TINI":["·p","·nl","·nl","·f","·nl"],"GATTI":["m","p","p","N","N"],"PACELLI":["P","M","N","N","R"],"TIBURZI":["·pn","","R","R","M"],"CASTELLANI":["R","P","M","M","R"],"LEPRI":["N","S","R","R","p"],"RICCIOTTI":["R","P","M","M",""]},"2026":{"GIANCECCHI":["","","","","S"],"CAPICCHIONI":["S","R","P","R","N"],"ANGELINI":["N","S","R","R","M"],"BEDETTI":["N","S","R","·f","R"],"PODESCHI":["P","M","N","N","M"],"CASADEI":["R","P","M","M","M"],"MOSCONI":["·f","·f","·nl","M","R"],"MOSCA":["","","","","·nl"],"CHIARUZZI":["M","N","S","S","P"],"MACHEROZZI":["R","P","P","·f","p"],"SHAROV":["M","N","S","S","m"],"MINI":["S","R","·nl","P","·nl"],"PALUMBO":["S","R","P","N","·nl"],"GATTI":["·f","R","M","S","S"],"PACELLI":["","","","","S"],"TIBURZI":["N","S","R","P","P"],"CASTELLANI":["R","P","M","M","N"],"LEPRI":["M","N","S","R","P"],"TICCHI":["·f","·nl","·f","·f",""],"CANTI":["P","M","N","N",""],"GOZI":["P","M","N","",""],"TINI":["·f","·nl","·nl","·f","·nl"],"MORGANTI":["","","","","R"]}};
+    // ═══ 13/12/2026 (Mat): NATALE E CAPODANNO in Equità + pagina «COME SI FANNO I TURNI» ═══
+    // Natale e Capodanno: chi li ha fatti negli anni passati (file Excel 2022…, STORICO_FESTE) e quest'anno
+    // (calendario dell'app), e a chi tocca la notte di Capodanno secondo la Bibbia («Capodanno a turno»).
+    function fsCode(rowIdx, colIdx) {
+        const { sub, own } = festCell(rowIdx, colIdx);
+        if(sub && SPECIAL_SUBCODES[sub] !== undefined && sub !== 'z') return '·' + sub;
+        const u = own.toUpperCase().replace(/\s+/g, '');
+        if(!own || own === '-') return '';
+        if(u === 'M+N' || u === 'MN') return 'M+N';
+        if(/^[a-z]/.test(own)) return /^r/i.test(own) ? 'r' : own.charAt(0).toLowerCase();
+        if(u === 'SM') return 'S';
+        if(u === 'RIPOSO') return 'R';
+        return ['M', 'P', 'N', 'S', 'R'].includes(u) ? u : '';
+    }
+    // giorni dell'app: { 'AAAA-MM-GG': rowIdx }
+    function fsRows() { const o = {}; try { draftDaysAll().forEach(dd => o[ymd(dd.date)] = dd.rowIdx); } catch(e) {} return o; }
+    function fsKey(map, d) { if(!map) return null; const up = String(d.originalName || d.name || '').toUpperCase().trim(), ks = Object.keys(map);
+        return ks.find(k => k === up) || ks.find(k => up.startsWith(k) || k.startsWith(up)) || ks.find(k => k.split(' ')[0] === up.split(' ')[0]) || null; }
+    // [24, 25, 26, 31 dicembre, 1 gennaio] dell'anno y per la persona d
+    function fsYear(y, d, rows) {
+        const live = k => { const r = rows[k]; return r === undefined ? null : fsCode(r, d.idx); };
+        const S = (typeof STORICO_FESTE !== 'undefined' && STORICO_FESTE[y]) || null, k = fsKey(S, d), old = k ? S[k] : null;
+        const out = ['12-24', '12-25', '12-26', '12-31', '01-01'].map((md, i) => { const v = live(y + '-' + md); return v !== null && (v || !old) ? v : (old ? old[i] || '' : null); });
+        return out.every(v => v === null) ? null : out.map(v => v || '');
+    }
+    const FS_WORK = c => ['M', 'P', 'N', 'M+N', 'm', 'p'].includes(c);
+    const FS_ABS = { f: 'ferie', v: 'ferie res.', ng: 'fest. non god.', nl: 'fest. non lav.', m: 'malattia', p: 'permesso', pn: 'perm. notte', r: 'recupero', pl: 'perm. legge', ps: 'p. sindacale', c: 'studio', gr: 'gravidanza', l: 'lutto', s: 'sport', e: 'aspettativa', k: 'distacco' };
+    function fsWhat(c) { if(!c) return '—'; if(c.charAt(0) === '·') return FS_ABS[c.slice(1)] || 'assente';
+        return { M: 'mattina', P: 'pomeriggio', N: 'notte', 'M+N': 'mattina + notte', m: 'mattina', p: 'pomeriggio', S: 'smonto', R: 'riposo', r: 'riposo' }[c] || c; }
+    // Natale dell'anno: notte del 24 (la notte di Natale), oppure mattina/pomeriggio/notte del 25
+    function fsNatale(a) { if(!a) return null;
+        if(a[0] === 'N' || a[0] === 'M+N') return { on: true, star: true, t: 'Notte di Natale', s: 'N 24' };
+        if(FS_WORK(a[1])) return { on: true, t: 'Natale, ' + fsWhat(a[1]) + (a[1] === 'N' ? ' (25 sera)' : ''), s: (a[1].toUpperCase().replace('M+N', 'M+N')) + ' 25' };
+        return { on: false, t: 'Natale: ' + fsWhat(a[1]), s: fsWhat(a[1]) }; }
+    // Capodanno dell'anno y: notte del 31 dicembre (la notte di Capodanno), oppure mattina/pomeriggio del 31 o dell'1/1 dopo
+    function fsCapo(a, next) { if(!a) return null; const g1 = next ? next[4] : '';
+        if(a[3] === 'N' || a[3] === 'M+N') return { on: true, star: true, t: 'Notte di Capodanno', s: 'N 31' };
+        if(FS_WORK(g1)) return { on: true, t: '1° gennaio, ' + fsWhat(g1), s: g1.toUpperCase() + ' 1/1' };
+        if(FS_WORK(a[3])) return { on: true, t: '31 dicembre, ' + fsWhat(a[3]), s: a[3].toUpperCase() + ' 31' };
+        return { on: false, t: '31 dicembre: ' + fsWhat(a[3]), s: fsWhat(a[3]) }; }
+    function fsData() {
+        const rows = fsRows(), y0 = Math.min(2022, SHIFT_YEAR), y1 = SHIFT_YEAR, ppl = drivers.filter(d => !d.hidden && !d.isExtra);
+        const years = []; for(let y = y0; y <= y1; y++) years.push(y);
+        const P = ppl.map(d => {
+            const A = {}; years.concat([y1 + 1]).forEach(y => A[y] = fsYear(y, d, rows));
+            const cells = years.map(y => ({ y, nat: fsNatale(A[y]), cap: fsCapo(A[y], A[y + 1]) }));
+            const capN = cells.filter(c => c.cap && c.cap.star), natN = cells.filter(c => c.nat && c.nat.star);
+            const past = capN.filter(c => c.y < y1);
+            return { d, cells, capN: capN.length, natN: natN.length, lastCap: past.length ? past[past.length - 1].y : 0, thisCap: cells.some(c => c.y === y1 && c.cap && c.cap.star), inData: cells.filter(c => c.nat || c.cap).length, first: (cells.find(c => c.nat || c.cap) || {}).y };
+        }).filter(p => p.inData);
+        return { years, P };
+    }
+    // chi non l'ha mai fatta viene prima, e tra loro chi è nei dati da più anni
+    const fsWait = p => p.lastCap || ((p.first || SHIFT_YEAR) - 100);
+    function fsHtml() {
+        const { years, P } = fsData(), y1 = SHIFT_YEAR;
+        if(!P.length) return '<div class="nq-empty">Nessun dato.</div>';
+        const per = Math.max(1, ...years.map(y => P.filter(p => p.cells.find(c => c.y === y && c.cap && c.cap.star)).length));
+        const now = P.filter(p => p.thisCap).map(p => p.d.name);
+        const order = P.filter(p => !p.thisCap).sort((a, b) => fsWait(a) - fsWait(b) || a.capN - b.capN || a.d.name.localeCompare(b.d.name));
+        const cell = (x, k) => !x ? '<span class="fs-c none">—</span>' : `<span class="fs-c ${x.star ? 'star' : x.on ? 'on' : 'off'} ${k}" title="${esc(x.t)}">${esc(x.s)}</span>`;
+        const head = `<tr><th>Nome</th>${years.map(y => `<th class="${y === y1 ? 'now' : ''}">${y}</th>`).join('')}<th title="Notti di Natale (24 sera)">N. Natale</th><th title="Notti di Capodanno (31 sera)">N. Capod.</th></tr>`;
+        const body = P.slice().sort((a, b) => a.d.name.localeCompare(b.d.name)).map(p => `<tr class="${p.d.idx === (prefMe() || {}).idx ? 'me' : ''}"><th>${esc(p.d.name)}</th>${p.cells.map(c => `<td class="${c.y === y1 ? 'now' : ''}">${cell(c.nat, 'nat')}${cell(c.cap, 'cap')}</td>`).join('')}<td class="fs-n">${p.natN}</td><td class="fs-n">${p.capN}</td></tr>`).join('');
+        const next = order.slice(0, per), rest = order.slice(per);
+        const lab = p => `${esc(p.d.name)} <small>${p.lastCap ? 'ultima ' + p.lastCap : 'mai fatta' + (p.first ? ' (dati dal ' + p.first + ')' : '')}</small>`;
+        return `<div class="nq-note"><span class="material-icons-round">info</span><div><b>Notte di Capodanno una volta per uno, a turno anno per anno</b> (regola della Bibbia «Capodanno a turno»). Nella tabella, per ogni anno: sopra Natale (notte del 24 o turno del 25), sotto Capodanno (notte del 31, o turno del 31 o dell’1 gennaio). In evidenza le notti. Anni passati dai file Excel, il ${y1} dal calendario.</div></div>
+            <div class="fs-who"><div><small>Notte di Capodanno ${y1}</small><b>${now.length ? now.map(esc).join(', ') : 'ancora da mettere'}</b>${now.length ? '<em>già nei turni</em>' : ''}</div>
+            <div><small>A chi tocca ${now.length ? 'il ' + (y1 + 1) : 'quest’anno'}</small><b>${next.map(lab).join('<br>') || '—'}</b><em>chi non la fa da più tempo</em></div></div>
+            ${rest.length ? `<div class="fs-order"><small>Poi, in ordine:</small> ${rest.map(lab).join(' · ')}</div>` : ''}
+            <div class="fs-wrap"><table class="fs-t"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+            <div class="nq-leg"><span><span class="fs-c star">N 31</span> notte (Natale o Capodanno) <span class="fs-c on">M 25</span> lavorato di giorno <span class="fs-c off">ferie</span> non lavorato e perché</span></div>`;
+    }
+    EQ_CATS.push({ k: 'feste', label: 'Natale e Capodanno', icon: 'celebration', desc: '' });
+    const fsOldRender = window.renderEquity;
+    window.renderEquity = function() {
+        if(eqCat !== 'feste') return fsOldRender();
+        document.querySelectorAll('#eq-modal .ab-period button').forEach(b => b.classList.toggle('active', b.dataset.p === eqPeriod));
+        document.getElementById('eq-cats').innerHTML = EQ_CATS.map(c => `<button class="${c.k === eqCat ? 'on' : ''}" onclick="eqSetCat('${c.k}')"><span class="material-icons-round">${c.icon}</span>${c.label}</button>`).join('');
+        document.getElementById('eq-pairs').innerHTML = ''; document.getElementById('eq-note').innerHTML = '';
+        document.getElementById('eq-grid').innerHTML = `<div class="nq fs">${fsHtml()}</div>`;
+    };
+
+    // ── COME SI FANNO I TURNI: la Bibbia in sola lettura, per tutti (menu ☰). Si aggiorna da sola quando
+    //    l'amministratore cambia la classifica (stesso documento ascoltato da bbListen). ──
+    const RG_LIV = { oro: { l: 'Oro', d: 'Vengono prima di tutto: non si saltano mai.', col: '#b45309' }, argento: { l: 'Argento', d: 'Si seguono sempre, quando le regole d’oro lo permettono.', col: '#64748b' }, bronzo: { l: 'Bronzo', d: 'Preferenze: si seguono quando si può.', col: '#9a3412' } };
+    function rgHtml() {
+        const L = bbList().filter(x => x.on), up = bbDoc && bbDoc.updatedAt ? new Date(bbDoc.updatedAt) : null;
+        const sec = Object.keys(RG_LIV).map(lv => { const xs = L.filter(x => x.liv === lv); if(!xs.length) return '';
+            return `<section class="rg-sec" style="--lc:${RG_LIV[lv].col}"><h4><span class="rg-medal">${RG_LIV[lv].l}</span>${esc(RG_LIV[lv].d)}</h4><ol>${xs.map(x => `<li><b>${esc(bbShort(x))}</b><span>${esc(x.t || '')}</span>${x.e || x.own ? '' : '<em>per ora la segue chi fa i turni, non ancora in automatico</em>'}</li>`).join('')}</ol></section>`; }).join('');
+        return `<p class="rg-intro">Queste sono le regole che seguono i turni, dalla più importante. Nello stesso livello conta di più quella più in alto. Le decide il responsabile dei turni: quando cambiano, questa pagina si aggiorna da sola.${up && !isNaN(up) ? ` <small>Ultima modifica: ${up.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}.</small>` : ''}</p>${sec || '<div class="nq-empty">Nessuna regola attiva.</div>'}`;
+    }
+    function openRegole() {
+        try { closeMenu(); } catch(e) {} vibrate();
+        let m = document.getElementById('rg-modal');
+        if(!m) { m = document.createElement('div'); m.id = 'rg-modal'; m.onclick = e => closeRegole(e);
+            m.innerHTML = `<div class="modal-content" onclick="event.stopPropagation()"><div class="modal-header hc-header-badge"><div class="header-text"><h3><span class="material-icons-round">gavel</span>Come si fanno i turni</h3><span>Le regole dei turni, in ordine di importanza</span></div><button class="btn-close-modal" onclick="closeRegole()"><span class="material-icons-round">close</span></button></div><div class="modal-body" id="rg-body"></div></div>`;
+            document.body.appendChild(m); }
+        try { bbListen(); } catch(e) {}
+        document.getElementById('rg-body').innerHTML = rgHtml();
+        m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 10);
+        try { setCurrentView('Come si fanno i turni'); } catch(e) {}
+    }
+    function closeRegole(e) { if(e && e.target !== e.currentTarget) return; const m = document.getElementById('rg-modal'); if(!m) return; m.classList.remove('open'); setTimeout(() => { if(!m.classList.contains('open')) m.style.display = 'none'; }, 300); }
+    // aggiornamento dal vivo: quando arriva la Bibbia nuova si ridisegna anche questa pagina
+    const rgOldRenderSoon = window.adm2RenderSoon;
+    window.adm2RenderSoon = function() { try { const m = document.getElementById('rg-modal'); if(m && m.classList.contains('open')) document.getElementById('rg-body').innerHTML = rgHtml(); } catch(e) {} return rgOldRenderSoon && rgOldRenderSoon.apply(this, arguments); };
 </script>
 </body>
 </html>
