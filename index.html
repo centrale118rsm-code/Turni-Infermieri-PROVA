@@ -5210,13 +5210,18 @@ body.coord-edit-mode #main-table tbody tr.week-end > td, body.coord-edit-mode.da
 body.coord-edit-mode #main-table tbody tr.today.week-end > td.td-date {
     background-size: 100% calc(100% - 18px), 100% 2px, 100% 18px !important; background-position: top, bottom, bottom !important; }
 #main-table tbody td[data-col] > .wk-sal { position: absolute; left: 0; right: 0; top: 100%; height: 16px; z-index: 2; pointer-events: none;
-    display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; overflow: hidden;
+    display: flex; align-items: center; justify-content: safe center; gap: 4px; white-space: nowrap; overflow: hidden;
     font: 800 10px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 1px rgba(15,23,42,.35); }
 .wk-sal i { font-style: normal; }
 .wk-sal b { background: #fff; color: #0f172a; border-radius: 4px; padding: 1px 4px; font-weight: 900; text-shadow: none; }
 .wk-sal b.pos { color: #15803d; } .wk-sal b.neg { color: #dc2626; }
 .wk-sal small { font-size: 9px; font-weight: 700; opacity: .95; }
 .wk-sal u { text-decoration: none; font-size: 11px; }
+.wk-sal b.al { color: #fff; padding: 1px 5px; box-shadow: 0 1px 2px rgba(15,23,42,.25); } .wk-sal b.al.pos { background: #16a34a; } .wk-sal b.al.neg { background: #dc2626; }
+.wk-sal em { font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .02em; text-transform: uppercase; line-height: 1; padding: 2px 6px; border-radius: 999px; background: #fff; text-shadow: none; box-shadow: 0 1px 2px rgba(15,23,42,.2); }
+.wk-sal em.pos { color: #15803d; } .wk-sal em.neg { color: #b91c1c; }
+body.dark-mode .wk-sal b.al.pos { background: #15803d; color: #fff; } body.dark-mode .wk-sal b.al.neg { background: #b91c1c; color: #fff; }
+body.dark-mode .wk-sal em { background: #0f172a; } body.dark-mode .wk-sal em.pos { color: #4ade80; } body.dark-mode .wk-sal em.neg { color: #f87171; }
 body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode .wk-sal b.pos { color: #4ade80; } body.dark-mode .wk-sal b.neg { color: #f87171; }
 </style>
 </head>
@@ -14637,7 +14642,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function wheelRingItems() {
         if(twMode === 'rep') return WHEEL_REP_TOOLS.map(r => ({ kind: 'rep', id: r.id, short: r.short, label: r.label, time: r.hint, fill: r.fill, fg: '#fff', group: 0, icon: r.icon }));
         if(twMode === 'operatori') return WHEEL_OP_TOOLS.map(o => ({ kind: 'op', id: o.id, short: o.short, label: o.label, time: o.hint, fill: o.fill, fg: '#fff', group: 0, icon: o.icon }));
-        const pal = wheelPaletteItems().map((it, i) => Object.assign({ kind: 'pal', i }, it));
+        const pal = wheelPaletteItems().map((it, i) => Object.assign({ kind: 'pal', i }, it))
+            .filter(it => !(it.v === 'r' && !it.subV))   // 15/12/2026 (Mat): una sola voce «Riposo» (R o r li sceglie restCodeFor)
+            .map(it => it.v === 'R' && !it.subV ? Object.assign(it, { short: 'Riposo', label: 'Riposo', time: 'turnista o diurnista, lo capisce da sola' }) : it);
         const isAbsCustom = it => it.group === 3 && (customCodes[it.v] || {}).kind === 'abs';
         if(twMode === 'assenze') return pal.filter(it => it.group === 2 || isAbsCustom(it))
             .concat(WHEEL_CELL_TOOLS.map(t => ({ kind: 'ct', id: t.id, short: t.short, label: t.label, time: t.hint, fill: t.fill, fg: '#fff', group: 5, icon: t.icon })));
@@ -19389,10 +19396,25 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function applyEditModeDraggable() {
         document.querySelectorAll('#main-table td[draggable]').forEach(td => td.removeAttribute('draggable'));
     }
+
+    // 15/12/2026 (Mat): nella ruota una sola voce «Riposo». Si scrive R (turnista) o r (diurnista) da sola,
+    // guardando i turni della stessa settimana di quella persona (poi la settimana prima e quella dopo):
+    // un m/p/r = diurnista (come isDiurnoDay), altrimenti M/P/N/S/R = turnista. Così i conteggi (ore dovute, ciclo del turno) restano giusti.
+    function restCodeFor(row, col) {
+        const kind = r => { const c = finalData[r] && finalData[r][col]; if(!c || r === row) return null;
+            const v = String(c.v || '').split('/')[0].trim(); if(/^[mpr]$/.test(v)) return 'r';
+            if(/^(M|P|N|S|SM|R|M\+N|MN)$/.test(v.replace(/\s+/g, ''))) return 'R'; return null; };
+        const iso = repRowDate(row); if(!iso) return 'R';
+        const base = new Date(iso + 'T12:00:00'), wd = (base.getDay() + 6) % 7;
+        const at = k => { const dt = new Date(base); dt.setDate(dt.getDate() + k); const r = repRowOfDate(ymd(dt)); return r ? kind(r) : null; };
+        const pick = (a, b) => { let d = 0, t = 0; for(let k = a; k <= b; k++) { const x = at(k); if(x === 'r') d++; else if(x === 'R') t++; } return d ? 'r' : t ? 'R' : null; };   // come isDiurnoDay: basta un m/p/r nella settimana
+        return pick(-wd, 6 - wd) || pick(-wd - 7, -wd - 1) || pick(7 - wd, 13 - wd) || 'R';
+    }
     function paintOneCell(row, col) {
         if(!finalData[row]) return;
         let key = cellKey(row, col);
         let value = coordPaintTool.clear ? { v:"", subV:"" } : { v: coordPaintTool.v, subV: coordPaintTool.subV };
+        if(value.v === 'R' && !value.subV) value.v = restCodeFor(row, col);
         if(value.subV === 'f' && shiftRowYear(row) > SHIFT_YEAR) {   // C.O. nell'anno dopo: 2026 o 2027?
             if(!coNextChoice) {
                 coordPainting = false;
@@ -19409,6 +19431,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const done = absApplyChecked([{ key, next: value, row, col }].concat(tail ? [tail] : []));   // oltre le spettanze: niente
         if(!done) { coordPaintTouchedKeys.add(key); return; }
         done.forEach(x => { if(!coordPaintTouchedKeys.has(x.key)) { coordPaintBatchEntries.push({ key: x.key, prev: x.prev, next: x.next }); coordPaintTouchedKeys.add(x.key); } });
+        serviceSpanVer++;   // 15/12/2026: anche il pennello cambia le ore (saldo nella barra, periodo in servizio)
         if(finalData[row] && rawFinalData[row]) { renderTableRows(tail ? [row, row + 1] : [row]); scheduleTableHeadRefresh(600); }
         else { applyManualOverrides(); renderTable(); }
         updateCoordToolbarState();
@@ -21331,7 +21354,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         }
         fitCalendarCells(touched);
         try { asBuildTicker(); } catch(e) {}
-        wkSalPaint();
+        wkSalSoon();
     }
     let rtHeadTimer = null;
     function scheduleTableHeadRefresh(delay) {
@@ -28368,6 +28391,9 @@ const STORICO_FESTE = {"2022":{"GIANCECCHI":["S","R","P","P","P"],"CAPICCHIONI":
 // e, se c'è posto, quanto ha fatto quella settimana rispetto al contratto. Stesso calcolo del
 // Foglio del Conteggio orario (hsPersonCalc): prosegue nei mesi dell'anno dopo senza azzerarsi.
 let wkSalCache = { key: null, data: null, by: {} };
+let wkSalTimer = null;   // dopo una modifica si ricalcola tutto il saldo (cambia anche nelle settimane dopo), una volta sola a pennellata finita
+function wkSalSoon() { clearTimeout(wkSalTimer); wkSalTimer = setTimeout(() => { wkSalTimer = null; wkSalPaint(true); }, 200); }
+const WK_SAL_TURNO = 7 * 60;   // un turno: oltre ±7 h di saldo si segnala un riposo in più o in meno
 function wkSalData(fresh) {
     const key = [serviceSpanVer, hoursCarry && hoursCarry.year, drivers.length, SHIFT_YEAR].join('|');
     if(!fresh && wkSalCache.key === key && wkSalCache.data === finalData) return wkSalCache.by;
@@ -28397,9 +28423,13 @@ function wkSalPaint(fresh) {
             let s = td.querySelector(':scope > .wk-sal');
             if(!x) { if(s) s.remove(); return; }
             if(!s) { s = document.createElement('span'); s.className = 'wk-sal'; td.appendChild(s); }
-            const html = `${lvl ? `<i>SALDO${lvl > 1 ? ' ORE' : ''}</i>` : ''}<b class="${cl(x.bal)}">${sg(x.bal)}</b>${lvl > 1 ? `<small>sett. ${sg(x.wk)}</small>` : ''}<u>⇧</u>`;
+            // 15/12/2026 (Mat): oltre un turno di saldo (±7 h, come la Bibbia «riposo extra») il saldo si colora
+            // e compare quanti riposi dare in più (+1 riposo) o in meno (−1 riposo)
+            const nR = Math.trunc(x.bal / WK_SAL_TURNO), al = nR !== 0;
+            const rTxt = al ? (nR > 0 ? '+' : '−') + Math.abs(nR) + (cw >= 130 ? ' riposo' : ' R') : '';
+            const html = `${lvl && (!al || lvl > 1) ? `<i>SALDO${lvl > 1 && !al ? ' ORE' : ''}</i>` : ''}<b class="${cl(x.bal)}${al ? ' al' : ''}">${sg(x.bal)}</b>${al ? `<em class="${cl(x.bal)}">${rTxt}</em>` : lvl > 1 ? `<small>sett. ${sg(x.wk)}</small>` : ''}${lvl && (!al || cw >= 130) ? '<u>⇧</u>' : ''}`;
             if(s.dataset.h !== html) { s.innerHTML = html; s.dataset.h = html; }
-            s.title = `Saldo ore a fine settimana: ${sg(x.bal)} (in questa settimana ${sg(x.wk)} rispetto al contratto)`;
+            s.title = `Saldo ore a fine settimana: ${sg(x.bal)} (in questa settimana ${sg(x.wk)} rispetto al contratto)${al ? ` · ${nR > 0 ? 'gli spetta' : 'va tolto'} ${Math.abs(nR) === 1 ? 'un riposo' : Math.abs(nR) + ' riposi'}` : ''}`;
         });
     });
 }
