@@ -5161,7 +5161,36 @@ body.tw-docked.coord-edit-mode .container { padding-bottom: 170px; }
   .hg-table .hg-name .hg-mtot.neg { color: #dc2626; } .hg-table .hg-name .hg-mtot.pos { color: #16a34a; }
 }
 
-    </style>
+    
+/* 24/12/2026 (Mat): area coordinatore più snella. Otto voci; quelle da admin solo con l'Area admin aperta */
+body:not(.adm2-on) .cc-adm-only { display: none !important; }
+.cc-nav button > .material-icons-round { width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); color: #fff; font-size: 18px; }
+.cc-tabs { padding: 16px 28px 0; }
+.cc-tabs:empty { display: none; }
+.cc-tabs + .cc-main { padding-top: 16px; }
+.cc-op-add > summary { cursor: pointer; }
+.cc-op-list + .cc-note { margin-bottom: 16px; }
+.cc-op-row { grid-template-columns: 32px 30px minmax(0,1fr) auto 40px; grid-template-areas: "grip pos name vis tog" "x x more more more"; row-gap: 0; }
+.cc-op-grip { grid-area: grip; } .cc-op-pos { grid-area: pos; } .cc-op-vis { grid-area: vis; } .cc-op-tog { grid-area: tog; }
+.cc-op-name { grid-area: name; cursor: pointer; }
+.cc-op-more { grid-area: more; display: none; align-items: flex-end; gap: 10px 22px; flex-wrap: wrap; padding: 4px 0 14px; }
+.cc-op-row.open .cc-op-more { display: flex; }
+.cc-op-more .cc-op-actions { margin-left: auto; }
+@media (max-width:760px) {
+  .cc-tabs { padding: 14px 14px 0; }
+  #coord-console .cc-side { align-items: stretch; }
+  #coord-console .cc-brand { display: none; }
+  #coord-console .cc-nav { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; padding: 14px 8px 8px; overflow: visible; }
+  #coord-console .cc-nav button { height: 54px; padding: 5px 2px; flex-direction: column; justify-content: center; gap: 3px; border-radius: 12px; font-size: 11px; line-height: 1.1; text-align: center; }
+  #coord-console .cc-nav button .msym, #coord-console .cc-nav button > .material-icons-round { width: 26px; height: 26px; background: transparent; }
+  #coord-console .cc-nav .cc-count { position: absolute; top: 4px; right: 6px; margin: 0; min-width: 18px; height: 18px; line-height: 18px; padding: 0 5px; }
+  #coord-console .cc-nav button { position: relative; }
+  .cc-op-row { grid-template-columns: 32px minmax(0,1fr) auto 40px; grid-template-areas: "grip name vis tog" "x more more more"; padding: 6px 10px; row-gap: 0; }
+  .cc-op-vis > span { display: none; }
+  .cc-op-vis .cc-until input { width: 122px; }
+  .cc-op-row.is-hidden { grid-template-areas: "grip name name tog" "x vis vis vis" "x more more more"; }
+}
+</style>
 <style>
 /* ══ Vista "Come l'Excel" (29/11/2026) ══ */
 #xl-view { position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; z-index: 940; background: #fff; display: none; flex-direction: column; }
@@ -5875,24 +5904,23 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         <aside class="cc-side">
             <div class="cc-brand"><span class="cc-brand-mark">INF</span><div><b>Coordinamento</b><small>Infermieri 2026</small></div></div>
             <nav class="cc-nav" id="cc-nav" aria-label="Sezioni">
-                <div class="cc-nav-group">Turni</div>
-                <button data-sec="panoramica" onclick="ccGo('panoramica')"><span class="msym">space_dashboard</span><span>Panoramica</span></button>
-                <button data-sec="modifica" onclick="ccGo('modifica')"><span class="msym">edit_calendar</span><span>Modifica turni</span><span class="cc-count" id="cc-count-pending"></span></button>
-                <button data-sec="controlli" onclick="chkOpen()"><span class="msym">fact_check</span><span>Da controllare</span><span class="cc-count" id="cc-count-chk"></span></button>
-                <button data-sec="bozza" onclick="ccGo('bozza')"><span class="msym">event_upcoming</span><span>Bozza del mese</span></button>
-                <div class="cc-nav-group">Persone</div>
-                <button data-sec="operatori" onclick="ccGo('operatori')"><span class="msym">group</span><span>Operatori</span></button>
-                <button data-sec="ore" onclick="ccGo('ore')"><span class="msym">schedule</span><span>Conteggio ore</span></button>
-                <button data-sec="ferie" onclick="ccGo('ferie')"><span class="msym">beach_access</span><span>Regole ferie</span></button>
-                <button data-sec="reperibilita" onclick="ccGo('reperibilita')"><span class="msym">phone_in_talk</span><span>Reperibilità</span></button>
-                <button data-sec="automatiche" onclick="ccGo('automatiche')"><span class="msym">bolt</span><span>Automatiche</span></button>
+                <div class="cc-nav-group">Ogni giorno</div>
+                <button data-sec="panoramica" onclick="ccGo('panoramica')"><span class="msym">space_dashboard</span><span>Panoramica</span><span class="cc-count" id="cc-count-chk"></span></button>
+                <button data-sec="modifica" onclick="ccNavEdit()"><span class="msym">edit_calendar</span><span>Modifica turni</span><span class="cc-count" id="cc-count-pending"></span></button>
+                <button data-sec="automatiche" onclick="ccGo('automatiche')"><span class="msym">task_alt</span><span>Richieste</span><span class="cc-count" id="cc-count-req"></span></button>
                 <button data-sec="note" onclick="ccGo('note')"><span class="msym">sticky_note_2</span><span>Note</span><span class="cc-count" id="cc-count-note"></span></button>
-                <button class="cc-nav-more" id="cc-nav-more" onclick="ccNavMore()" aria-expanded="false"><span class="msym">expand_more</span><span>Altro</span></button>
-                <div class="cc-nav-extra" id="cc-nav-extra">
-                    <button data-sec="messaggi" onclick="ccGo('messaggi')"><span class="msym">campaign</span><span>Messaggi all’apertura</span></button>
+                <div class="cc-nav-group">Quando serve</div>
+                <button data-sec="reperibilita" onclick="ccNavRep()"><span class="msym">phone_in_talk</span><span>Reperibilità</span><span class="cc-count" id="cc-count-offerte"></span></button>
+                <button data-sec="ore" onclick="ccGo('ore')"><span class="msym">schedule</span><span>Conteggio ore</span></button>
+                <button data-sec="operatori" onclick="ccGo('operatori')"><span class="msym">group</span><span>Operatori</span></button>
+                <button data-sec="storico" onclick="ccGo('storico')"><span class="msym">history</span><span>Storico cambi</span></button>
+                <!-- 24/12/2026 (Mat): il coordinatore vede solo le otto voci qui sopra. Queste compaiono solo con l'Area admin aperta (body.adm2-on). -->
+                <button class="cc-nav-more cc-adm-only" id="cc-nav-more" onclick="ccNavMore()" aria-expanded="false"><span class="msym">expand_more</span><span>Strumenti admin</span></button>
+                <div class="cc-nav-extra cc-adm-only" id="cc-nav-extra">
+                    <button data-sec="bozza" onclick="ccGo('bozza')"><span class="msym">event_upcoming</span><span>Bozza del mese</span></button>
+                    <button data-sec="ferie" onclick="ccGo('ferie')"><span class="msym">beach_access</span><span>Regole ferie</span></button>
                     <button data-sec="coppie" onclick="ccGo('coppie')"><span class="msym">diversity_3</span><span>Chi lavora con chi</span></button>
                     <button data-sec="importa" onclick="ccGo('importa')"><span class="msym">upload_file</span><span>Importa da Excel</span></button>
-                    <button data-sec="storico" onclick="ccGo('storico')"><span class="msym">history</span><span>Storico dei cambi</span></button>
                     <button data-sec="dati" onclick="ccGo('dati')"><span class="msym">shield</span><span>Dati e backup</span></button>
                     <button data-sec="impostazioni" onclick="ccGo('impostazioni')"><span class="msym">settings</span><span>Impostazioni</span></button>
                 </div>
@@ -5909,6 +5937,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 <button class="cc-icon-btn" onclick="closeCoordConsole()" title="Chiudi e torna al calendario" aria-label="Chiudi"><span class="msym">close</span></button>
             </div>
             <div class="cc-archive-banner" id="cc-archive-banner" style="display:none"></div>
+            <div class="cc-tabs" id="cc-tabs"></div>
             <main class="cc-main" id="cc-main"></main>
         </section>
     </div>
@@ -8504,8 +8533,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             can:['Tutto quello che vede l’Ospite', 'Riceve le nuove richieste del portale', 'Vede tutte le note e può cancellarle', 'Le sue note escono come “Centrale Operativa 118”'],
             cant:['Non ha una colonna nel calendario', 'Non modifica i turni senza la password dell’Area coordinatore'] },
         coord: { name:'Coordinatore', icon:'workspace_premium', color:'#d97706', how:'È il coordinatore designato. Per modificare entra nell’Area coordinatore con la sua password: l’accesso dura finché l’app resta aperta.',
-            can:['Modifica turni e reperibilità, bozza del mese, importa da Excel', 'Gestisce le richieste del portale e le inserisce nei turni', 'Spettanze di ferie e permessi per operatore', 'Messaggi all’apertura, note, storico dei cambi con Annulla', 'Copie di sicurezza e ripristino, chiusura e apertura dell’anno', 'Riceve le notifiche delle nuove richieste (se le ha attive)'],
-            cant:['Non apre questo pannello senza la password admin'] }
+            can:['Modifica turni e reperibilità', 'Gestisce le richieste del portale e le inserisce nei turni', 'Spettanze di ferie e permessi per operatore', 'Messaggi all’apertura, note, storico dei cambi con Annulla', 'Riceve le notifiche delle nuove richieste (se le ha attive)'],
+            cant:['Non apre questo pannello senza la password admin', 'Bozza del mese, regole ferie, importa da Excel, copie e impostazioni: si aprono dall’Area admin'] }
     };
     const admExtraRoles = () => [
         { name:'Riceve le richieste', icon:'mark_email_unread', color:'#7c3aed', how:'Nomi fissi nell’app: ' + (typeof AS_OPERATORI !== 'undefined' ? AS_OPERATORI.join(', ') : '—') + '.',
@@ -8666,7 +8695,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 ${admKpi('pending_actions', pend.length, 'Da gestire', pend.length ? 'la più vecchia ' + admAgo(Math.min(...pend.map(r => admMs(r.timestamp)))) : 'nessuna', pend.length ? 'warn' : 'ok')}
                 ${admKpi('inbox', all.length, 'Ricevute', 'ultime ' + all.length, 'info')}
                 ${admKpi('event_available', all.filter(r => r.insertedInShifts).length, 'Inserite nei turni', '', 'ok')}
-                ${admKpi('bolt', all.filter(r => admAutoDone(r)).length, 'Passate in automatico', 'Area coordinatore › Automatiche', 'info')}
+                ${admKpi('bolt', all.filter(r => admAutoDone(r)).length, 'Passate in automatico', 'Area coordinatore › Richieste', 'info')}
             </div>
             <div class="adm-toolbar"><div class="adm-seg">${[['gestire', 'Da gestire'], ['inserite', 'Inserite'], ['tutte', 'Tutte']].map(([k, l]) => `<button class="${admReqFilter === k ? 'on' : ''}" onclick="admReqSet('${k}')">${l}</button>`).join('')}</div>
                 <button class="adm-btn sm" onclick="closeAdminPanel();setTimeout(()=>openCoordConsole('panoramica'),300)"><span class="material-icons-round">open_in_new</span>Gestisci nell’Area coordinatore</button></div>
@@ -10274,7 +10303,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 <div style="font-weight:900; font-size:1rem; margin-bottom:4px;">${esc(name || '—')}</div>
                 <div style="font-size:0.88rem; color:var(--text-sec);">${esc(label + swap)}${periodo ? ' · ' + esc(periodo) : ''}</div>
              </div>
-             <div style="font-size:0.8rem; color:var(--text-sec); margin-top:12px;">${info ? 'Gi\u00e0 inserita in automatico nei turni: \u00e8 la conferma, non serve fare nulla. Se non va bene la annulli in Area coordinatore \u203a Automatiche.' : 'Da approvare come coordinatore.'}</div>`;
+             <div style="font-size:0.8rem; color:var(--text-sec); margin-top:12px;">${info ? 'Gi\u00e0 inserita in automatico nei turni: \u00e8 la conferma, non serve fare nulla. Se non va bene la annulli in Area coordinatore \u203a Richieste.' : 'Da approvare come coordinatore.'}</div>`;
         let m = document.getElementById('richiesta-alert-modal'); m.style.display = 'flex'; setTimeout(() => m.classList.add('open'), 100);
         if(navigator.vibrate) navigator.vibrate([40,60,40]); // vibrazione doppia: si distingue da un avviso normale
     }
@@ -11105,6 +11134,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     // dal riquadro dei controlli al giorno, già in modifica
     function ccChecksGo(row) { enterCoordEdit(); setTimeout(() => { try { calGoRow(row); } catch(e) {} }, 450); }
+    let ccChecksAll = false;   // i primi giorni bastano: gli altri con un tocco
     function renderChecksPanel() {
         const { rows, days } = dayChecks();
         const today = new Date(); today.setHours(0, 0, 0, 0); const end = new Date(today); end.setDate(end.getDate() + 30);
@@ -11119,7 +11149,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             daysOut.push({ lbl: dd.date.toLocaleDateString('it-IT', { weekday:'short', day:'numeric', month:'short' }), msgs, err: msgs.some(z => z.err), row: dd.rowIdx });
         });
         const items = { length: total };
-        const list = daysOut.length ? `<ul class="cc-list cc-chk-days">${daysOut.slice(0, 20).map(g => `<li onclick="ccChecksGo(${g.row})" title="Vai al giorno nel calendario"><span class="msym" style="color:var(${g.err ? '--cc-neg' : '--cc-warn'})">warning</span><span class="cc-grow"><b>${esc(g.lbl)}</b>${g.msgs.length > 1 ? ` <em class="cc-chk-n">${g.msgs.length}</em>` : ''}${g.msgs.map(z => `<small>${esc(z.m)}</small>`).join('')}</span><span class="msym cc-chk-go">chevron_right</span></li>`).join('')}${daysOut.length > 20 ? `<li><span class="cc-grow"><small>\u2026 e altri ${daysOut.length - 20} giorni</small></span></li>` : ''}</ul>`
+        const list = daysOut.length ? `<ul class="cc-list cc-chk-days">${daysOut.slice(0, ccChecksAll ? 60 : 4).map(g => `<li onclick="ccChecksGo(${g.row})" title="Vai al giorno nel calendario"><span class="msym" style="color:var(${g.err ? '--cc-neg' : '--cc-warn'})">warning</span><span class="cc-grow"><b>${esc(g.lbl)}</b>${g.msgs.length > 1 ? ` <em class="cc-chk-n">${g.msgs.length}</em>` : ''}${g.msgs.map(z => `<small>${esc(z.m)}</small>`).join('')}</span><span class="msym cc-chk-go">chevron_right</span></li>`).join('')}${daysOut.length > 4 ? `<li onclick="ccChecksAll=!ccChecksAll;ccRenderSection()"><span class="cc-grow"><button class="cc-link">${ccChecksAll ? 'Mostra solo i primi' : `Mostra altri ${daysOut.length - 4} giorni`}</button></span></li>` : ''}</ul>`
             : `<div class="cc-empty"><span class="msym">verified</span>Nessun problema di copertura o di regole nei prossimi 30 giorni.</div>`;
         return `<div class="cc-panel"><div class="cc-panel-head"><h3>Controlli dei prossimi 30 giorni</h3><span class="cc-hint">${items.length} ${items.length === 1 ? 'avviso' : 'avvisi'} in ${daysOut.length} ${daysOut.length === 1 ? 'giorno' : 'giorni'}</span><button class="cc-link" onclick="enterCoordEdit()">Vedi nel calendario</button></div>${list}</div>`;
     }
@@ -18288,6 +18318,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     try { localStorage.removeItem(COORD_SESSION_KEY); } catch(e) {}   // vecchio accesso "permanente"
     function coordSessionSet(on) {
         try { if(on) sessionStorage.setItem(COORD_SESSION_KEY, coordToken('coord-ok-v2')); else sessionStorage.removeItem(COORD_SESSION_KEY); } catch(e) {}
+        if(!on && typeof adm2Logout === 'function') adm2Logout();   // chi esce da coordinatore chiude anche l'Area admin
         updateCoordExitBtn();
         if(opNotesVer) notesAfterChange();   // le note degli operatori si vedono solo da coordinatore
     }
@@ -18464,32 +18495,46 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     const CC_SECTIONS = {
         panoramica:   { title:'Panoramica', sub:'Chi è in turno, ore da tenere d\u2019occhio e cose da fare.' },
-        modifica:     { title:'Modifica turni', sub:'Modifica il calendario con la ruota strumenti.' },
+        modifica:     { title:'Modifica turni', sub:'Le modifiche le vedi solo tu finché non premi Salva.' },
         bozza:        { title:'Bozza del mese', sub:'Prepara in automatico i turni di un mese seguendo la rotazione, da rivedere prima di salvare.' },
         importa:      { title:'Importa da Excel', sub:'Porta nell’app i turni aggiornati dal file Excel, controllando prima cosa cambia.' },
-        operatori:    { title:'Operatori', sub:'Aggiungi, rimuovi, riordina le colonne o nascondi temporaneamente un operatore.' },
+        operatori:    { title:'Operatori', sub:'Chi c’è nel calendario. Tocca un nome per ore, spettanze, ordine e nome.' },
         ore:          { title:'Conteggio ore', sub:'Ore lavorate rispetto al contratto (6 giorni, 36 h), per settimana, mese e anno.' },
-        automatiche:  { title:'Richieste automatiche', sub:'Scegli quali richieste dei colleghi entrano da sole nei turni: ogni volta ti arriva la conferma e puoi annullarla.' },
-        note:         { title:'Note', sub:'Note degli operatori per te (richieste e preferenze per un giorno) e note che mandi tu a un collega o a tutti.' },
-        messaggi:     { title:'Messaggi all’apertura', sub:'Messaggi che tutti vedono quando aprono l’app, per i giorni scelti e per i secondi che decidi.' },
+        automatiche:  { title:'Richieste', sub:'Le richieste dei colleghi: quelle da inserire a mano e quelle già passate, che puoi annullare.' },
+        note:         { title:'Note e messaggi', sub:'Note degli operatori per te (richieste e preferenze per un giorno) e note che mandi tu a un collega o a tutti.' },
+        messaggi:     { title:'Note e messaggi', sub:'Messaggi che tutti vedono quando aprono l’app, per i giorni scelti e per i secondi che decidi.' },
         coppie:       { title:'Chi lavora con chi', sub:'Quanti turni ognuno ha fatto insieme a ogni collega, per distribuire le coppie in modo equo.' },
-        reperibilita: { title:'Report reperibilità', sub:'Ore di reperibilità di ogni operatore, giorno per giorno, per l’ufficio personale.' },
+        reperibilita: { title:'Reperibilità', sub:'Le ore di ognuno, giorno per giorno, per l’ufficio personale.' },
         ferie:        { title:'Regole ferie e permessi', sub:'Quante persone in ferie insieme, assenze incompatibili e periodi bloccati: gli operatori vedono i periodi consigliati.' },
         riportare:    { title:'Da riportare su Excel', sub:'Modifiche fatte nell\u2019app che vanno inserite anche nel file infermieri.xlsx.' },
         storico:      { title:'Storico dei cambi', sub:'Chi ha cambiato cosa e quando: turni, reperibilità e impostazioni, con la possibilità di annullare.' },
         dati:         { title:'Dati e backup', sub:'Protezione dei turni: backup, copie automatiche, anni e origine dei dati.' },
         impostazioni: { title:'Impostazioni', sub:'Coordinatore designato, consigli sulle ore, ruota e sessione.' }
     };
+    // 24/12/2026 (Mat): area coordinatore più snella. Nel menu del coordinatore restano otto voci;
+    // le sezioni qui sotto servono solo a chi gestisce l'app e si aprono con l'Area admin.
+    const CC_ADMIN_SECS = ['bozza', 'ferie', 'coppie', 'importa', 'dati', 'impostazioni'];
+    const CC_SAME_NAV = { messaggi: 'note', offerte: 'reperibilita' };   // due schede sotto la stessa voce del menu
+    const CC_TABS = { note: [['note', 'Note'], ['messaggi', 'Messaggi all’apertura']], reperibilita: [['offerte', 'Cedute'], ['reperibilita', 'Ore del mese']] };
+    function ccTabsHtml(section) {
+        const T = CC_TABS[CC_SAME_NAV[section] || section]; if(!T) return '';
+        return `<div class="cc-seg">${T.map(([k, l]) => `<button class="${k === section ? 'active' : ''}" onclick="ccGo('${k}')">${l}</button>`).join('')}</div>`;
+    }
+    // "Modifica turni" apre subito il calendario; se si sta già modificando mostra la pagina con Salva e Scarta
+    function ccNavEdit() { vibrate(); coordEditModeActive ? ccGo('modifica') : enterCoordEdit(); }
+    function ccNavRep() { ccGo(moCercaKeys().length ? 'offerte' : 'reperibilita'); }
     function ccGo(section) {
         if(!CC_SECTIONS[section]) section = 'panoramica';
+        if(CC_ADMIN_SECS.includes(section) && !adm2Ok()) { adm2After = section; section = 'panoramica'; setTimeout(() => adm2Open('altro'), 60); }   // serve l'Area admin
         if(section !== 'messaggi') cmDraft = null;
         if(section === 'riportare' && dataSourceMode === 'firebase') section = 'panoramica';
         if(['modifica','operatori'].includes(section) && isViewingArchive()) section = 'panoramica';
         if(section !== 'ferie') frDraft = null;
         ccSection = section;
-        document.querySelectorAll('#cc-nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === section));
+        document.querySelectorAll('#cc-nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === (CC_SAME_NAV[section] || section)));
         document.getElementById('cc-title').textContent = CC_SECTIONS[section].title;
         document.getElementById('cc-sub').textContent = CC_SECTIONS[section].sub;
+        document.getElementById('cc-tabs').innerHTML = ccTabsHtml(section);
         document.getElementById('cc-top-actions').innerHTML = '';
         const main = document.getElementById('cc-main');
         main.scrollTop = 0;
@@ -18509,11 +18554,14 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(a && a.closest && a.closest('#cc-main') && ['INPUT','SELECT','TEXTAREA'].includes(a.tagName)) return; // non disturbare chi sta scrivendo
         ccRenderSection();
     }
+    function ccAdminUi() { document.body.classList.toggle('adm2-on', typeof adm2Ok === 'function' && adm2Ok()); }
     let chkCountTimer = null;
     function ccUpdateNavCounts() {
         updateYearUi();
         const s = document.getElementById('cc-count-sync'); if(s) { const n = 0; s.textContent = n ? n : ''; }
         const p = document.getElementById('cc-count-pending'); if(p) { const n = pendingChangesCount(); p.textContent = n ? n : ''; }
+        const rq = document.getElementById('cc-count-req'); if(rq) { const n = auTodo().length; rq.textContent = n ? n : ''; }
+        ccAdminUi();
         if(document.getElementById('cc-count-chk')) { clearTimeout(chkCountTimer); chkCountTimer = setTimeout(() => { const run = () => { const k = document.getElementById('cc-count-chk'); if(!k) return; const n = isViewingArchive() ? 0 : chkOpenCount(); k.textContent = n ? n : ''; }; window.requestIdleCallback ? requestIdleCallback(run, { timeout: 2000 }) : run(); }, 300); }
     }
 
@@ -18728,8 +18776,11 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const todo = [];
         if(pending) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">edit_note</span><span class="cc-grow">${pending} ${pending===1?'modifica non salvata':'modifiche non salvate'}<small>Visibili solo su questo dispositivo finché non salvi.</small></span><button class="cc-btn sm primary" onclick="coordConfirmChanges()">Salva</button></li>`);
         if(toSync && dataSourceMode !== 'firebase') todo.push(`<li><span class="msym" style="color:var(--cc-accent)">task_alt</span><span class="cc-grow">${toSync} ${toSync===1?'modifica da riportare':'modifiche da riportare'} su Excel</span><button class="cc-link" onclick="ccGo('riportare')">Apri elenco</button></li>`);
+        const chkN = isViewingArchive() ? 0 : chkOpenCount(), reqN = auTodo().length;
+        if(chkN) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">fact_check</span><span class="cc-grow">${chkN} ${chkN===1?'casella da controllare':'caselle da controllare'}<small>Qualcosa nei turni o nei conteggi non torna.</small></span><button class="cc-btn sm" onclick="chkOpen()">Guarda</button></li>`);
+        if(reqN) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">task_alt</span><span class="cc-grow">${reqN} ${reqN===1?'richiesta da inserire':'richieste da inserire'}</span><button class="cc-btn sm" onclick="auTab='attesa';ccGo('automatiche')">Apri</button></li>`);
         hiddenOps.forEach(d => {
-            const h = operatorConfig.hidden[d.originalName] || {};
+            const h = operatorConfig.hidden[d.originalName] || {}; if(!h.until) return;   // chi è nascosto senza scadenza sta in Operatori
             const until = h.until ? `fino al ${new Date(h.until+'T00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'})}` : 'senza scadenza';
             todo.push(`<li><span class="msym" style="color:var(--cc-muted)">visibility_off</span><span class="cc-grow">${esc(d.name)} è nascosto<small>${until}</small></span><button class="cc-link" onclick="ccGo('operatori')">Gestisci</button></li>`);
         });
@@ -18743,11 +18794,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 <button class="cc-icon-btn" onclick="ccBoardShift(1)" title="Giorno successivo" aria-label="Giorno successivo"><span class="msym">chevron_right</span></button>
             </div>
             ${boardHtml}
+            <div class="cc-panel"><div class="cc-panel-head"><h3>Da fare</h3></div>${todoHtml}</div>
             ${renderChecksPanel()}
-            <div class="cc-grid-2">
-                <div class="cc-panel"><div class="cc-panel-head"><h3>Saldo ore da tenere d\u2019occhio</h3><button class="cc-link" onclick="ccGo('ore')">Conteggio completo</button></div>${hoursList}</div>
-                <div class="cc-panel"><div class="cc-panel-head"><h3>In sospeso</h3></div>${todoHtml}</div>
-            </div>`;
+            <div class="cc-panel"><div class="cc-panel-head"><h3>Saldo ore da tenere d\u2019occhio</h3><button class="cc-link" onclick="ccGo('ore')">Conteggio completo</button></div>${hoursList}</div>`;
         document.getElementById('cc-top-actions').innerHTML = `<button class="cc-btn primary" onclick="enterCoordEdit()"><span class="msym">edit_calendar</span>Modifica turni</button>`;
     }
 
@@ -18755,24 +18804,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function renderCcEdit() {
         const main = document.getElementById('cc-main');
         const pending = pendingChangesCount();
-                main.innerHTML = `
-            <div class="cc-panel"><div class="cc-panel-body">
-                <div class="cc-edit-intro">
-                    <div><div class="cc-wheel-preview" id="cc-wheel-preview"></div><div class="cc-wheel-ver cc-seg">${Object.keys(TW_VERS).map(v => `<button class="${twVer===v?'active':''}" onclick="twSetVer('${v}')">${v.toUpperCase()} \u00b7 ${TW_VERS[v]}</button>`).join('')}</div></div>
-                    <div>
-                        <ol>
-                            <li><b>Schede sopra la ruota</b>: <b>Turni</b> (turni e sequenze come +5 = P\u00b7M\u00b7N\u00b7SM\u00b7R), <b>Assenze</b> (anche permesso a ore e ore a mano), <b>Reperibilit\u00e0</b> e <b>Operatori</b>.</li>
-                            <li><b>Sigle colorate</b>: scegline una, poi tocca o trascina sulle caselle. Passandoci sopra col mouse leggi il nome per intero.</li>
-                            <li><b>Comandi</b>: Libero, Scambia (tocca due caselle), Gomma, Annulla, Ripeti e Salva con il numero delle modifiche.</li>
-                            <li><b>Centro</b>: toccalo per chiudere o riaprire la ruota, trascinalo per spostarla. <b>A B C</b> sopra la ruota cambiano lo stile (proposte da provare).</li>
-                        </ol>
-                        <p class="cc-note" style="margin-bottom:16px">Le modifiche restano su questo dispositivo finché non premi Salva: da quel momento le vedono tutti.</p>
-                        <div class="cc-inline-form">
-                            <button class="cc-btn primary" onclick="enterCoordEdit()"><span class="msym">edit_calendar</span>${coordEditModeActive ? 'Torna al calendario in modifica' : 'Apri il calendario in modifica'}</button>
-                        </div>
-                    </div>
-                </div>
-            </div></div>
+        main.innerHTML = `
+            <div class="cc-inline-form" style="margin-bottom:16px"><button class="cc-btn primary" onclick="enterCoordEdit()"><span class="msym">edit_calendar</span>${coordEditModeActive ? 'Torna al calendario in modifica' : 'Apri il calendario in modifica'}</button></div>
             <div class="cc-panel">
                 <div class="cc-panel-head"><h3>Modifiche non salvate</h3><span class="cc-hint cc-num">${pending}</span></div>
                 <div class="cc-panel-body cc-inline-form">
@@ -18785,8 +18818,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 <div class="cc-setting"><div><b>Posizione della ruota</b><small>Se l\u2019hai spostata in un punto scomodo, riportala in basso a destra.</small></div>
                     <button class="cc-btn sm" onclick="twResetPosition()">Ripristina</button></div>
             </div>`;
-        const prev = document.getElementById('cc-wheel-preview');
-        if(prev) prev.innerHTML = buildWheelMarkup(300, true);
     }
 
     // ═══ OPERATORI ════════════════════════════════════════════════════════
@@ -18811,19 +18842,20 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 ? `<label class="cc-switch" title="Mostra di nuovo"><input type="checkbox" onchange="ccOpSetVisible(${i},this.checked)"><span></span></label><span>Nascosto</span>
                    <label class="cc-until">fino al <input type="date" class="cc-input" value="${esc(hEntry && hEntry.until || '')}" min="${ymd(new Date())}" onchange="ccOpSetUntil(${i},this.value)"></label>`
                 : `<label class="cc-switch" title="Nascondi temporaneamente"><input type="checkbox" checked onchange="ccOpSetVisible(${i},this.checked)"><span></span></label><span>Visibile</span>`;
-            return `<div class="cc-op-row ${d.hidden?'is-hidden':''}" data-orig="${esc(orig)}">
+            return `<div class="cc-op-row ${d.hidden?'is-hidden':''} ${ccOpOpen === orig ? 'open' : ''}" data-orig="${esc(orig)}">
                 <button class="cc-op-grip" title="Trascina per spostare la colonna" aria-label="Sposta ${esc(d.name)}" onpointerdown="ccOpDragStart(event)"><span class="msym">drag_indicator</span></button>
                 <span class="cc-op-pos">${i+1}</span>
-                <div class="cc-op-name" id="cc-op-name-${i}"><b>${esc(d.name)}</b><small>${meta.join('')}</small></div>
-                <label class="cc-op-hours"><input type="number" class="cc-input" min="1" max="60" step="0.5" value="${getContractHours(d.idx)}" onchange="ccOpSetContract(${i},this.value)" aria-label="Ore settimanali di ${esc(d.name)}"><span>h/sett.</span></label>
-                <div class="cc-op-allow">${alHtml}</div>
+                <div class="cc-op-name" id="cc-op-name-${i}" onclick="if(!event.target.closest('input'))ccOpToggle(${i})"><b>${esc(d.name)}</b><small>${meta.join('')}</small></div>
                 <div class="cc-op-vis">${visHtml}</div>
+                <button class="cc-icon-btn cc-op-tog" title="Ore, spettanze, ordine, nome" aria-label="Altro su ${esc(d.name)}" aria-expanded="${ccOpOpen === orig}" onclick="ccOpToggle(${i})"><span class="msym">${ccOpOpen === orig ? 'expand_less' : 'expand_more'}</span></button>
+                <div class="cc-op-more"><label class="cc-op-hours"><input type="number" class="cc-input" min="1" max="60" step="0.5" value="${getContractHours(d.idx)}" onchange="ccOpSetContract(${i},this.value)" aria-label="Ore settimanali di ${esc(d.name)}"><span>h/sett.</span></label>
+                <div class="cc-op-allow">${alHtml}</div>
                 <div class="cc-op-actions">
                     <button class="cc-icon-btn" title="Sposta prima" aria-label="Sposta prima" onclick="ccOpMove(${i},-1)" ${i===0?'disabled':''}><span class="msym">arrow_upward</span></button>
                     <button class="cc-icon-btn" title="Sposta dopo" aria-label="Sposta dopo" onclick="ccOpMove(${i},1)" ${i===drivers.length-1?'disabled':''}><span class="msym">arrow_downward</span></button>
                     <button class="cc-icon-btn" title="Rinomina" aria-label="Rinomina" onclick="ccOpRename(${i})"><span class="msym">edit</span></button>
                     <button class="cc-icon-btn danger" title="${d.virtual?'Elimina':'Rimuovi dal calendario'}" aria-label="Rimuovi" onclick="ccOpRemove(${i})"><span class="msym">person_remove</span></button>
-                </div>
+                </div></div>
             </div>`;
         }).join('');
         const removed = header.filter(o => operatorConfig.removed[o]);
@@ -18833,23 +18865,24 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <div class="cc-panel" style="margin-top:18px"><div class="cc-panel-head"><h3>Rimossi dal calendario</h3><span class="cc-hint">Restano nel file Excel: puoi ripristinarli quando vuoi.</span></div>
                 <ul class="cc-list">${removed.map(o => `<li><span class="cc-grow">${esc(nameOverrides[o] || o)}</span><button class="cc-btn sm" onclick="ccOpRestore('${encodeURIComponent(o)}')"><span class="msym">undo</span>Ripristina</button></li>`).join('')}</ul></div>` : '';
         main.innerHTML = `
-            <div class="cc-panel">
-                <div class="cc-panel-head"><h3>Aggiungi operatore</h3><span class="cc-hint">Crea una colonna vuota: i turni li inserisci da Modifica turni.</span></div>
+            ${overHtml}
+            <div class="cc-op-list" id="cc-op-list">
+                ${rows || `<div class="cc-empty">Nessun operatore.</div>`}
+            </div>
+            <p class="cc-note" style="margin-top:10px">L\u2019ordine qui è l\u2019ordine delle colonne nel calendario, per tutti. Ogni modifica viene salvata subito. Spettanze: giorni di congedo ordinario (C.O.), permessi straordinari (P) e permessi notte (PN) del ${SHIFT_YEAR}; di norma ${ABS_ALLOW.co}, ${ABS_ALLOW.sp} e ${ABS_ALLOW.pn}, meno per chi è assunto in corso d\u2019anno. In Modifica turni non si possono inserire oltre questi numeri. A capodanno tornano quelle normali.</p>
+            ${removedHtml}
+            <details class="cc-panel cc-op-add">
+                <summary class="cc-panel-head"><h3>Aggiungi operatore</h3><span class="cc-hint">Crea una colonna vuota: i turni li inserisci da Modifica turni.</span></summary>
                 <form class="cc-panel-body cc-add-form" onsubmit="ccOpAdd(event)" autocomplete="off">
                     <label class="cc-field">Cognome e nome<input class="cc-input" id="cc-op-new-name" maxlength="40" placeholder="Es. ROSSI MARIA"></label>
                     <label class="cc-field">Ore a settimana<input class="cc-input cc-num" id="cc-op-new-hours" type="number" min="1" max="60" step="0.5" value="36"></label>
                     <button class="cc-btn primary" type="submit"><span class="msym">person_add</span>Aggiungi</button>
                 </form>
-            </div>
-            ${overHtml}
-            <div class="cc-op-list" id="cc-op-list">
-                <div class="cc-op-head"><span></span><span>#</span><span>Operatore</span><span>Contratto</span><span title="Giorni che spettano nel ${SHIFT_YEAR}: congedo ordinario, permessi straordinari, permessi notte">Spettanze ${SHIFT_YEAR}</span><span>Nel calendario</span><span style="text-align:right">Azioni</span></div>
-                ${rows || `<div class="cc-empty">Nessun operatore.</div>`}
-            </div>
-            <p class="cc-note" style="margin-top:10px">L\u2019ordine qui è l\u2019ordine delle colonne nel calendario, per tutti. Ogni modifica viene salvata subito. Spettanze: giorni di congedo ordinario (C.O.), permessi straordinari (P) e permessi notte (PN) del ${SHIFT_YEAR}; di norma ${ABS_ALLOW.co}, ${ABS_ALLOW.sp} e ${ABS_ALLOW.pn}, meno per chi è assunto in corso d\u2019anno. In Modifica turni non si possono inserire oltre questi numeri. A capodanno tornano quelle normali.</p>
-            ${removedHtml}`;
+            </details>`;
         document.getElementById('cc-top-actions').innerHTML = `<span class="cc-tag cc-num">${drivers.filter(d=>!d.hidden).length} visibili \u00b7 ${drivers.filter(d=>d.hidden).length} nascosti</span>`;
     }
+    let ccOpOpen = null;   // operatore con i dettagli aperti
+    function ccOpToggle(i) { vibrate(); const o = ccOpRows[i]; ccOpOpen = ccOpOpen === o ? null : o; renderCcOperators(); }
     function ccOpCommitOrder(arr, msg) {
         const rest = (operatorConfig.order || []).filter(o => !arr.includes(o));
         operatorConfig.order = arr.concat(rest);
@@ -23812,7 +23845,7 @@ html.acct-ro .mob-open, html.acct-fam .mob-open { display:none; }
 
 // ── Area Coordinatore: "Chi si offre" ────────────────────────────────────
 // 29/11/2026 (Mat): un solo elenco, giorno per giorno: la fascia, chi la copre ora e chi si offre.
-CC_SECTIONS.offerte = { title: 'Reperibilità cedute', sub: 'Fasce cedute dai colleghi e chi le prende: chi accetta la prende subito. Con Assegna decidi tu e il cambio entra subito nei turni.' };
+CC_SECTIONS.offerte = { title: 'Reperibilità', sub: 'Fasce cedute dai colleghi e chi le prende: chi accetta la prende subito. Con Assegna decidi tu e il cambio entra subito nei turni.' };
 const moCcRenderOrig = ccRenderSection;
 ccRenderSection = function() {
     if(ccSection !== 'offerte' || !finalData.length) return moCcRenderOrig();
@@ -23824,13 +23857,7 @@ function moAllOffers() {   // { chiave: [nomi] } delle offerte ancora valide, se
     return all;
 }
 function moNavCount() { const el = document.getElementById('cc-count-offerte'); if(el) { const n = moCercaKeys().length; el.textContent = n ? n : ''; } }
-(function moInstall() {
-    const rb = document.querySelector('#cc-nav button[data-sec="reperibilita"]');
-    if(rb && !document.querySelector('#cc-nav button[data-sec="offerte"]')) {
-        const b = document.createElement('button'); b.dataset.sec = 'offerte'; b.setAttribute('onclick', "ccGo('offerte')");
-        b.innerHTML = '<span class="material-icons-round" style="font-size:20px">volunteer_activism</span><span>Reperibilità cedute</span><span class="cc-count" id="cc-count-offerte"></span>';
-        rb.insertAdjacentElement('afterend', b);
-    }
+(function moInstall() {   // 24/12/2026: le fasce cedute stanno dentro Reperibilità, il numero è sulla voce del menu
     fbWhenSignedIn(listenOfferte);
 })();
 function renderCcOfferte() {
@@ -24747,11 +24774,11 @@ function openDerby() {
     T(cGe, { id:'coord', t:'Area coordinatore', icon:'supervisor_account', when:() => has('openCoordLoginModal'),
         sub:'Riservata al coordinatore: serve la password.',
         steps:['<b>' + mp('riserv') + '</b> e la password del coordinatore.',
-            'Le sezioni sono a sinistra (sul telefono in alto, da scorrere).',
+            'Le sezioni sono a sinistra (sul telefono in alto, tutte in vista).',
             '<b>Torna al calendario</b> per uscire tenendo l’accesso, <b>Esci da coordinatore</b> per chiuderlo.'],
         coordList:true,
         anim:[MENU(['riserv'], 0), SCR({ title:'Coordinamento', icon:'supervisor_account', col:'#0f2a63', sub:'Infermieri', st:1, say:'Le sezioni del coordinatore', hold:2400,
-                body:[row('space_dashboard', 'Panoramica', '', '#2563eb'), row('fact_check', 'Da controllare', '', '#2563eb'), row('edit_calendar', 'Modifica turni', '', '#2563eb'), row('group', 'Operatori', '', '#2563eb'), row('sticky_note_2', 'Note', '', '#2563eb')] })] });
+                body:[row('space_dashboard', 'Panoramica', '', '#2563eb'), row('edit_calendar', 'Modifica turni', '', '#2563eb'), row('task_alt', 'Richieste', '', '#2563eb'), row('group', 'Operatori', '', '#2563eb'), row('sticky_note_2', 'Note', '', '#2563eb')] })] });
     T(cGe, { id:'modifica', t:'Modificare i turni con la ruota', icon:'edit_calendar', when:() => has('openCoordLoginModal'),
         sub:'Per il coordinatore: la ruota strumenti di Modifica turni.',
         steps:['Area coordinatore › <b>Modifica turni</b>: in basso a destra c’è la <b>ruota strumenti</b>.',
@@ -24840,7 +24867,7 @@ function openDerby() {
     }
     function coordListHtml() {
         try { if(typeof CC_SECTIONS !== 'object') return ''; } catch(e) { return ''; }
-        return `<div class="gd-leg" style="grid-template-columns:1fr">${Object.keys(CC_SECTIONS).filter(k => k !== 'riportare').map(k => `<div style="display:block"><b>${E(CC_SECTIONS[k].title)}</b> <small>· ${E(CC_SECTIONS[k].sub)}</small></div>`).join('')}</div>`;
+        return `<div class="gd-leg" style="grid-template-columns:1fr">${Object.keys(CC_SECTIONS).filter(k => k !== 'riportare' && !CC_ADMIN_SECS.includes(k) && !CC_SAME_NAV[k]).map(k => `<div style="display:block"><b>${E(CC_SECTIONS[k].title)}</b> <small>· ${E(CC_SECTIONS[k].sub)}</small></div>`).join('')}</div>`;
     }
     function adminListHtml() {
         try { if(typeof ADM_TABS !== 'object') return ''; } catch(e) { return ''; }
@@ -25970,10 +25997,10 @@ function ccNavMore(force) {
         const m = auModalEl(), ok = list.filter(x => x.how === 'auto'), ko = list.filter(x => x.how === 'bloccata');
         document.getElementById('au-m-title').textContent = ok.length && !ko.length ? (ok.length === 1 ? 'Passata in automatico' : ok.length + ' richieste passate in automatico') : !ok.length ? (ko.length === 1 ? 'Richiesta da inserire a mano' : ko.length + ' richieste da inserire a mano') : 'Richieste automatiche';
         const row = x => `<div class="au-it ${x.how === 'auto' ? 'ok' : 'ko'}"><span class="material-icons-round">${x.how === 'auto' ? 'check_circle' : 'error_outline'}</span><div><b>${esc(x.name || '—')}</b><small>${esc(x.what || '')}${x.period ? ' ' + esc(x.period) : ''}</small>${x.how === 'auto' ? '<em>Già inserita nei turni</em>' : `<em>${esc(x.reason || 'Non è passata in automatico')}</em>`}</div>${x.how === 'auto' && list.length === 1 ? '' : ''}</div>`;
-        document.getElementById('au-m-body').innerHTML = list.slice(-6).reverse().map(row).join('') + (list.length > 6 ? `<p class="au-more">e altre ${list.length - 6}: le trovi in Area coordinatore › Automatiche</p>` : '');
+        document.getElementById('au-m-body').innerHTML = list.slice(-6).reverse().map(row).join('') + (list.length > 6 ? `<p class="au-more">e altre ${list.length - 6}: le trovi in Area coordinatore › Richieste</p>` : '');
         const one = list.length === 1 ? list[0] : null;
         document.getElementById('au-m-foot').innerHTML = (one && one.how === 'auto' ? `<button class="au-b ghost" onclick="auUndo('${one.id}')"><span class="material-icons-round">undo</span>Annulla</button>` : '')
-            + `<button class="au-b ghost" onclick="auCloseModal();auOpenSection()"><span class="material-icons-round">bolt</span>Apri Automatiche</button><button class="au-b" onclick="auCloseModal()">Ok</button>`;
+            + `<button class="au-b ghost" onclick="auCloseModal();auOpenSection()"><span class="material-icons-round">bolt</span>Apri le richieste</button><button class="au-b" onclick="auCloseModal()">Ok</button>`;
         m.style.display = 'flex'; requestAnimationFrame(() => m.classList.add('open'));
         if(navigator.vibrate) navigator.vibrate([40, 60, 40]);
     }
@@ -26244,15 +26271,21 @@ function ccNavMore(force) {
     }
 
     // ── sezione dell'Area coordinatore ──
-    let auTab = 'regole';
+    // richieste arrivate dal portale e non ancora nei turni
+    function auTodo() {
+        if(!auCfg || !auDone) return [];
+        return auReqs.filter(r => AU_BY[r.type] && AU_BY[r.type].k !== 'man' && auEligible(r) && !auIsDone(r.id) && !(auDone[r.id] && auDone[r.id].how === 'no')
+            && !((AU_BY[r.type].k === 'rep' || AU_BY[r.type].k === 'swap') && auPasses(r.id, r.type, r.timestamp)));
+    }
+    let auTab = 'attesa';
     function renderCcAuto() {
         const main = document.getElementById('cc-main'); if(!main) return;
         auListen(); auListenRequests(); auInjectStyle();
         if(!auCfg || !auDone) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Carico le automatiche…</div>`; return; }
         const log = Object.keys(auDone).map(id => Object.assign({ id }, auDone[id])).filter(x => !x.frozen).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-        const todo = auReqs.filter(r => AU_BY[r.type] && AU_BY[r.type].k !== 'man' && auEligible(r) && !auIsDone(r.id) && !(auDone[r.id] && auDone[r.id].how === 'no')
-            && !((AU_BY[r.type].k === 'rep' || AU_BY[r.type].k === 'swap') && auPasses(r.id, r.type, r.timestamp)));
-        const seg = `<div class="cc-toolbar"><div class="cc-seg">${[['regole', 'Cosa passa da solo'], ['fatte', 'Registro (' + log.length + ')'], ['attesa', 'Da inserire (' + todo.length + ')']].map(([k, l]) => `<button class="${auTab === k ? 'active' : ''}" onclick="auTab='${k}';renderCcAuto()">${l}</button>`).join('')}</div></div>`;
+        const todo = auTodo();
+        if(auTab === 'regole' && !adm2Ok()) auTab = 'attesa';   // cosa passa da solo si decide nell'Area admin
+        const seg = `<div class="cc-toolbar"><div class="cc-seg">${[['attesa', 'Da inserire (' + todo.length + ')'], ['fatte', 'Già passate (' + log.length + ')']].concat(adm2Ok() ? [['regole', 'Cosa passa da solo']] : []).map(([k, l]) => `<button class="${auTab === k ? 'active' : ''}" onclick="auTab='${k}';renderCcAuto()">${l}</button>`).join('')}</div></div>`;
         let body = '';
         if(auTab === 'regole') {
             const grp = (g, title, sub) => `<div class="cc-panel"><div class="cc-panel-head"><h3>${title}</h3></div><div class="au-sub">${sub}</div>${AU_TYPES.filter(T => T.g === g).map(T => {
@@ -27954,10 +27987,12 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         const el = document.getElementById('adm2-pw'), v = el ? el.value.trim() : '';
         if(await pwMatch(v, ADM2_PW_H)) {
             adm2Unlock();   // l'admin può fare tutto quello che fa il coordinatore
-            vibrate(); bbListen(); adm2Render();
+            vibrate(); bbListen();
+            if(adm2After) { const s = adm2After; adm2Close(); openCoordConsole(s); } else adm2Render();
         } else { const e = document.getElementById('adm2-err'); if(e) e.textContent = 'Password non corretta.'; if(el) el.select(); }
     }
-    function adm2Logout() { try { sessionStorage.removeItem(ADM2_KEY); } catch(e) {} adm2Render(); }
+    let adm2After = '';   // sezione da aprire dopo la password (chi arriva da un collegamento)
+    function adm2Logout() { try { sessionStorage.removeItem(ADM2_KEY); } catch(e) {} if(CC_ADMIN_SECS.includes(ccSection)) ccSection = 'panoramica'; ccAdminUi(); adm2Render(); }
 
     // ── finestra ──
     function adm2Open(tab) {
@@ -27977,7 +28012,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         w.classList.remove('min'); w.classList.add('open');
         bbListen(); adm2Render(); setTimeout(() => { const p = document.getElementById('adm2-pw'); if(p) p.focus(); }, 80);
     }
-    function adm2Close() { const w = document.getElementById('adm2-win'); if(w) w.classList.remove('open'); }
+    function adm2Close() { adm2After = ''; const w = document.getElementById('adm2-win'); if(w) w.classList.remove('open'); }
     function adm2Min() { vibrate(); const w = document.getElementById('adm2-win'); if(!w) return; w.classList.toggle('min'); document.getElementById('adm2-min-ic').textContent = w.classList.contains('min') ? 'expand_less' : 'remove'; }
     function adm2Size() { vibrate(); const w = document.getElementById('adm2-win'); if(!w) return; w.classList.remove('min'); w.classList.toggle('big'); document.getElementById('adm2-size-ic').textContent = w.classList.contains('big') ? 'close_fullscreen' : 'open_in_full'; }
     function adm2Drag(w) {   // sul computer si sposta tenendo premuta la barra del titolo
@@ -28026,7 +28061,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
             ${bbDoc && bbDoc.updatedAt ? `<p class="adm2-note">Ultima modifica ${esc(new Date(bbDoc.updatedAt).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${bbDoc.by ? ' · ' + esc(String(bbDoc.by).split(' · ')[0]) : ''}</p>` : ''}`;
     }
 
-    // ── Richieste automatiche (le stesse di Area coordinatore › Automatiche) ──
+    // ── Richieste automatiche (le stesse di Area coordinatore › Richieste) ──
     function adm2HtmlAuto() {
         if(typeof auListen === 'function') { auListen(); }
         if(typeof AU_TYPES === 'undefined' || !auCfg) return `<div class="cc-empty"><span class="msym">hourglass_top</span>Carico le automatiche…</div>`;
@@ -28036,7 +28071,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
                 <div class="bb-act">${T.k === 'man' ? '<span class="bb-st">sempre a mano</span>' : `<label class="cc-switch"><input type="checkbox" ${on ? 'checked' : ''} onchange="adm2AuToggle('${T.t}',this.checked)"><span></span></label>`}</div></div>`; }).join('');
         return `<p class="adm2-note">Cosa può passare da solo nei turni e cosa no. Ogni volta che una richiesta passa da sola arriva la conferma al coordinatore, che può annullarla.</p>
             ${grp('rep', 'Reperibilità e cambi')}${grp('abs', 'Ferie e permessi')}${grp('man', 'Sempre a mano')}
-            <div class="adm2-row"><button class="cc-btn" onclick="adm2Close();openCoordConsole('automatiche')"><span class="msym">history</span>Registro e richieste da inserire</button></div>`;
+            <div class="adm2-row"><button class="cc-btn" onclick="adm2Close();openCoordConsole('automatiche')"><span class="msym">history</span>Richieste da inserire e già passate</button></div>`;
     }
     async function adm2AuToggle(t, on) { await auToggle(t, on); adm2RenderSoon(); }
     if(typeof auAfterChange === 'function') { const _auAC = auAfterChange; auAfterChange = function() { _auAC.apply(this, arguments); if(adm2Tab === 'auto') adm2RenderSoon(); }; }
@@ -28092,7 +28127,10 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
 
     function adm2HtmlAltro() {
         return `<div class="bb-row"><span class="material-icons-round bb-ic">admin_panel_settings</span><div class="bb-t"><b>Pannello admin</b><small>Il pannello di sempre: accessi, errori, consumi, persone, copie, aspetto e testi.</small></div><div class="bb-act"><button class="cc-btn sm primary" onclick="adm2Close();openAdminPanel()">Apri</button></div></div>
-            <div class="bb-row"><span class="material-icons-round bb-ic">space_dashboard</span><div class="bb-t"><b>Area coordinatore</b><small>Modifica turni, bozza del mese, operatori, ore e tutto il resto.</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole()">Apri</button></div></div>
+            <div class="bb-grp" style="--lc:var(--primary)"><span class="material-icons-round">build</span>Strumenti<small>quelli tolti dal menu del coordinatore</small></div>
+            ${CC_ADMIN_SECS.map(k => `<div class="bb-row"><span class="material-icons-round bb-ic">${{ bozza: 'event_note', ferie: 'beach_access', coppie: 'diversity_3', importa: 'upload_file', dati: 'shield', impostazioni: 'settings' }[k]}</span><div class="bb-t"><b>${esc(CC_SECTIONS[k].title)}</b><small>${esc(CC_SECTIONS[k].sub)}</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole('${k}')">Apri</button></div></div>`).join('')}
+            <div class="bb-grp" style="--lc:var(--primary)"><span class="material-icons-round">open_in_new</span>Vai a</div>
+            <div class="bb-row"><span class="material-icons-round bb-ic">space_dashboard</span><div class="bb-t"><b>Area coordinatore</b><small>Panoramica, richieste, note, reperibilità, ore, operatori e storico.</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole()">Apri</button></div></div>
             <div class="bb-row"><span class="material-icons-round bb-ic">open_in_new</span><div class="bb-t"><b>Portale Admin 118</b><small>Lo stesso elenco della Bibbia e le stesse richieste automatiche, per tutte e due le squadre.</small></div><div class="bb-act"><a class="cc-btn sm" href="https://centrale118rsm-code.github.io/Gestionale-Turni-118-rsm/" target="_blank" rel="noopener">Apri</a></div></div>
             <div class="adm2-row"><button class="cc-btn ghost" onclick="adm2Logout()"><span class="msym">logout</span>Esci dall’area admin</button></div>`;
     }
@@ -28470,7 +28508,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
             return _cl.apply(this, arguments); }; }
     function adm2NavInject() {
         const nav = document.getElementById('cc-nav'); if(!nav || nav.querySelector('[data-sec="adm2"]')) return;
-        const b = document.createElement('button'); b.dataset.sec = 'adm2'; b.innerHTML = '<span class="msym">admin_panel_settings</span><span>Area admin</span>'; b.onclick = () => adm2Open();
+        const b = document.createElement('button'); b.dataset.sec = 'adm2'; b.className = 'cc-adm-only'; b.innerHTML = '<span class="material-icons-round">admin_panel_settings</span><span>Area admin</span>'; b.onclick = () => adm2Open();
         const more = document.getElementById('cc-nav-more'); nav.insertBefore(b, more || null);
     }
     if(typeof menuTree === 'function') {
@@ -28536,7 +28574,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         .bb-liv button.on { background:var(--lc); border-color:var(--lc); color:#fff; }
         .bb-liv .bb-del { margin-left:auto; border:0; padding:0 4px; } .bb-liv .bb-del .material-icons-round { font-size:17px; }
         .bb-act { display:flex; flex-direction:column; align-items:center; gap:4px; flex:none; }
-        .bb-act > button { border:0; background:var(--bg, #f1f5f9); width:30px; height:26px; border-radius:7px; display:grid; place-items:center; cursor:pointer; color:var(--text-main, #0f172a); }
+        .bb-act > button:not(.cc-btn) { border:0; background:var(--bg, #f1f5f9); width:30px; height:26px; border-radius:7px; display:grid; place-items:center; cursor:pointer; color:var(--text-main, #0f172a); }
         .bb-act > button:disabled { opacity:.3; cursor:default; } .bb-act > button .material-icons-round { font-size:17px; }
         @media (max-width:700px) { .adm2-win, .adm2-win.big { right:0 !important; left:0 !important; bottom:0 !important; top:auto !important; width:100%; max-width:100%; height:58vh; border-radius:16px 16px 0 0; } .adm2-win.big { height:90vh; } }
         body.dark-mode .adm2-head { background:#020617; }
