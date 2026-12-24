@@ -389,8 +389,8 @@
         .td-date.date-red { color: #dc2626; background: #fef2f2; border-right-color: #fca5a5; }
         .td-date.date-red small { color: #ef4444; }
         /* 04/12/2026 (Mat): giorno con un evento per tutti (nota "a tutti" con colore): lampeggia */
-        .xl-d.note-ev, #main-table .td-date.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite; color: var(--ev); }
-        body.lite #main-table .td-date.note-ev, body.lite .xl-d.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite !important; }   /* lampeggia anche in modalità leggera */
+        #main-table .td-date.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite; color: var(--ev); }
+        body.lite #main-table .td-date.note-ev { animation: noteEvBlink 1.3s ease-in-out infinite !important; }   /* lampeggia anche in modalità leggera */
         @keyframes noteEvBlink { 0%, 100% { background: color-mix(in srgb, var(--ev) 10%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 2px var(--ev); } 50% { background: color-mix(in srgb, var(--ev) 42%, var(--bg-card, #fff)); box-shadow: inset 0 0 0 3px var(--ev); } }
         .note-ev-tag { display: flex; align-items: center; justify-content: center; gap: 1px; max-width: 100%; margin-top: 2px; font-size: 0.52rem; font-weight: 800; line-height: 1.1; color: #fff; background: var(--ev); border-radius: 5px; padding: 1px 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; }
         .note-ev-tag .material-icons-round { font-size: 10px; flex: 0 0 auto; }
@@ -545,18 +545,6 @@
         .hs-wrap.hs-virt .hs-name { overflow: hidden; text-overflow: ellipsis; max-width: none; }
         .hs-wrap.hs-virt .hs-mtot { overflow: hidden; }
         .hs-table tr.hs-today th.hs-date { background: linear-gradient(rgba(249,115,22,.12), rgba(249,115,22,.12)), var(--bg-card); }   /* oggi: la colonna dei giorni resta coprente quando si scorre di lato */
-        .src-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 560px) { .src-switch { grid-template-columns: 1fr; } }
-        .src-opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border: 1.5px solid var(--cc-line); border-radius: 14px; background: var(--cc-surface); color: var(--cc-text); cursor: pointer; font-family: inherit; position: relative; }
-        .src-opt .msym { font-size: 26px; color: var(--cc-muted); }
-        .src-opt b { display: block; font-size: 14px; } .src-opt small { display: block; font-size: 12px; color: var(--cc-muted); margin-top: 2px; }
-        .src-opt em { position: absolute; top: 8px; right: 10px; font-style: normal; font-size: 10.5px; font-weight: 700; color: #fff; background: var(--cc-accent); border-radius: 999px; padding: 1px 8px; }
-        .src-opt.on { border-color: var(--cc-accent); background: var(--cc-accent-soft); box-shadow: inset 0 0 0 1px var(--cc-accent); }
-        .src-opt.on .msym { color: var(--cc-accent); }
-        .src-info { display: flex; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--cc-surface-2); border: 1px solid var(--cc-line-2); font-size: 13px; line-height: 1.5; color: var(--cc-text); }
-        .src-info > .msym { color: var(--cc-accent); font-size: 20px; flex: none; }
-        .src-info ul { margin: 6px 0 0 16px; padding: 0; } .src-info li { margin-bottom: 4px; }
-        .src-info small { color: var(--cc-muted); }
         #chg-modal { display:none; position:fixed; inset:0; z-index:9800; background:rgba(15,23,42,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); align-items:center; justify-content:center; padding:16px; opacity:0; transition:opacity .22s; }
         #chg-modal.open { opacity:1; }
         .chg-card { width:min(520px, 100%); max-height:min(88vh, 760px); display:flex; flex-direction:column; background:var(--bg-card); color:var(--text-main); border-radius:20px; overflow:hidden; box-shadow:0 30px 70px -20px rgba(15,23,42,.6); transform:translateY(12px) scale(.98); transition:transform .22s; }
@@ -1005,7 +993,7 @@
         body.coord-edit-mode .chk-flag.err { background:#dc2626; }
         #abs-modal, #eq-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:6200; backdrop-filter:blur(8px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity 0.3s; }
         #eq-modal.open { opacity:1; }
-        /* ══ Calendario reperibili del mese (come il foglio Excel: giorno, fasce, nomi) ══ */
+        /* ══ Calendario reperibili del mese (giorno, fasce, nomi) ══ */
         #rl-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:6200; backdrop-filter:blur(8px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity 0.3s; }
         #rl-modal.open { opacity:1; }
         #rl-modal .modal-content { max-width:720px; max-height:94vh; }
@@ -1617,17 +1605,6 @@
 
         /* ══ Area coordinatore: regole ferie ══ */
         .fr-chks { display:flex; flex-wrap:wrap; gap:8px; }
-        .imp-table td { vertical-align:middle; }
-        .imp-table td small { color:var(--cc-muted); }
-        .imp-table tr.imp-same td { color:var(--cc-muted); }
-        .imp-table input[type=checkbox] { width:18px; height:18px; accent-color:var(--cc-accent, #2563eb); }
-        .imp-det { margin-top:10px; border:1px solid var(--cc-line); border-radius:10px; padding:8px 12px; background:var(--cc-surface); }
-        .imp-det summary { cursor:pointer; font:600 13px var(--cc-font); color:var(--cc-text); }
-        .imp-det ul { list-style:none; margin:8px 0 2px; padding:0; max-height:320px; overflow:auto; font-size:13px; color:var(--cc-text); }
-        .imp-det li { padding:4px 0; border-bottom:1px solid var(--cc-line); }
-        .imp-det li span { display:inline-block; min-width:92px; color:var(--cc-muted); }
-        .imp-steps { margin:0 0 10px 18px; padding:0; font-size:13.5px; line-height:1.5; color:var(--cc-text); }
-        .imp-steps li { margin-bottom:6px; }
         .fr-chk { display:inline-flex; align-items:center; gap:7px; padding:7px 12px; border:1px solid var(--cc-line); border-radius:999px; font:500 13px var(--cc-font); color:var(--cc-text); cursor:pointer; background:var(--cc-surface); }
         .fr-chk input { accent-color:var(--cc-accent); width:15px; height:15px; margin:0; }
         .fr-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
@@ -4443,45 +4420,6 @@ body:not(.cal-compact) #main-table .cell[class*="spec-"], body:not(.cal-compact)
 body:not(.cal-compact) #main-table .cell[class*="spec-"] > div:first-child { white-space: normal; line-height: 1; font-size: .92em; overflow-wrap: normal; word-break: normal; }
 body:not(.cal-compact) #main-table .cell[class*="spec-"] > div:first-child * { white-space: normal; }
 
-/* ══ Vista "Come l'Excel" (29/11/2026) ══ */
-#xl-view { position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; z-index: 940; background: #fff; display: none; flex-direction: column; }
-#xl-view.open { display: flex; }
-@media (max-width: 700px) { #xl-view { bottom: var(--bnav-h); } }
-.xl-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
-.xl-t { border-collapse: separate; border-spacing: 0; font: 600 12px/1.1 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #0f172a; }
-.xl-t th, .xl-t td { border-right: 1px solid #94a3b8; border-bottom: 1px solid #cbd5e1; padding: 0 3px; height: 22px; text-align: center; white-space: nowrap; }
-.xl-t thead th { position: sticky; z-index: 3; background: #fff; }
-.xl-r1 th { top: 0; height: 20px; background: #f1f5f9 !important; } .xl-r2 th { top: 20px; height: 20px; background: #f1f5f9 !important; } .xl-r3 th { top: 40px; height: 34px; }
-.xl-r1 th:not(.xl-d):not(.xl-rep), .xl-r2 th:not(.xl-d):not(.xl-rep) { background: color-mix(in srgb, var(--pc) 14%, #fff) !important; }
-.xl-lab { font-size: 10px; font-weight: 900; color: #fff !important; background: #15803d !important; letter-spacing: .02em; }
-.xl-n, .xl-h { display: inline-block; min-width: 18px; font-weight: 900; color: #0f172a; }
-.xl-pn, .xl-gg { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; font-weight: 800; color: #166534; background: #dcfce7; }
-.xl-name { background: var(--pc) !important; color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .02em; min-width: 62px; max-width: 74px; white-space: normal; line-height: 1.05; }
-.xl-name.xl-me { box-shadow: inset 0 -3px 0 #facc15; }
-.xl-d { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 46px; text-align: left !important; color: #1d4ed8; font-size: 12px; }
-.xl-t thead .xl-d { z-index: 4; }
-.xl-t .xl-d.xl-d2 { position: static; border-left: 2px solid #94a3b8; }
-.xl-t thead th.xl-d.xl-d2 { position: sticky; }
-.xl-t, .xl-t th, .xl-t td { text-transform: none; letter-spacing: 0; }
-.xl-lab { padding-left: 7px !important; text-transform: uppercase !important; }
-.xl-name { text-transform: uppercase !important; }
-.xl-d b { display: inline-block; min-width: 16px; text-align: right; font-weight: 900; }
-.xl-d span { font-weight: 700; }
-.xl-d.xl-red { background: #fce7f3; color: #be185d; }
-.xl-d.xl-hol { background: #fecaca; color: #b91c1c; }
-.xl-c { background: color-mix(in srgb, var(--pc) 9%, #fff); min-width: 62px; max-width: 74px; font-weight: 700; }
-.xl-c.xa { background: var(--ab); color: #1f2937; font-size: 10.5px; white-space: normal; line-height: 1; font-weight: 700; }
-.xl-c.xm { color: #0f172a; } .xl-c.xp { color: #c026d3; } .xl-c.xn { color: #ea580c; font-weight: 800; } .xl-c.xs { color: #7c3aed; } .xl-c.xr { color: #0e7490; }
-.xl-c.xrep { font-weight: 900; text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; }
-.xl-c.xl-me { box-shadow: inset 2px 0 0 #facc15, inset -2px 0 0 #facc15; }
-.xl-rep { min-width: 66px; background: #f0fdf4; color: #14532d; font-size: 11px; font-weight: 800; border-left: 3px solid #15803d; }
-.xl-rep-h { background: #15803d !important; color: #fff; font-size: 9.5px; }
-.xl-month td { position: sticky; left: 0; height: 28px; background: #fdf4ff; color: #a21caf; font: 900 18px/28px Calibri, Carlito, 'Segoe UI', sans-serif; text-align: left; padding-left: 8px; letter-spacing: .06em; border-bottom: 2px solid #a21caf; }
-.xl-month td span { text-transform: uppercase; }
-.xl-sun td { border-bottom: 3px solid #64748b; }
-.xl-today td { box-shadow: inset 0 2px 0 #f97316, inset 0 -2px 0 #f97316; }
-.xl-today td.xl-d { background: #f97316; color: #fff; }
-body.dark-mode #xl-view { background: #fff; }
 /* Opzioni a categorie (29/11/2026) */
 .opt-cats { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .opt-cat { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card); color: var(--text-main); text-align: left; cursor: pointer; font-family: inherit; }
@@ -4490,7 +4428,6 @@ body.dark-mode #xl-view { background: #fff; }
 .opt-cat-t b { font-size: .98rem; font-weight: 800; } .opt-cat-t small { font-size: .78rem; color: var(--text-sec); margin-top: 1px; }
 .opt-go { color: var(--text-sec); }
 .opt-back { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text-main); font: 700 .85rem 'Plus Jakarta Sans', sans-serif; cursor: pointer; }
-.xl-t thead th.xl-lab { background: #15803d !important; color: #fff !important; }
 
 /* ═══ Ritocchi dopo la critica del 29/11/2026 ═══════════════════════════════ */
 /* 1 · la striscia "Domani" non copre più la barra in basso; sul computer sta nell'angolo in basso a destra */
@@ -4523,8 +4460,6 @@ body.dark-mode .conti-tabs button.on { background: #3b82f6; border-color: #3b82f
 .me2-head { padding: 14px 18px 4px; }
 #me-tabs-wrap { padding: 0 14px; }
 .me3-tabs { grid-template-columns: repeat(3, 1fr); }
-/* 9 · vista Excel sul computer: lascia libero il bordo destro (linguetta Esempio e freccia Richieste) */
-@media (min-width: 701px) { #xl-view { right: 30px; } }
 /* Legenda dei colori (portata dall'app autisti, 03/12/2026) */
         #legend-modal { display:none; position:fixed; inset:0; z-index:6300; background:rgba(0,0,0,.6); backdrop-filter:blur(6px); align-items:flex-end; justify-content:center; opacity:0; transition:opacity .2s; }
         #legend-modal.open { opacity:1; }
@@ -5192,47 +5127,6 @@ body:not(.adm2-on) .cc-adm-only { display: none !important; }
 }
 </style>
 <style>
-/* ══ Vista "Come l'Excel" (29/11/2026) ══ */
-#xl-view { position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; z-index: 940; background: #fff; display: none; flex-direction: column; }
-#xl-view.open { display: flex; }
-@media (max-width: 700px) { #xl-view { bottom: var(--bnav-h); } }
-.xl-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
-.xl-t { border-collapse: separate; border-spacing: 0; font: 600 12px/1.1 Calibri, Carlito, 'Segoe UI', Arial, sans-serif; color: #0f172a; }
-.xl-t th, .xl-t td { border-right: 1px solid #94a3b8; border-bottom: 1px solid #cbd5e1; padding: 0 3px; height: 22px; text-align: center; white-space: nowrap; }
-.xl-t thead th { position: sticky; z-index: 3; background: #fff; }
-.xl-r1 th { top: 0; height: 20px; background: #f1f5f9 !important; } .xl-r2 th { top: 20px; height: 20px; background: #f1f5f9 !important; } .xl-r3 th { top: 40px; height: 34px; }
-.xl-r1 th:not(.xl-d):not(.xl-rep), .xl-r2 th:not(.xl-d):not(.xl-rep) { background: color-mix(in srgb, var(--pc) 14%, #fff) !important; }
-.xl-lab { font-size: 10px; font-weight: 900; color: #fff !important; background: #15803d !important; letter-spacing: .02em; }
-.xl-n, .xl-h { display: inline-block; min-width: 18px; font-weight: 900; color: #0f172a; }
-.xl-pn, .xl-gg { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; font-weight: 800; color: #166534; background: #dcfce7; }
-.xl-name { background: var(--pc) !important; color: #fff; font-weight: 900; font-size: 12px; letter-spacing: .02em; min-width: 62px; max-width: 74px; white-space: normal; line-height: 1.05; }
-.xl-name.xl-me { box-shadow: inset 0 -3px 0 #facc15; }
-.xl-d { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 46px; text-align: left !important; color: #1d4ed8; font-size: 12px; }
-.xl-t thead .xl-d { z-index: 4; }
-.xl-t .xl-d.xl-d2 { position: static; border-left: 2px solid #94a3b8; }
-.xl-t thead th.xl-d.xl-d2 { position: sticky; }
-.xl-t, .xl-t th, .xl-t td { text-transform: none; letter-spacing: 0; }
-.xl-lab { padding-left: 7px !important; text-transform: uppercase !important; }
-.xl-name { text-transform: uppercase !important; }
-.xl-d b { display: inline-block; min-width: 16px; text-align: right; font-weight: 900; }
-.xl-d span { font-weight: 700; }
-.xl-d.xl-red { background: #fce7f3; color: #be185d; }
-.xl-d.xl-hol { background: #fecaca; color: #b91c1c; }
-.xl-c { background: color-mix(in srgb, var(--pc) 9%, #fff); min-width: 62px; max-width: 74px; font-weight: 700; }
-.xl-c.xa { background: var(--ab); color: #1f2937; font-size: 10.5px; white-space: normal; line-height: 1; font-weight: 700; }
-.xl-c.xm { color: #0f172a; } .xl-c.xp { color: #c026d3; } .xl-c.xn { color: #ea580c; font-weight: 800; } .xl-c.xs { color: #7c3aed; } .xl-c.xr { color: #0e7490; }
-.xl-c.xrep { font-weight: 900; text-decoration: underline; text-decoration-color: #dc2626; text-decoration-thickness: 2px; }
-.xl-c.xl-me { box-shadow: inset 2px 0 0 #facc15, inset -2px 0 0 #facc15; }
-.xl-rep { min-width: 66px; background: #f0fdf4; color: #14532d; font-size: 11px; font-weight: 800; border-left: 3px solid #15803d; }
-.xl-rep-h { background: #15803d !important; color: #fff; font-size: 9.5px; }
-.xl-month td { position: sticky; left: 0; height: 28px; background: #fdf4ff; color: #a21caf; font: 900 18px/28px Calibri, Carlito, 'Segoe UI', sans-serif; text-align: left; padding-left: 8px; letter-spacing: .06em; border-bottom: 2px solid #a21caf; }
-.xl-month td span { text-transform: uppercase; }
-.xl-sun td { border-bottom: 3px solid #64748b; }
-.xl-today td { box-shadow: inset 0 2px 0 #f97316, inset 0 -2px 0 #f97316; }
-.xl-today td.xl-d { background: #f97316; color: #fff; }
-body.dark-mode #xl-view { background: #fff; }
-.xl-t thead th.xl-lab { background: #15803d !important; color: #fff !important; }
-@media (min-width: 701px) { #xl-view { right: 30px; } }
 /* ═══ Saldo ore nella fascia fra le settimane, in Modifica turni (15/12/2026, Mat) ═══ */
 body.coord-edit-mode #main-table tbody tr.week-end > td, body.coord-edit-mode.dark-mode #main-table tbody tr.week-end > td {
     border-bottom-width: 18px !important; background-size: 100% 2px, 100% 18px !important; background-position: bottom, bottom !important; }
@@ -5475,14 +5369,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         <div class="spl-team">Infermieri</div>
         <div class="spl-ver" id="splash-ver">Versione 2026.12.24</div>
     </div>
-    <div id="manual-upload">
-        <p style="color:#ef4444;font-weight:bold;font-size:1.1rem;margin-bottom:10px">⚠️ File automatico non trovato</p>
-        <p style="color:var(--text-sec);font-size:0.9rem;margin:0">Carica file Excel (infermieri.xlsx)</p>
-        <label for="file-input" class="file-label">
-            <span class="material-icons-round">upload_file</span> CARICA FILE (.xlsx)
-        </label>
-        <input type="file" id="file-input" accept=".xlsx">
-    </div>
+    <div id="manual-upload"></div>
 </div>
 
 <div id="shift-modal" onclick="closeShiftModal(event)">
@@ -5651,7 +5538,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 
             <div class="admin-tab-panel" id="admin-tab-operatori">
                 <div class="admin-section-label"><span class="material-icons-round" style="font-size:14px">people</span> Nomi Operatori</div>
-                <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:12px;">Il nome originale arriva dal file Excel. Puoi impostare un nome personalizzato mostrato nell'app: verrà applicato a tutti.</div>
+                <div style="font-size:0.8rem;color:var(--text-sec);margin-bottom:12px;">Puoi impostare un nome personalizzato mostrato nell'app: verrà applicato a tutti.</div>
                 <div id="admin-operators-list"></div>
                 <button class="btn-admin-save" onclick="saveAdminOperators()"><span class="material-icons-round">save</span> SALVA NOMI (per tutti)</button>
             </div>
@@ -5920,7 +5807,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                     <button data-sec="bozza" onclick="ccGo('bozza')"><span class="msym">event_upcoming</span><span>Bozza del mese</span></button>
                     <button data-sec="ferie" onclick="ccGo('ferie')"><span class="msym">beach_access</span><span>Regole ferie</span></button>
                     <button data-sec="coppie" onclick="ccGo('coppie')"><span class="msym">diversity_3</span><span>Chi lavora con chi</span></button>
-                    <button data-sec="importa" onclick="ccGo('importa')"><span class="msym">upload_file</span><span>Importa da Excel</span></button>
                     <button data-sec="dati" onclick="ccGo('dati')"><span class="msym">shield</span><span>Dati e backup</span></button>
                     <button data-sec="impostazioni" onclick="ccGo('impostazioni')"><span class="msym">settings</span><span>Impostazioni</span></button>
                 </div>
@@ -6453,7 +6339,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <label>Chi<select id="dl-who" onchange="desLogSet()"></select></label>
             <label class="dl-ck"><input type="checkbox" id="dl-ps" onchange="desLogSet()"> Solo PC Pronto Soccorso</label>
             <span id="dl-count"></span>
-            <button onclick="desLogCsv()" title="Scarica per Excel"><span class="material-icons-round">download</span>Scarica</button>
+            <button onclick="desLogCsv()" title="Scarica l’elenco"><span class="material-icons-round">download</span>Scarica</button>
         </div>
         <div class="dl-body" id="dl-body"></div>
     </div>
@@ -6470,10 +6356,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 <script>
     // ── Registro errori per il pannello admin: gli errori finiscono nella sessione su Firebase (campo "errors").
     // Nessun effetto visibile: si raccolgono e si inviano in silenzio (al massimo 25 diversi per sessione).
-    // Librerie caricate solo quando servono (Excel: import/export e modalità Excel; Chart: grafico del dettaglio ore)
-    const LIBS = { excel: 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js', chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js' }, libLoading = {};
+    // Librerie caricate solo quando servono (Chart: grafico del dettaglio ore)
+    const LIBS = { chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js' }, libLoading = {};
     function loadLib(k) {
-        if(k === 'excel' && typeof ExcelJS !== 'undefined') return Promise.resolve();
         if(k === 'chart' && typeof Chart !== 'undefined') return Promise.resolve();
         return libLoading[k] || (libLoading[k] = new Promise((res, rej) => {
             const sc = document.createElement('script'); sc.src = LIBS[k]; sc.async = true;
@@ -6502,7 +6387,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             return orig.apply(console, a);
         };
     })();
-    const FILE_NAME = "infermieri.xlsx?v=" + new Date().getTime();
     const MONTH_MAP = { "GENNAIO":0,"FEBBRAIO":1,"MARZO":2,"APRILE":3,"MAGGIO":4,"GIUGNO":5,"LUGLIO":6,"AGOSTO":7,"SETTEMBRE":8,"OTTOBRE":9,"NOVEMBRE":10,"DICEMBRE":11 };
     const FIXED_HOLIDAYS = {
         "0-1":"CAPODANNO","0-6":"EPIFANIA","1-5":"S. AGATA","2-25":"ARENGO","3-1":"REGGENZA",
@@ -7562,7 +7446,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!fbReady) return;
         try { await fbAuth.signInAnonymously(); } catch(e) { console.error("Auth anonima fallita:", e); }
         // motore (?server=1): niente sessione né identità, ma impostazioni, reperibilità e note sì,
-        // sennò non sa che i turni stanno su Firebase e calendari/avvisi partono dal vecchio Excel
+        // sennò non sa che i turni stanno su Firebase
         if(SERVER_MODE) { listenConfigChanges(); listenReperibilita(); listenOpNotes(); return; }
         identityRecoveryPromise = tryRecoverIdentityFromUid();
         setTimeout(() => { try { appErrFlush(); } catch(e) {} }, 1500);   // errori capitati prima del collegamento
@@ -7796,17 +7680,12 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             if(!SERVER_MODE) acctApply(data[ACCT_FIELD] || null, doc.metadata.fromCache);
             if(!SERVER_MODE && !doc.metadata.fromCache) gateApply(data[GATE_FIELD] || null);
             else if(!SERVER_MODE && data[GATE_FIELD]) gateApply(data[GATE_FIELD]);
-            if(data.dataSource !== undefined) dataSourceMode = data.dataSource === 'firebase' ? 'firebase' : 'excel';
             if(data.activeYear !== undefined && data.activeYear) {
                 const prevYear = activeYear; activeYear = +data.activeYear;
                 // un altro telefono ha aperto l'anno nuovo (capodanno): si riapre l'app sull'anno nuovo
                 if(appBooted && bootMode === 'firebase' && prevYear !== activeYear && !isViewingArchive() && !pendingChangesCount()) { location.reload(); return; }
             }
             if(data.archivedYears !== undefined) archivedYears = (data.archivedYears || []).map(Number);
-            // è stato attivato il passaggio a Firebase mentre questa app girava ancora sull'Excel
-            if(appBooted && bootMode === 'excel' && dataSourceMode === 'firebase' && !sessionStorage.getItem('fb_mode_reloaded')) {
-                sessionStorage.setItem('fb_mode_reloaded', '1'); location.reload(); return;
-            }
             updateYearUi();
             if(data.colors) { colorOverrides = data.colors; applyColorOverrides(); }
             if(data.nameOverrides) { nameOverrides = data.nameOverrides; applyNameOverrides(); }
@@ -7822,15 +7701,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             if(data.welcome) { welcomeConfig = Object.assign({}, DEFAULT_WELCOME_BAKED, data.welcome); }
             if(data.announcements) { customAnnouncements = data.announcements; }
             if(data.coordMessages !== undefined) { coordMessages = Array.isArray(data.coordMessages) ? data.coordMessages : []; }
-            if(dataSourceMode === 'excel' && data.manualOverrides !== undefined) {
-                // le modifiche degli altri si fondono con quelle in sospeso su questo dispositivo
-                mergeRemoteOverrides(data.manualOverrides || {}, null);
-                refreshAfterRemoteOverrides();
-            }
-            if(data.excelSyncedMarks !== undefined) {
-                excelSyncedMarks = data.excelSyncedMarks || {};
-                renderCoordSyncList();
-            }
             if(data.coverageMin) { coverageMin = Object.assign({}, COVERAGE_DEFAULT, data.coverageMin); dayChecksCache = null; }
             if(data.identityReleases !== undefined) identityReleases = data.identityReleases || {};
             if(data.checksResolved !== undefined) { checksResolved = data.checksResolved || {}; setTimeout(chkRefresh, 0); }
@@ -8390,7 +8260,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                     <li>Maiuscole e minuscole non contano. La password resta scritta qui, così non la perdi.</li>
                     <li>Il motore delle notifiche e il calendario sul telefono (iPhone/Google) continuano a funzionare.</li>
                 </ul></div>
-            <div class="adm-note" style="margin-top:12px"><span class="material-icons-round">info</span><div><b>Cosa protegge davvero.</b> Chi apre il link dell’app senza password non vede i turni. Però è un blocco della pagina: i dati su Firebase, il file Excel e i calendari .ics nel repository restano leggibili da chi sa dove guardare. Per una protezione vera servono anche regole Firebase legate alla password: vedi la proposta nel progetto.</div></div>`;
+            <div class="adm-note" style="margin-top:12px"><span class="material-icons-round">info</span><div><b>Cosa protegge davvero.</b> Chi apre il link dell’app senza password non vede i turni. Però è un blocco della pagina: i dati su Firebase e i calendari .ics nel repository restano leggibili da chi sa dove guardare. Per una protezione vera servono anche regole Firebase legate alla password: vedi la proposta nel progetto.</div></div>`;
     }
     async function admGateSave() {
         const inp = document.getElementById('adm-gate-pw'), pw = (inp && inp.value || '').trim();
@@ -8534,7 +8404,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             cant:['Non ha una colonna nel calendario', 'Non modifica i turni senza la password dell’Area coordinatore'] },
         coord: { name:'Coordinatore', icon:'workspace_premium', color:'#d97706', how:'È il coordinatore designato. Per modificare entra nell’Area coordinatore con la sua password: l’accesso dura finché l’app resta aperta.',
             can:['Modifica turni e reperibilità', 'Gestisce le richieste del portale e le inserisce nei turni', 'Spettanze di ferie e permessi per operatore', 'Messaggi all’apertura, note, storico dei cambi con Annulla', 'Riceve le notifiche delle nuove richieste (se le ha attive)'],
-            cant:['Non apre questo pannello senza la password admin', 'Bozza del mese, regole ferie, importa da Excel, copie e impostazioni: si aprono dall’Area admin'] }
+            cant:['Non apre questo pannello senza la password admin', 'Bozza del mese, regole ferie, copie e impostazioni: si aprono dall’Area admin'] }
     };
     const admExtraRoles = () => [
         { name:'Riceve le richieste', icon:'mark_email_unread', color:'#7c3aed', how:'Nomi fissi nell’app: ' + (typeof AS_OPERATORI !== 'undefined' ? AS_OPERATORI.join(', ') : '—') + '.',
@@ -8782,7 +8652,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!salAt || Date.now() - salAt > 2 * 864e5) add('info', 'account_balance_wallet', 'Saldi per il portale Richieste non aggiornati di recente', `Ultimo aggiornamento ${admAgo(salAt)}.`, '', '');
         if(consG) ['r', 'w', 'x'].forEach(k => { const v = consG.kinds[k][consG.kinds[k].length - 1], p = v / CONS_LIMITS[k];
             if(p >= .7) add(p >= 1 ? 'err' : 'warn', 'data_usage', `${CONS_KIND[k]} Firebase di oggi: ${consFmt(v)} su ${consFmt(CONS_LIMITS[k])} gratuite`, p >= 1 ? (consG.plan === 'blaze' ? 'Oltre la quota gratuita: con il piano Blaze il resto si paga (pochi centesimi).' : 'Oltre la quota gratuita: con il piano gratuito Firebase smette di rispondere fino a domani.') : 'Ci si sta avvicinando alla quota gratuita di oggi.', "admGo('consumi')", 'Vedi consumi'); });
-        if(dataSourceMode === 'excel') add('info', 'table_view', 'I turni arrivano dal file Excel', 'L’app è in modalità Excel: le modifiche si fanno sul file.', '', '');
         const rank = { err: 0, warn: 1, info: 2 }; return out.sort((a, b) => rank[a.sev] - rank[b.sev]);
     }
     function admGo(tab) { const b = document.querySelector(`#admin-panel-modal .admin-tab-btn[data-tab="${tab}"]`); switchAdminTab(tab, b); }
@@ -8831,7 +8700,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <div class="adm-card"><h4><span class="material-icons-round">dns</span>Stato del sistema</h4><div class="adm-sts">
                 ${status(fbReady && fbAuth && fbAuth.currentUser ? 'ok' : 'err', 'Collegamento a Firebase', fbReady && fbAuth && fbAuth.currentUser ? 'attivo' : 'assente')}
                 ${status(admData.sessionsOk ? 'ok' : 'err', 'Lettura dei dati', admData.sessionsOk ? 'regolare' : 'non riuscita')}
-                ${status('ok', 'Origine dei turni', dataSourceMode === 'firebase' ? 'solo app' : 'file Excel')}
                 ${status('ok', 'Anno attivo', activeYear + (archivedYears.length ? ` · archiviati ${archivedYears.join(', ')}` : ''))}
                 ${status(coordinatorName ? (coordSub ? 'ok' : 'warn') : 'warn', 'Coordinatore designato', coordinatorName ? coordinatorName + (coordSub ? ' · notifiche attive' : ' · notifiche spente') : 'nessuno')}
                 ${status(!M ? 'muted' : (M.ok ? (now - M.last > 36e5 ? 'warn' : 'ok') : 'err'), 'Motore notifiche (GitHub)', M ? `ultimo giro ${admWhen(M.last)} · ${M.event === 'schedule' ? 'automatico' : 'avviato a mano'} · ${M.ok ? 'riuscito' : 'fallito'}${M.running ? ' · in corso' : ''}` : admMotoreData.pending ? 'controllo…' : 'non disponibile')}
@@ -9330,9 +9198,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 
     // ── Conteggio Orario / Area Coordinatore: stato globale ──────────────────
     const COORD_PW_H = ['4402503b9ecdaa8a6a505ff84dab56a22e076cb373f9106cb2458d6e3c18569a'];   // area coordinatore: vale anche la password della scelta COORDINATORE
-    let rawFinalData = [];                 // dati "puri" letti dall'ultimo Excel caricato
+    let rawFinalData = [];                 // dati "puri" dell'anno, senza le modifiche
     let manualOverrides = {};              // chiave "NOME__MESE-giorno" -> {v,subV,customMinutes}
-    let excelSyncedMarks = {};             // key -> valore (JSON) già segnato come riportato su Excel
     let coordEditModeActive = false;
     let coordEditBaseline = {};            // stato manualOverrides all'apertura della modalità modifica
     let coordUndoStack = [], coordRedoStack = [];
@@ -9414,7 +9281,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     // L'app si apre sempre nel calendario normale: la "Vista d'insieme" come pagina iniziale non
     // si sceglie più (rimasta salvata su qualche telefono, faceva aprire sempre la vista d'insieme).
-    function prefsFix(p) { if(p.startPage !== 'me') p.startPage = 'calendario'; if(!p.themeFix1) { p.theme = 'light'; p.themeFix1 = 1; } return p; }   // 04/12/2026 (Mat): tutti ripartono dal chiaro, una volta sola
+    function prefsFix(p) { if(p.calView === 'excel') p.calView = 'normale'; if(p.startPage !== 'me') p.startPage = 'calendario'; if(!p.themeFix1) { p.theme = 'light'; p.themeFix1 = 1; } return p; }   // 04/12/2026 (Mat): tutti ripartono dal chiaro, una volta sola
     function savePrefsLocal() { try { localStorage.setItem('prefs_v1__' + prefsOwnerLoaded, JSON.stringify(prefs)); } catch(e) {} }
     function prefsSaveRemoteSoon() {
         if(SERVER_MODE || prefsOwnerLoaded === 'OSPITE') return;
@@ -9578,7 +9445,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             ] },
             { id:'cal', icon:'calendar_month', label:'Calendario', desc:'Mesi, vista, legenda, reperibili, stampa', color: MN_COLORS.cal, children: [
                 { id:'mesi', icon:'date_range', label:'Vai a un mese', desc:'Scegli il mese (anche dell’anno dopo)', color: MN_COLORS.cal, run: () => toggleMonthDropdown() },
-                { id:'calview', icon:'view_day', label:'Vista', desc:'Ora: ' + ({ normale:'tabella', compatta:'compatta', giorni:'giorno per giorno', insieme:'anno intero', excel:'come l’Excel' })[vw] || 'tabella' + ' · scegli tu', color: MN_COLORS.cal, run: () => openCalViewPicker() },
+                { id:'calview', icon:'view_day', label:'Vista', desc:'Ora: ' + ({ normale:'tabella', compatta:'compatta', giorni:'giorno per giorno', insieme:'anno intero' })[vw] || 'tabella' + ' · scegli tu', color: MN_COLORS.cal, run: () => openCalViewPicker() },
                 { id:'legend', icon:'palette', label:'Legenda colori', desc:'Cosa vuol dire ogni colore e segno', color: MN_COLORS.cal, run: () => openColorLegend() },
                 // 05/12/2026 (Mat): "Reperibilità" apre la scelta tra Reperibili del mese e Calendario reperibilità
                 { id:'rep', icon:'phone_in_talk', label:'Reperibilità', desc:'Reperibili del mese e calendario per cedere o prendere le fasce', color:'#dc2626', children: [
@@ -9750,7 +9617,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!el) { el = document.createElement('div'); el.id = 'boot-slow'; el.style.cssText = 'position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));text-align:center;font:600 .85rem system-ui,sans-serif;color:#475569;z-index:2;padding:0 20px'; L.appendChild(el); }
         el.textContent = t;
     }
-    // Firebase non risponde proprio: niente richiesta del file Excel, solo "Riprova"
+    // Firebase non risponde proprio: solo "Riprova"
     function bootNetFail() {
         bootSlowNote('');
         const b = document.getElementById('splash-brand'); if(b) b.style.display = 'none';
@@ -9769,109 +9636,16 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             const optUpd = document.getElementById('options-last-update'); if(optUpd) optUpd.innerText = lastUpText;
         } catch(e) {}
         const splashMinTime = new Promise(resolve => setTimeout(resolve, 2800));   // 04/12 (Mat): il logo si disegna, passa l'ECG, poi si chiude
-        // l'Excel si scarica in parallelo; intanto si chiede a Firebase se i turni vivono ormai solo lì
-        // se l'ultima volta i turni erano già su Firebase, l'Excel (300 KB) non si scarica nemmeno
-        let lastDs = null; try { lastDs = localStorage.getItem('data_source_' + DATA_NS); } catch(e) {}
-        const fetchExcel = async () => {
-            try { const response = await fetch(/PROVA/i.test(location.pathname) ? IMPORT_OFFICIAL.url + '?v=' + Date.now() : FILE_NAME); if(!response.ok) throw new Error("File mancante"); return await response.arrayBuffer(); }
-            catch(e) { console.error(e); return null; }
-        };
-        const excelAttempt = lastDs === 'excel' ? fetchExcel() : null;
-        // 05/12/2026 (Mat: "File automatico non trovato" all'apertura): i turni vivono solo su Firebase.
-        // Se le impostazioni tardano (rete lenta) NON si ripiega più sul vecchio file Excel e non si chiede
-        // di caricarlo: si aspetta Firebase (intanto la sveglia del collegamento lo riavvia), poi "Riprova".
+        // I turni vivono solo su Firebase: se le impostazioni tardano si aspetta (intanto la sveglia del
+        // collegamento lo riavvia), poi "Riprova".
         await waitForConfig(6000);
         if(!configReadyDone) { bootSlowNote('Connessione lenta: sto scaricando i turni…'); await waitForConfig(40000); }
         if(!configReadyDone) { bootNetFail(); return; }
         bootSlowNote('');
-        try { localStorage.setItem('data_source_' + DATA_NS, dataSourceMode); } catch(e) {}
-        if(dataSourceMode === 'firebase') { await bootFirebaseMode(splashMinTime); return; }
-        const buffer = await (excelAttempt || fetchExcel());
-        if(buffer) { bootMode = 'excel'; await loadWorkbook(buffer, splashMinTime); appBooted = true; }
-        else {
-            document.getElementById('splash-brand').style.display = 'none';
-            document.getElementById('manual-upload').style.display = 'block';
-        }
+        await bootFirebaseMode(splashMinTime);
     };
 
-    document.getElementById('file-input').addEventListener('change', function(e) {
-        const file = e.target.files[0]; if(!file) return;
-        const reader = new FileReader(); reader.onload = evt => loadWorkbook(evt.target.result); reader.readAsArrayBuffer(file);
-    });
 
-    async function loadWorkbook(buffer, splashMinTime) {
-        try {
-            await loadLib('excel');
-            const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(buffer);
-            let ws = workbook.worksheets[0]; let rawData = [];
-            ws.eachRow({ includeEmpty:true }, (row, rowNumber) => {
-                let rowData = [];
-                row.eachCell({ includeEmpty:true }, (cell, colNumber) => {
-                    let val = cell.value;
-                    if(typeof val === 'object' && val !== null) val = val.result || val.richText?.[0]?.text || "";
-                    rowData[colNumber] = { v: val };
-                });
-                rawData[rowNumber] = rowData;
-            });
-            excelParsedData = parseHorizontalLayout(rawData);
-            rebuildDataFromExcel();            // aggiunge le colonne create dal coordinatore + modifiche manuali
-            initApp();
-            await hideLoader(splashMinTime);
-        } catch(e) { alert("Errore file: " + e.message); }
-    }
-
-    function parseHorizontalLayout(raw) {
-        let processed = []; let daysRowIdx = -1;
-        for(let r=1; r<raw.length; r++) {
-            if(raw[r]) {
-                let countNums = 0;
-                for(let c=1; c<raw[r].length; c++) if(raw[r][c] && !isNaN(parseInt(raw[r][c].v)) && parseInt(raw[r][c].v) > 0) countNums++;
-                if(countNums > 20) { daysRowIdx = r; break; }
-            }
-        }
-        if(daysRowIdx === -1) throw new Error("Riga giorni non trovata");
-
-        let nurseRows = []; let seenNames = new Set();
-        for(let r = daysRowIdx + 1; r < raw.length; r++) {
-            if(raw[r] && raw[r][1] && typeof raw[r][1].v === 'string' && raw[r][1].v.length > 2) {
-                let n = raw[r][1].v.trim().toUpperCase();
-                if(n === "NAN" || seenNames.has(n)) continue;
-                let cleanNameForCheck = n.replace(/\s+/g,'');
-                if(cleanNameForCheck.includes("P/PN") || cleanNameForCheck.includes("P.S.") ||
-                   cleanNameForCheck.includes("1>7") || cleanNameForCheck.includes("1-7") ||
-                   cleanNameForCheck.includes("ORA") || cleanNameForCheck.includes("CONGEDO") ||
-                   cleanNameForCheck.includes("MALATTIA") || cleanNameForCheck.includes("FERIE") ||
-                   cleanNameForCheck.includes("RECUPERO") || cleanNameForCheck.includes("LEGENDA") ||
-                   /^[A-Z]{1,2}-/.test(cleanNameForCheck)) continue;
-                seenNames.add(n); nurseRows.push({ name:n, idx:r, subIdx:r+1 });
-            }
-        }
-
-        let headerRow = ["MESE","GIORNO","NOME"]; nurseRows.forEach(n => headerRow.push(n.name)); processed.push(headerRow);
-        let currentMonth = "GENNAIO"; let daysRow = raw[daysRowIdx]; let monthRow = raw[1];
-
-        for(let c = 2; c < daysRow.length; c++) {
-            if(monthRow && monthRow[c] && typeof monthRow[c].v === 'string') {
-                let txt = monthRow[c].v.toUpperCase(); let pureMonth = txt.replace(/[^A-Z]/g,'');
-                if(MONTH_MAP[pureMonth] !== undefined) currentMonth = pureMonth;
-                else {
-                    const months = ["GENNAIO","FEBBRAIO","MARZO","APRILE","MAGGIO","GIUGNO","LUGLIO","AGOSTO","SETTEMBRE","OTTOBRE","NOVEMBRE","DICEMBRE"];
-                    for(let mn of months) if(txt.includes(mn)) { currentMonth = mn; break; }
-                }
-            }
-            if(!daysRow[c]) continue;
-            let dayVal = parseInt(daysRow[c].v); if(isNaN(dayVal) || dayVal === 0) continue;
-            let dataRow = [{v:currentMonth},{v:dayVal},{v:""}];
-            nurseRows.forEach(nurse => {
-                let cellMain = raw[nurse.idx][c] || {v:""};
-                let cellSub  = (raw[nurse.subIdx]  && raw[nurse.subIdx][c])   ? raw[nurse.subIdx][c]   : {v:""};
-                let cellSup  = (raw[nurse.idx-1]   && raw[nurse.idx-1][c])    ? raw[nurse.idx-1][c]    : {v:""};
-                dataRow.push({ v:cellMain.v, subV:cellSub.v, supV:cellSup.v });
-            });
-            processed.push(dataRow);
-        }
-        return processed;
-    }
 
     // 03/12/2026 (controllo globale): legenda portata dall'app autisti
     // ── Legenda dei colori del calendario ──────────────────────────────────
@@ -11157,7 +10931,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     // ═══ CASELLE PERSONALIZZATE ══════════════════════════════════════════
     // Il coordinatore crea nuove caselle (Impostazioni › Caselle personalizzate): sigla, testo,
     // colori e tipo. Si mettono nel calendario dalla ruota come un turno (la sigla va nel campo
-    // del turno, quindi si possono scrivere anche nell'Excel). Documento impostazioni:
+    // del turno). Documento impostazioni:
     // customCodes: { SIGLA: { label, bg, fg, kind: 'work' | 'abs' | 'off', from, to } }
     var customCodes = {};
     const CUSTOM_RESERVED = ['M','P','N','S','SM','R','MN','M+N','MAT','POM','NOTT','RIP','SMONTO','MATTINA','POMERIGGIO','NOTTE','RIPOSO','STR'];
@@ -11192,7 +10966,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const keys = Object.keys(customCodes).sort();
         const kindTxt = c => c.kind === 'work' ? `turno ${c.from || '?'}–${c.to || '?'}` : c.kind === 'abs' ? 'assenza giustificata' : 'solo scritta, non conta ore';
         return `<div class="cc-panel"><div class="cc-panel-head"><h3>Caselle personalizzate</h3><span class="cc-hint">nuove caselle per il calendario</span></div><div class="cc-panel-body">
-            <p class="cc-note" style="margin-bottom:12px">Crea una casella con la sua sigla, il testo e i colori: compare nella ruota della modifica turni e si può scrivere anche nell’Excel con la stessa sigla. Nel testo, la barra verticale | manda a capo.</p>
+            <p class="cc-note" style="margin-bottom:12px">Crea una casella con la sua sigla, il testo e i colori: compare nella ruota della modifica turni. Nel testo, la barra verticale | manda a capo.</p>
             ${keys.length ? `<ul class="cc-list">${keys.map(k => { const c = customCodes[k]; return `<li><span class="cc-code" style="--sw:var(--cc-${customSlug(k)}-bg);--sf:var(--cc-${customSlug(k)}-fg)">${esc(k)}</span><span class="cc-grow">${esc((c.label || k).replace(/\|/g, ' '))}<small>${esc(kindTxt(c))}</small></span><button class="cc-btn ghost" onclick="ccCustomEdit('${esc(k)}')" title="Modifica"><span class="msym">edit</span></button><button class="cc-btn ghost" onclick="ccCustomDelete('${esc(k)}')" title="Elimina"><span class="msym">delete</span></button></li>`; }).join('')}</ul>` : '<p class="cc-note">Nessuna casella personalizzata.</p>'}
             <div class="cc-inline-form" style="margin-top:14px">
                 <label class="cc-field" style="max-width:110px">Sigla<input type="text" id="cust-code" class="cc-input" maxlength="6" placeholder="CORSO" oninput="this.value=this.value.toUpperCase();ccCustomPreview()"></label>
@@ -11322,7 +11096,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <div class="opt-block"><div class="opt-txt"><span>All’apertura mostra</span><small>La schermata con cui parte l’app.</small></div>
                 ${seg('startPage', [['calendario', 'Calendario', 'view_agenda'], ['me', 'La mia pagina', 'person']])}</div>
             <div class="opt-block"><div class="opt-txt"><span>Come vedere il calendario</span><small>Tabella: come sempre. Compatta: caselle piccole con la sigla. Giorni: una scheda per giorno, comoda sul telefono. Excel: come il file dei turni.</small></div>
-                ${seg('calView', [['normale', 'Tabella', 'table_chart'], ['compatta', 'Compatta', 'view_compact'], ['giorni', 'Giorni', 'view_day'], ['excel', 'Excel', 'grid_on']])}</div>
+                ${seg('calView', [['normale', 'Tabella', 'table_chart'], ['compatta', 'Compatta', 'view_compact'], ['giorni', 'Giorni', 'view_day']])}</div>
             ${sw('startToday', 'Parti dal giorno di oggi', 'All’apertura il calendario scorre fino a oggi.')}
             <div class="option-item"><div class="opt-txt"><span>Colleghi visibili</span><small>${nSel ? `Ne vedi ${nSel} su ${drivers.filter(d => !d.hidden).length}` : 'Vedi tutti i colleghi'}</small></div>
                 <button class="btn-change-identity" onclick="closeOptionsModal();setTimeout(() => toggleDriverFilterDropdown(), 240)"><span class="material-icons-round" style="font-size:16px">groups</span> SCEGLI</button></div>`)}
@@ -11571,7 +11345,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     function ddSegHtml() {
         const cur = (prefs && prefs.calView) || 'normale';
-        return CAL_VIEWS.map(([v, l, ic]) => `<button class="${cur === v ? 'on' : ''}" onclick="calViewSet('${v}')"><span class="material-icons-round">${ic}</span>${v === 'giorni' ? 'Giorni' : v === 'excel' ? 'Excel' : l}</button>`).join('');
+        return CAL_VIEWS.map(([v, l, ic]) => `<button class="${cur === v ? 'on' : ''}" onclick="calViewSet('${v}')"><span class="material-icons-round">${ic}</span>${v === 'giorni' ? 'Giorni' : l}</button>`).join('');
     }
     function ddRender() {
         const box = document.getElementById('dd-body'); if(!box) return;
@@ -13476,39 +13250,12 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     // ═══ L'ALTRA SQUADRA IN TURNO ════════════════════════════════════════
     // Nel riepilogo del turno (tocco su una casella) compaiono anche gli autisti in turno quel
     // giorno, con le stesse schede dei colleghi. Si leggono i turni dell'app autisti in uso
-    // (solo lettura: da Firebase, o dal file se è ancora in modalità Excel). Nell'app autisti lo script di conversione cambia OTHER_TEAM con gli infermieri.
-    var OTHER_TEAM = { title: 'Autisti in turno', icon: 'airport_shuttle', url: 'https://centrale118rsm-code.github.io/Turni-Autisti-2026-Rsm/turni.xlsx', parse: raw => parseAutistiLayout(raw) };
+    // (solo lettura, da Firebase). Nell'app autisti lo script di conversione cambia OTHER_TEAM con gli infermieri.
+    var OTHER_TEAM = { title: 'Autisti in turno', icon: 'airport_shuttle' };
     var otherTeam = null, otherTeamLoading = null;
-    // File autisti: riga 1 mesi ("GENNAIO . 1"), riga 2 giorni, per ogni autista riga turni + riga
-    // assenze sotto; righe 29-32 reperibilità, poi la legenda (esclusa dai nomi).
-    function parseAutistiLayout(raw) {
-        const skip = /CONGEDO|MALATTIA|RESIDUE|P\.S\.|RECUPERO|PERM\.|ASPETTATIVA|FEST\.|DISTACCO|1>7|P\/PN/;
-        const val = c => c && c.v !== undefined && c.v !== null ? c.v : '';
-        const header = ['MESE', 'GIORNO', 'NOME'], people = [];
-        for(let r = 3; r < raw.length; r++) {
-            if(!raw[r] || (r >= 29 && r <= 32)) continue;
-            const t = typeof val(raw[r][1]) === 'string' ? val(raw[r][1]).trim() : '';
-            if(t.length <= 2 || skip.test(t.toUpperCase())) continue;
-            const nx = raw[r + 1] && raw[r + 1][1];
-            people.push({ idx: r, sub: (!nx || String(val(nx)).trim() === '') ? r + 1 : null }); header.push(t.toUpperCase());
-        }
-        const out = [header], rowM = raw[1] || [], rowD = raw[2] || []; let month = '';
-        for(let c = 2; c < rowD.length; c++) {
-            const mt = val(rowM[c]); if(typeof mt === 'string' && mt.trim()) { const up = mt.toUpperCase(), p = Object.keys(MONTH_MAP).find(m => up.includes(m)); if(p) month = p; }
-            const dn = parseInt(val(rowD[c])); if(!month || isNaN(dn) || dn < 1) continue;
-            const line = [{ v: month }, { v: dn }, { v: '' }];
-            people.forEach(p => line.push({ v: val(raw[p.idx] && raw[p.idx][c]), subV: p.sub && raw[p.sub] ? val(raw[p.sub][c]) : '' }));
-            out.push(line);
-        }
-        return out;
-    }
     // ── Autisti in turno: dai dati veri dell'app autisti (sola lettura) ──
-    // Dal 3 dicembre l'app autisti fa i turni solo dall'app e turni.xlsx non si aggiorna più: i turni
-    // stanno sul suo Firebase, un documento per mese ("turni_AAAA-MM" in admin_config), e il titolare
-    // della reperibilità nel documento "reperibilita". Qui si leggono e basta, con un collegamento a
-    // parte; se l'app autisti è ancora in modalità Excel o Firebase non risponde, si legge turni.xlsx.
-    // 05/12/2026: prima qui c'era il Firebase degli INFERMIERI (copiato per sbaglio): i turni autisti non si
-    // trovavano e l'app ripiegava sul vecchio turni.xlsx (fermo al 03/12). Ora è il Firebase degli autisti.
+    // I turni stanno sul suo Firebase, un documento per mese ("turni_AAAA-MM" in admin_config), e il titolare
+    // della reperibilità nel documento "reperibilita". Qui si leggono e basta, con un collegamento a parte.
     const AUT_FB_CONFIG = {
         apiKey: "AIzaSyAMX2ycf_6P3AcBvarVX4XNKbdposkuqgE",
         authDomain: "area-personale-autsocc-118-rsm.firebaseapp.com",
@@ -13572,15 +13319,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(otherTeamLoading) return otherTeamLoading;
         otherTeamLoading = (async () => {
             try { const g = await autLoadFromFirebase(); if(g) { otherTeam = g; return; } }
-            catch(e) { console.log('Turni autisti dall’app non disponibili, uso turni.xlsx:', e.message); }
-            try {
-                const r = await fetch(OTHER_TEAM.url + '?v=' + Date.now()); if(!r.ok) return;
-                await loadLib('excel');
-                const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await r.arrayBuffer());
-                const ws = wb.getWorksheet('Foglio2') || wb.worksheets[0], raw = [];
-                ws.eachRow({ includeEmpty: true }, (row, rn) => { const rd = []; row.eachCell({ includeEmpty: true }, (cell, cn) => { let v = cell.value; if(typeof v === 'object' && v !== null) v = v.result || (v.richText && v.richText[0] && v.richText[0].text) || ''; rd[cn] = { v }; }); raw[rn] = rd; });
-                otherTeam = OTHER_TEAM.parse(raw);
-            } catch(e) { console.log('Turni dell’altra squadra non disponibili:', e.message); }
+            catch(e) { console.log('Turni autisti non disponibili:', e.message); }
         })();
         return otherTeamLoading;
     }
@@ -14078,172 +13817,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         await cfgRef('push').update(upd).catch(() => {}); return ids.length;
     }
 
-    // ═══ IMPORTA DA EXCEL (periodo di passaggio) ═══════════════════════════
-    // Finché il coordinatore prepara i turni su Excel: il file si confronta con i turni dell'app
-    // e le differenze diventano modifiche in sospeso nel calendario (da controllare, poi Salva).
-    // Le persone dell'app che mancano nel file e gli straordinari inseriti nell'app non si toccano.
-    const IMPORT_OFFICIAL = { label: 'infermieri.xlsx dell’app ufficiale', url: 'https://centrale118rsm-code.github.io/Turni-Infermieri-2026/' + 'infermieri.xlsx' };
-    let importLast = null, importSel = {};
-    function importReadRaw(ws) {
-        const raw = [];
-        ws.eachRow({ includeEmpty: true }, (row, rn) => {
-            const line = [];
-            row.eachCell({ includeEmpty: true }, (cell, cn) => { let v = cell.value; if(typeof v === 'object' && v !== null) v = v.result || v.richText?.[0]?.text || ''; line[cn] = { v }; });
-            raw[rn] = line;
-        });
-        return raw;
-    }
-    // Righe del file nel formato del calendario + anno del primo mese + titolari di reperibilità.
-    function importParseRaw(raw) {
-        const rows = parseHorizontalLayout(raw), yearTxt = (raw[1] || []).map(c => String((c && c.v) || '')).join(' ').match(/\b(20\d\d)\b/);
-        const baseYear = yearTxt ? +yearTxt[1] : activeYear, header = rows[0], rep = {};
-        let year = baseYear, last = -1;
-        rows.slice(1).forEach(row => {
-            const mi = MONTH_MAP[row[0].v]; if(mi === undefined) return;
-            if(mi < last) year++; last = mi; row.year = year;
-            for(let c = 3; c < row.length; c++) { const x = row[c] || {}; if([x.v, x.subV, x.supV].some(v => isRepStr((v || '').toString()))) { rep[ymd(new Date(year, mi, parseInt(row[1].v)))] = header[c]; break; } }
-        });
-        return { rows, rep };
-    }
-    function importCellVal(x) {
-        let v = (x && x.v !== undefined && x.v !== null ? x.v : '').toString().trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim();
-        const subV = (x && x.subV !== undefined && x.subV !== null ? x.subV : '').toString().trim();
-        return { v, subV };
-    }
-    function importAnalyze(parsed, fileName) {
-        const { rows, rep } = parsed, header = rows[0].slice(3);
-        const byNorm = {}; drivers.forEach(d => { byNorm[normalizeNameForMatch(d.originalName)] = d; byNorm[normalizeNameForMatch(d.name)] = d; });
-        const map = header.map(n => byNorm[normalizeNameForMatch(n)] || null);
-        const unknown = header.filter((n, i) => !map[i]);
-        const missing = drivers.filter(d => !d.hidden && !map.includes(d)).map(d => d.name);
-        const months = {}, otherYears = new Set(), today = ymd(new Date());
-        const M = mi => months[mi] = months[mi] || { mi, cells: [], rep: [], people: new Set(), days: 0 };
-        rows.slice(1).forEach(row => {
-            const mi = MONTH_MAP[row[0].v], dn = parseInt(row[1].v); if(mi === undefined || isNaN(dn)) return;
-            const nextY = row.year === activeYear + 1 && mi < NEXT_YEAR_MONTHS, gi = nextY ? 12 + mi : mi;   // gi: 12+ = mesi dell'anno dopo
-            if(row.year !== activeYear && !nextY) { otherYears.add(MONTH_NAMES_IT[mi] + ' ' + row.year); return; }
-            M(gi).days++;
-            map.forEach((d, i) => {
-                if(!d) return;
-                const key = overrideKey(d.originalName, row[0].v, dn, row.year), cur = manualOverrides[key] || null, x = importCellVal(row[i + 3]);
-                const cv = cur ? (cur.v || '').toString().trim() : '', cs = cur ? (cur.subV || '').toString().trim() : '';
-                if(cv === x.v && cs === x.subV) return;
-                const hasMin = cur && cur.customMinutes !== undefined && cur.customMinutes !== null && cur.customMinutes !== '';
-                let next = (x.v || x.subV) ? { v: x.v, subV: x.subV } : null;
-                if(hasMin) next = Object.assign(next || { v: '', subV: '' }, { customMinutes: cur.customMinutes });   // lo straordinario resta
-                if(cur && cur.perm && next && next.v && !x.subV) next.perm = cur.perm;   // anche il permesso a ore dentro il turno
-                months[gi].cells.push({ key, next, prev: cur, name: d.name, dn, iso: ymd(new Date(row.year, mi, dn)) });
-                months[gi].people.add(d.name);
-            });
-        });
-        const R = repData();
-        Object.keys(rep).forEach(iso => {
-            const [y, m] = iso.split('-').map(Number); if(y !== activeYear && !(y === activeYear + 1 && m - 1 < NEXT_YEAR_MONTHS)) return;
-            const d = byNorm[normalizeNameForMatch(rep[iso])]; if(!d) return;
-            if((R.tit[iso] || '') === d.originalName) return;
-            M(y === activeYear ? m - 1 : 12 + m - 1).rep.push({ iso, orig: d.originalName, name: d.name, prev: R.tit[iso] ? (drivers.find(x => x.originalName === R.tit[iso]) || { name: R.tit[iso] }).name : '' });
-        });
-        const curMonth = today.startsWith(activeYear + '-') ? new Date().getMonth() : (activeYear > new Date().getFullYear() ? -1 : 12);
-        importSel = {};
-        Object.values(months).forEach(m => { importSel[m.mi] = (m.cells.length + m.rep.length) > 0 && m.mi >= curMonth; });
-        importLast = { fileName, at: new Date(), months, unknown, missing, otherYears: [...otherYears], hasRep: Object.keys(rep).length > 0 };
-    }
-    async function importLoadBuffer(buf, fileName) {
-        const el = document.getElementById('imp-status'); if(el) el.innerHTML = '<p class="cc-note">Leggo il file…</p>';
-        try {
-            await loadLib('excel');
-            const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf);
-            importAnalyze(importParseRaw(importReadRaw(wb.worksheets[0])), fileName);
-        } catch(e) { console.error(e); importLast = null; ccToast('File non leggibile: ' + (e.message || e), true); }
-        renderCcImport();
-    }
-    function importPickFile() {
-        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx';
-        inp.onchange = () => { const f = inp.files[0]; if(!f) return; const r = new FileReader(); r.onload = () => importLoadBuffer(r.result, f.name); r.readAsArrayBuffer(f); };
-        inp.click();
-    }
-    async function importFromOfficial() {
-        try {
-            const r = await fetch(IMPORT_OFFICIAL.url + '?t=' + Date.now(), { cache: 'no-store' }); if(!r.ok) throw new Error('HTTP ' + r.status);
-            const lm = r.headers.get('last-modified');
-            await importLoadBuffer(await r.arrayBuffer(), IMPORT_OFFICIAL.label + (lm ? ' (caricato il ' + new Date(lm).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ')' : ''));
-        } catch(e) { ccToast('Non riesco a scaricare il file: ' + (e.message || e), true); }
-    }
-    function importApply() {
-        if(!importLast) return;
-        if(isViewingArchive()) { ccToast('Anno archiviato: non si può modificare.', true); return; }
-        if(pendingChangesCount()) { ccToast('Prima salva o annulla le modifiche in sospeso.', true); return; }
-        const ms = Object.values(importLast.months).filter(m => importSel[m.mi]);
-        const cells = ms.flatMap(m => m.cells), reps = ms.flatMap(m => m.rep);
-        if(!cells.length && !reps.length) { ccToast('Nessun mese scelto con differenze.', true); return; }
-        if(!coordEditModeActive) toggleCoordEditMode(true);
-        const entries = [], keys = [], repDates = [];
-        cells.forEach(c => { const prev = setOverride(c.key, c.next); entries.push({ key: c.key, prev, next: c.next }); keys.push(c.key); });
-        reps.forEach(r => { const en = repChange('rep', r.iso, r.orig); entries.push(en); repDates.push(...repDatesOfKey('rep', r.iso)); });
-        pushUndo({ entries }); afterCoordChange(keys, repDates);
-        const n = cells.length + reps.length;
-        importLast = null; closeCoordConsole();
-        ccToast(`Dal file Excel: ${cells.length} caselle${reps.length ? ` e ${reps.length} reperibilità` : ''} nel calendario. Controlla (sono evidenziate), poi Salva o Annulla.`);
-        return n;
-    }
-    function renderCcImport() {
-        const main = document.getElementById('cc-main'); if(!main) return;
-        const mName = m => MONTH_NAMES_IT[m % 12].charAt(0).toUpperCase() + MONTH_NAMES_IT[m % 12].slice(1) + (m >= 12 ? ' ' + (activeYear + 1) : '');
-        if(dataSourceMode !== 'firebase') {
-            main.innerHTML = `<div class="cc-panel"><div class="cc-panel-body"><p class="cc-note">L’app legge ancora i turni direttamente da ${esc(FILE_NAME)}: basta aggiornare quel file. L’importazione serve dopo il passaggio a Firebase (Dati e backup).</p></div></div>`;
-            return;
-        }
-        const L = importLast;
-        let body = '';
-        if(L) {
-            const list = Object.values(L.months).sort((a, b) => a.mi - b.mi);
-            const tot = list.reduce((a, m) => a + (importSel[m.mi] ? m.cells.length + m.rep.length : 0), 0);
-            const fmtD = iso => new Date(iso + 'T12:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
-            const cellTxt = x => x ? [x.v, x.subV ? '(' + x.subV + ')' : ''].filter(Boolean).join(' ') || '—' : '—';
-            const warn = [];
-            if(L.unknown.length) warn.push(`<li><span class="msym" style="color:var(--cc-warn)">person_off</span><span class="cc-grow"><b style="font-weight:600">Nel file ma non nell’app: ${esc(L.unknown.join(', '))}</b><small>Queste righe non vengono importate. Se è un nuovo collega aggiungilo prima in Operatori.</small></span></li>`);
-            if(L.missing.length) warn.push(`<li><span class="msym" style="color:var(--cc-muted)">person_search</span><span class="cc-grow"><b style="font-weight:600">Nell’app ma non nel file: ${esc(L.missing.join(', '))}</b><small>I loro turni nell’app restano come sono.</small></span></li>`);
-            if(L.otherYears.length) warn.push(`<li><span class="msym" style="color:var(--cc-muted)">event_busy</span><span class="cc-grow"><b style="font-weight:600">Mesi di un altro anno: ${esc(L.otherYears.join(', '))}</b><small>Non importati: l’anno attivo è il ${activeYear}. Si importano dopo aver aperto il nuovo anno.</small></span></li>`);
-            body = `
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Cosa cambia</h3><span class="cc-hint">${esc(L.fileName)}</span></div><div class="cc-panel-body">
-                ${list.length ? `<div class="cc-table-wrap"><table class="cc-table imp-table"><thead><tr><th></th><th>Mese</th><th>Caselle diverse</th><th>Persone</th>${L.hasRep ? '<th>Reperibilità</th>' : ''}</tr></thead><tbody>
-                ${list.map(m => { const n = m.cells.length + m.rep.length; return `<tr class="${n ? '' : 'imp-same'}"><td><input type="checkbox" ${importSel[m.mi] ? 'checked' : ''} ${n ? '' : 'disabled'} onchange="importSel[${m.mi}]=this.checked;renderCcImport()"></td>
-                    <td><b>${mName(m.mi)}</b>${m.mi < new Date().getMonth() && activeYear === new Date().getFullYear() ? ' <small>passato</small>' : ''}</td>
-                    <td>${m.cells.length || '<small>uguale</small>'}</td><td>${m.people.size ? `<small>${esc([...m.people].slice(0, 6).join(', '))}${m.people.size > 6 ? ` e altri ${m.people.size - 6}` : ''}</small>` : ''}</td>${L.hasRep ? `<td>${m.rep.length || '<small>uguale</small>'}</td>` : ''}</tr>`; }).join('')}
-                </tbody></table></div>` : '<p class="cc-note">Nel file non ci sono giorni del ' + activeYear + '.</p>'}
-                ${list.filter(m => importSel[m.mi] && (m.cells.length || m.rep.length)).map(m => `<details class="imp-det"><summary>Dettaglio di ${mName(m.mi).toLowerCase()} (${m.cells.length + m.rep.length})</summary><ul>
-                    ${m.cells.slice().sort((a, b) => a.dn - b.dn || a.name.localeCompare(b.name)).slice(0, 150).map(c => `<li><span>${fmtD(c.iso)}</span> <b>${esc(c.name)}</b> ${esc(cellTxt(c.prev))} → <b>${esc(cellTxt(c.next))}</b></li>`).join('')}
-                    ${m.cells.length > 150 ? `<li><small>… e altre ${m.cells.length - 150}</small></li>` : ''}
-                    ${m.rep.map(r => `<li><span>${fmtD(r.iso)}</span> reperibile: ${esc(r.prev || '—')} → <b>${esc(r.name)}</b></li>`).join('')}
-                </ul></details>`).join('')}
-                ${warn.length ? `<ul class="cc-list" style="margin-top:12px">${warn.join('')}</ul>` : ''}
-                <div class="cc-inline-form" style="margin-top:14px">
-                    <button class="cc-btn primary" ${tot ? '' : 'disabled'} onclick="importApply()"><span class="msym">move_down</span>Porta nel calendario (${tot})</button>
-                    <button class="cc-btn" onclick="importLast=null;renderCcImport()">Chiudi</button>
-                </div>
-                <p class="cc-note" style="margin-top:10px">Le differenze diventano modifiche in sospeso, evidenziate nel calendario: controlli, correggi se serve e poi <b>Salva</b> (oppure Annulla). Prima del salvataggio non cambia niente per nessuno.</p>
-            </div></div>`;
-        }
-        main.innerHTML = `
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Carica il file</h3></div><div class="cc-panel-body">
-                <p class="cc-note" style="margin-bottom:12px">Finché prepari i turni su Excel, caricalo qui ogni volta che lo aggiorni: l’app lo confronta con i turni che ha e ti mostra mese per mese cosa cambia, prima di salvare.</p>
-                <div class="cc-inline-form">
-                    <button class="cc-btn primary" onclick="importPickFile()"><span class="msym">upload_file</span>Scegli il file Excel…</button>
-                    <button class="cc-btn" onclick="importFromOfficial()"><span class="msym">cloud_download</span>Prendi ${esc(IMPORT_OFFICIAL.label)}</button>
-                </div>
-                <div id="imp-status"></div>
-            </div></div>
-            ${body}
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Per lasciare Excel</h3></div><div class="cc-panel-body">
-                <ol class="imp-steps">
-                    <li>Per qualche settimana prepara i turni come sempre su Excel e importali qui dopo ogni modifica: tutti li vedono nell’app.</li>
-                    <li>Le piccole correzioni (cambi, assenze, reperibilità) falle direttamente in <b>Modifica turni</b>, senza passare dall’Excel.</li>
-                    <li>Il mese nuovo preparalo con <b>Bozza del mese</b>, poi sistemalo in Modifica turni.</li>
-                    <li>Quando il mese dopo lo prepari tutto qui, l’Excel non serve più: per la bacheca c’è la stampa PDF del mese.</li>
-                </ol>
-                <p class="cc-note">Attenzione: importando un mese, le modifiche fatte nell’app su quel mese vengono riportate a com’è il file (le vedi nel dettaglio prima). Per questo, nel mese in cui passi all’app, non importare più quel mese.</p>
-            </div></div>`;
-    }
 
     // ═══ VISTA COMPATTA (solo in Modifica turni) ═══════════════════════════
     // Caselle piccole con il colore e la sigla del turno e la sola scritta REP (niente orari né
@@ -16077,66 +15650,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             clearTimeout(idle); idle = setTimeout(() => V.draw('wide'), 250);
         }, { passive: true });
         const note = document.querySelector('#hc-list-view .hg-note');
-        if(note) note.innerHTML = 'Come il foglio Excel, con tutto l’anno da scorrere in verticale: per ognuno il turno, le ore lavorate e le ore di assenza giustificata (col colore dell’assenza). All’inizio di ogni mese le ore del mese e la differenza dal contratto; la domenica il totale della settimana, il lunedì dopo il saldo dall’inizio dell’anno (verde sopra, rosso sotto). Dopo dicembre il foglio prosegue con i mesi dell’anno dopo già in calendario e il saldo continua. Scegli un operatore dall’elenco per vedere solo lui; tocca un nome per il dettaglio.';
+        if(note) note.innerHTML = 'Tutto l’anno da scorrere in verticale: per ognuno il turno, le ore lavorate e le ore di assenza giustificata (col colore dell’assenza). All’inizio di ogni mese le ore del mese e la differenza dal contratto; la domenica il totale della settimana, il lunedì dopo il saldo dall’inizio dell’anno (verde sopra, rosso sotto). Dopo dicembre il foglio prosegue con i mesi dell’anno dopo già in calendario e il saldo continua. Scegli un operatore dall’elenco per vedere solo lui; tocca un nome per il dettaglio.';
     }
 
-    // ═══ ORIGINE DEI TURNI: DA EXCEL O SOLO DALL'APP ═════════════════════
-    async function ccSwitchSource(target) {
-        if(target === dataSourceMode) return;
-        if(isViewingArchive()) { ccToast('Torna all’anno attivo prima di cambiare.', true); return; }
-        if(pendingChangesCount()) { ccToast('Prima salva o annulla le modifiche in sospeso.', true); return; }
-        if(target === 'excel') {
-            const ok = await ccConfirm('Tornare ai turni dal file Excel?', 'L’app mostrerà il file infermieri.xlsx così com’è. I turni fatti nell’app restano salvati ma non si vedono finché non torni a "Solo dall’app". Le correzioni fatte in modalità Excel ripartono da zero. Prima faccio una copia di sicurezza.', 'Passa a Excel', 'solid-danger');
-            if(!ok) return;
-            try {
-                await takeSnapshot('prima-di-tornare-a-excel');
-                const batch = db.batch();
-                batch.update(cfgRef('settings'), { dataSource: 'excel', manualOverrides: {}, excelSyncedMarks: {} });
-                addLogWrite(batch, [], 'Origine dei turni: file Excel');
-                await batch.commit();
-                try { localStorage.setItem('data_source_' + DATA_NS, 'excel'); } catch(e) {}
-                ccToast('Fatto: ora i turni arrivano dal file Excel. Riapro l’app…'); setTimeout(() => location.reload(), 1200);
-            } catch(e) { console.error(e); ccToast('Cambio non riuscito: ' + (e.code || e.message), true); }
-            return;
-        }
-        const choice = await ccDialog('Passare a "Solo dall’app"?', 'Scegli cosa fare con i turni: copiare nell’app tutto il file Excel (i mesi dell’app vengono sostituiti dal file) oppure tenere i turni già salvati nell’app e poi portare dentro solo le differenze con "Importa da Excel". In entrambi i casi prima faccio una copia di sicurezza.', [
-            { label: 'Annulla', kind: 'ghost', value: null },
-            { label: 'Tieni i turni dell’app', kind: '', value: 'keep' },
-            { label: 'Copia il file Excel nell’app', kind: 'solid-danger', value: 'copy' }
-        ]);
-        if(choice === 'copy') { ccMigrateToFirebase(true); return; }
-        if(choice !== 'keep') return;
-        try {
-            await takeSnapshot('prima-di-passare-a-solo-app');
-            const batch = db.batch();
-            batch.update(cfgRef('settings'), { dataSource: 'firebase' });
-            addLogWrite(batch, [], 'Origine dei turni: solo dall’app (turni dell’app tenuti)');
-            await batch.commit();
-            sessionStorage.setItem('fb_mode_reloaded', '1');
-            ccToast('Fatto: i turni si fanno solo nell’app. Riapro…'); setTimeout(() => location.reload(), 1200);
-        } catch(e) { console.error(e); ccToast('Cambio non riuscito: ' + (e.code || e.message), true); }
-    }
-    function ccSourcePanelHtml() {
-        const xl = dataSourceMode !== 'firebase';
-        setTimeout(async () => {   // data dell'ultimo caricamento del file Excel ufficiale
-            const s = document.getElementById('src-xl-date'); if(!s) return;
-            try { const r = await fetch(IMPORT_OFFICIAL.url + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }); const lm = r.headers.get('last-modified'); s.textContent = lm ? 'ultimo caricamento del file: ' + new Date(lm).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : ''; } catch(e) {}
-        }, 0);
-        return `<div class="src-switch" role="radiogroup" aria-label="Origine dei turni">
-                <button class="src-opt ${xl ? 'on' : ''}" role="radio" aria-checked="${xl}" onclick="ccSwitchSource('excel')"><span class="msym">table_view</span><span><b>Da file Excel</b><small>il coordinatore carica infermieri.xlsx su GitHub</small></span>${xl ? '<em>in uso</em>' : ''}</button>
-                <button class="src-opt ${xl ? '' : 'on'}" role="radio" aria-checked="${!xl}" onclick="ccSwitchSource('firebase')"><span class="msym">cloud_done</span><span><b>Solo dall’app</b><small>i turni si fanno in Modifica turni</small></span>${xl ? '' : '<em>in uso</em>'}</button>
-            </div>
-            <div class="src-info"><span class="msym">info</span><div>
-                ${xl ? `<b>Ora: i turni arrivano dal file Excel</b> <small id="src-xl-date"></small>
-                    <ul><li>L’app mostra il file così com’è: per aggiornare i turni basta caricare il nuovo infermieri.xlsx.</li>
-                    <li>Le correzioni fatte in Modifica turni restano sopra il file.</li>
-                    <li><b>Se passi a "Solo dall’app"</b>: scegli se copiare tutto il file nell’app (i mesi vengono sostituiti) o tenere i turni già nell’app e importare solo le differenze. Da lì caricare il file non cambia più niente: i turni si fanno solo qui.</li></ul>`
-                : `<b>Ora: i turni si fanno solo nell’app</b> <small id="src-xl-date"></small>
-                    <ul><li>Il file Excel non viene letto: se ne carichi uno nuovo, portalo dentro con "Importa da Excel".</li>
-                    <li>Tutto ciò che si salva in Modifica turni è subito visibile a tutti (un documento per mese su Firebase).</li>
-                    <li><b>Se torni a "Da file Excel"</b>: l’app mostra di nuovo il file così com’è; i turni fatti nell’app restano salvati ma non si vedono finché non torni qui; le correzioni ripartono da zero. Prima del cambio faccio sempre una copia di sicurezza.</li></ul>`}
-            </div></div>`;
-    }
 
     // ═══ FINESTRA "I TUOI TURNI SONO CAMBIATI" ═══════════════════════════
     // Riepilogo (modificati / nuovi / tolti), effetto su ore e notti, e ogni giorno con il turno
@@ -17399,10 +16915,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     // SICUREZZA DEI DATI — salvataggi per singola casella, conferma, bozza, storico,
     // istantanee, backup, anni e passaggio definitivo a Firebase
     // ═══════════════════════════════════════════════════════════════════════
-    // Origine dei turni: 'excel' = infermieri.xlsx + modifiche (manualOverrides nel documento
-    // impostazioni); 'firebase' = i turni vivono solo su Firestore, un documento per mese
-    // ("turni_AAAA-MM", mappa cells) e l'Excel non viene più letto.
-    let dataSourceMode = 'excel', activeYear = 2026, archivedYears = [];
+    // I turni vivono solo su Firebase: un documento per mese ("turni_AAAA-MM", mappa cells).
+    const dataSourceMode = 'firebase';
+    let activeYear = 2026, archivedYears = [];
     let bootMode = null, appBooted = false;
     let configReadyResolve = null, configReadyDone = false;
     const configReady = new Promise(r => { configReadyResolve = r; });
@@ -17575,8 +17090,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         updateCoordToolbarState(); ccUpdateNavCounts(); ccRefreshIfOpen(); renderTableHead();
         if(res === 'queued') ccToast(navigator.onLine === false ? 'Senza rete: salvato sul dispositivo, verrà inviato appena torna la connessione.' : 'Connessione lenta: il salvataggio è partito e arriverà a breve (te lo confermo appena arriva).');
         else {
-            const n = 0;   // il promemoria "riporta su Excel" non serve più
-            ccToast(n ? `Salvato. Ricorda di riportare ${n} ${n===1?'modifica':'modifiche'} su Excel.` : 'Salvato: le modifiche sono visibili a tutti.');
+            ccToast('Salvato: le modifiche sono visibili a tutti.');
         }
         logInvalidateToday(); maybeDailySnapshot(); publishSaldiSoon();
         return true;
@@ -17584,7 +17098,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function markLastSave() { try { localStorage.setItem('coord_last_save_' + DATA_NS, new Date().toISOString()); } catch(e) {} }
 
     // ── Bozza sul dispositivo: le modifiche non ancora salvate sopravvivono a chiusure e ricariche ──
-    function draftKey() { return 'coord_draft_v1_' + DATA_NS + (dataSourceMode === 'firebase' ? activeYear : 'excel'); }
+    function draftKey() { return 'coord_draft_v1_' + DATA_NS + activeYear; }
     let draftTimer = null;
     function draftSaveSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(draftSaveNow, 600); }
     function draftSaveNow() {
@@ -17626,7 +17140,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const content = {
             app:'turni-infermieri', version:1, ns: DATA_NS, createdAt: new Date().toISOString(), createdBy: whoAmI(),
             mode: dataSourceMode, activeYear,
-            settings: { operatorConfig, nameOverrides, coordinatorName: coordinatorName || null, excelSyncedMarks },
+            settings: { operatorConfig, nameOverrides, coordinatorName: coordinatorName || null },
             reperibilita: { turni: repTurniSaved, cessioni: repRawCessioni }
         };
         const saved = JSON.parse(JSON.stringify(coordEditBaseline || {}));   // solo ciò che è confermato dal server
@@ -17738,7 +17252,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!content || content.app !== 'turni-infermieri') { ccToast('File non valido: non è un backup dei turni infermieri.', true); return; }
         if(isViewingArchive()) { ccToast('Torna all’anno attivo prima di ripristinare.', true); return; }
         if(content.mode !== dataSourceMode || (content.mode === 'firebase' && +content.activeYear !== activeYear)) {
-            ccToast(`Questa copia è di un’altra situazione (${content.mode === 'firebase' ? 'Firebase ' + content.activeYear : 'Excel'}): non la ripristino per non mescolare i dati.`, true); return;
+            ccToast(`Questa copia è ${content.mode === 'firebase' ? 'del ' + content.activeYear : 'di quando i turni non si facevano ancora nell’app'}: non la ripristino per non mescolare i dati.`, true); return;
         }
         const when = new Date(content.createdAt).toLocaleString('it-IT');
         const ok = await ccConfirm('Ripristinare questa copia?', `Turni e reperibilità tornano com’erano il ${when}. Tutto ciò che è stato salvato dopo verrà sostituito (prima faccio comunque una copia di adesso, recuperabile).`, 'Ripristina', 'solid-danger');
@@ -17747,12 +17261,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             ccToast('Copia di sicurezza di adesso…');
             await takeSnapshot('prima-del-ripristino');
             const batch = db.batch(), now = new Date().toISOString();
-            if(content.mode === 'firebase') {
-                for(let m = 0; m < 12; m++) { const id = String(m + 1).padStart(2, '0'); batch.set(cfgRef(monthDocName(activeYear, m)), { cells: (content.turni || {})[id] || {}, updatedAt: now, restoredFrom: content.createdAt }); }
-                Object.keys(content.turniNext || {}).forEach(ym => { const [y, mm] = ym.split('-').map(Number); batch.set(cfgRef(monthDocName(y, mm - 1)), { cells: content.turniNext[ym], updatedAt: now, restoredFrom: content.createdAt }); });
-            } else {
-                batch.update(cfgRef('settings'), { manualOverrides: (content.settings || {}).manualOverrides || {}, excelSyncedMarks: (content.settings || {}).excelSyncedMarks || {} });
-            }
+            for(let m = 0; m < 12; m++) { const id = String(m + 1).padStart(2, '0'); batch.set(cfgRef(monthDocName(activeYear, m)), { cells: (content.turni || {})[id] || {}, updatedAt: now, restoredFrom: content.createdAt }); }
+            Object.keys(content.turniNext || {}).forEach(ym => { const [y, mm] = ym.split('-').map(Number); batch.set(cfgRef(monthDocName(y, mm - 1)), { cells: content.turniNext[ym], updatedAt: now, restoredFrom: content.createdAt }); });
             if(content.settings && content.settings.operatorConfig) batch.update(cfgRef('settings'), { operatorConfig: content.settings.operatorConfig, nameOverrides: content.settings.nameOverrides || {} });
             if(content.reperibilita) batch.set(repDocRef(), { turni: content.reperibilita.turni || {}, cessioni: content.reperibilita.cessioni || {}, updatedAt: now });
             addLogWrite(batch, [], 'Ripristino della copia del ' + when + (label ? ' (' + label + ')' : ''));
@@ -17876,7 +17386,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const el = document.getElementById('sep-hist'); if(!el || el.dataset.key !== key) return;
         const rows = [];
         list.forEach(e => (e.items || []).forEach(it => { if(it.k === 'cell' && it.key === key) rows.push({ e, it }); }));
-        const val = v => v ? (describeOverrideValue(v) || '—') : 'come da Excel';
+        const val = v => v ? (describeOverrideValue(v) || '—') : 'com’era';
         el.innerHTML = rows.length ? rows.slice(0, 12).map(({ e, it }) => `<div class="sep-hist-row"><b>${esc(new Date(e.t).toLocaleString('it-IT', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}</b> · ${esc(String(e.who || '').split(' \u00b7 ')[0])}<br><span>${esc(val(it.prev))} → ${esc(val(it.next))}</span></div>`).join('')
             : `<small class="sep-hist-none">Nessun cambio salvato negli ultimi 30 giorni.</small>`;
     }
@@ -17980,55 +17490,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         appBooted = true;
         setTimeout(autoNewYearCheck, 3000);   // capodanno: se l'anno è finito si passa al nuovo
         await hideLoader(splashMinTime);
-    }
-    // Passaggio definitivo: i turni del calendario (Excel + modifiche) vengono copiati su Firebase,
-    // un documento per mese; le reperibilità "/R" dell'Excel diventano reperibilità dell'app.
-    async function ccMigrateToFirebase(skipConfirm) {
-        if(dataSourceMode === 'firebase') return;
-        if(netBlockWrite()) return;
-        if(pendingChangesCount()) { ccToast('Prima salva o scarta le modifiche in sospeso.', true); return; }
-        if(!excelParsedData.length || !finalData.length) { ccToast('Turni non ancora caricati: riprova tra poco.', true); return; }
-        const year = SHIFT_YEAR;
-        const ok = skipConfirm || await ccConfirm(`Passare definitivamente a Firebase?`,
-            `I turni del ${year} visibili ora a calendario vengono copiati su Firebase, mese per mese. Da quel momento l’app non legge più infermieri.xlsx: ogni turno si assegna solo da qui. Prima faccio una copia di sicurezza. Fallo solo quando l’Excel caricato è quello giusto.`,
-            'Copia e passa a Firebase', 'solid-danger');
-        if(!ok) return;
-        try {
-            ccToast('Copia di sicurezza…');
-            await takeSnapshot('prima-del-passaggio-a-firebase');
-            const header = finalData[0], months = {}, nextMonths = {};
-            let n = 0, nNext = 0;
-            for(let r = 1; r < finalData.length; r++) {
-                const ry = shiftRowYear(r);
-                if(ry !== year && ry !== year + 1) continue;
-                const mName = finalData[r][0].v, dNum = parseInt(finalData[r][1].v), mi = MONTH_MAP[mName];
-                if(mi === undefined || isNaN(dNum)) continue;
-                for(let i = 3; i < header.length; i++) {
-                    const c = finalData[r][i] || {};
-                    let v = (c.v || '').toString().trim(); if(isRepStr(v)) v = v.slice(0, v.indexOf('/')).trim();
-                    const sv = (c.subV || '').toString().trim();
-                    const hasMin = c.customMinutes !== undefined && c.customMinutes !== null && c.customMinutes !== '';
-                    if(!v && !sv && !hasMin) continue;
-                    const val = { v, subV: sv }; if(hasMin) val.customMinutes = c.customMinutes;
-                    // i mesi dell'anno dopo (es. gennaio in fondo all'Excel) vanno già nel documento di quell'anno
-                    if(ry === year) { (months[mi] = months[mi] || {})[overrideKey(header[i], mName, dNum)] = val; n++; }
-                    else { (nextMonths[mi] = nextMonths[mi] || {})[overrideKey(header[i], mName, dNum)] = val; nNext++; }
-                }
-            }
-            const excelTit = repExcelMap(), repTurni = {};
-            Object.keys(excelTit).forEach(d => { if((d.startsWith(year + '-') || d.startsWith((year + 1) + '-')) && !repHas(repTurniSaved, d)) repTurni[d] = excelTit[d]; });
-            const baseNames = (excelParsedData[0] || []).slice(3);
-            const batch = db.batch(), now = new Date().toISOString();
-            for(let m = 0; m < 12; m++) batch.set(cfgRef(monthDocName(year, m)), { cells: months[m] || {}, updatedAt: now, source: 'excel' });
-            Object.keys(nextMonths).forEach(m => batch.set(cfgRef(monthDocName(year + 1, +m)), { cells: nextMonths[m], updatedAt: now, source: 'excel' }));
-            if(Object.keys(repTurni).length) batch.set(repDocRef(), { turni: repTurni, updatedAt: now }, { merge:true });
-            batch.update(cfgRef('settings'), { dataSource: 'firebase', activeYear: year, archivedYears: [], operatorConfig: Object.assign({}, operatorConfig, { baseNames }), migratedAt: now });
-            addLogWrite(batch, [], `Passaggio a Firebase: ${n} turni del ${year}${nNext ? ` e ${nNext} del ${year + 1}` : ''} copiati dal file Excel`);
-            await batch.commit();
-            sessionStorage.setItem('fb_mode_reloaded', '1');
-            ccToast(`Fatto: ${n} turni copiati. Riapro l’app…`);
-            setTimeout(() => location.reload(), 1200);
-        } catch(e) { console.error('Migrazione non riuscita:', e); ccToast('Passaggio non riuscito: ' + (e.code || e.message) + '. Nulla è stato cambiato.', true); }
     }
     // Anno nuovo: l'anno attivo viene chiuso (sola lettura, con la sua squadra e le ore di contratto)
     // e si apre il successivo, vuoto, con la stessa squadra. Succede da solo a capodanno (il primo
@@ -18225,7 +17686,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             else { ccb.style.display = 'none'; ccb.innerHTML = ''; }
         }
         document.querySelectorAll('#cc-nav button[data-sec="modifica"], #cc-nav button[data-sec="operatori"]').forEach(b => b.style.display = isViewingArchive() ? 'none' : '');
-        const rb = document.querySelector('#cc-nav button[data-sec="riportare"]'); if(rb) rb.style.display = dataSourceMode === 'firebase' ? 'none' : '';
     }
     async function openYearPicker() {
         const m = document.getElementById('menu-dropdown'); if(m && m.style.display === 'flex') toggleMenu();
@@ -18264,9 +17724,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             </div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Copie automatiche</h3><span class="cc-hint">una al giorno (ultime 14) e una a settimana (ultime 12)</span></div><div class="cc-panel-body" id="dat-snaps"><p class="cc-note">Carico…</p></div></div>
             <div class="cc-panel"><div class="cc-panel-head"><h3>Storico dei cambi</h3></div><div class="cc-panel-body"><p class="cc-note" style="margin-bottom:12px">Chi ha cambiato cosa e quando, fino a 3 mesi indietro, con la ricerca per infermiere e il pulsante Annulla.</p><button class="cc-btn" onclick="ccGo('storico')"><span class="msym">history</span>Apri lo storico dei cambi</button></div></div>
-            <div class="cc-panel"><div class="cc-panel-head"><h3>Origine dei turni e anni</h3></div><div class="cc-panel-body">
-                ${ccSourcePanelHtml()}
-                ${dataSourceMode === 'firebase' ? `<div style="margin-top:14px"><div class="cc-inline-form">
+            <div class="cc-panel"><div class="cc-panel-head"><h3>Anni</h3></div><div class="cc-panel-body">
+                ${dataSourceMode === 'firebase' ? `<div><div class="cc-inline-form">
 
                         ${archivedYears.length ? `<button class="cc-btn" onclick="openYearPicker()"><span class="msym">history</span>Consulta un anno passato</button>` : ''}
 
@@ -18297,7 +17756,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     let coordSwapMode = false, coordSwapFirst = null;
     let twExpanded = false, twPos = null, twHover = null;
     let ccDialogResolver = null, ccToastTimer = null;
-    let ccSyncCache = [];                        // ultima lista mostrata in "Da riportare"
 
     const ABS_SHORT = { v:'FER', r:'REC', f:'CO', m:'MAL', p:'PER', c:'STU', pn:'PN', ng:'NG', nl:'NL', z:'SC', gr:'GR', pl:'PL', ps:'PS' };
     Object.assign(ABS_SHORT, { k:'DS', s:'SPO', l:'LUT', a:'MAT' });
@@ -18466,8 +17924,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         setTimeout(() => document.getElementById('cc-pw').focus(), 60);
     }
     function showConsoleApp(section) {
-        // "Importa da Excel" serve solo quando i turni vivono su Firebase: col file Excel la voce resta nascosta
-        try { const ib = document.querySelector('#cc-app [data-sec="importa"]'); if(ib) ib.style.display = dataSourceMode === 'firebase' ? '' : 'none'; } catch(e) {}
         document.getElementById('cc-login').classList.remove('show');
         document.getElementById('cc-app').classList.add('show');
         ccGo(section || 'panoramica');
@@ -18497,7 +17953,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         panoramica:   { title:'Panoramica', sub:'Chi è in turno, ore da tenere d\u2019occhio e cose da fare.' },
         modifica:     { title:'Modifica turni', sub:'Le modifiche le vedi solo tu finché non premi Salva.' },
         bozza:        { title:'Bozza del mese', sub:'Prepara in automatico i turni di un mese seguendo la rotazione, da rivedere prima di salvare.' },
-        importa:      { title:'Importa da Excel', sub:'Porta nell’app i turni aggiornati dal file Excel, controllando prima cosa cambia.' },
         operatori:    { title:'Operatori', sub:'Chi c’è nel calendario. Tocca un nome per ore, spettanze, ordine e nome.' },
         ore:          { title:'Conteggio ore', sub:'Ore lavorate rispetto al contratto (6 giorni, 36 h), per settimana, mese e anno.' },
         automatiche:  { title:'Richieste', sub:'Le richieste dei colleghi: quelle da inserire a mano e quelle già passate, che puoi annullare.' },
@@ -18506,14 +17961,13 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         coppie:       { title:'Chi lavora con chi', sub:'Quanti turni ognuno ha fatto insieme a ogni collega, per distribuire le coppie in modo equo.' },
         reperibilita: { title:'Reperibilità', sub:'Le ore di ognuno, giorno per giorno, per l’ufficio personale.' },
         ferie:        { title:'Regole ferie e permessi', sub:'Quante persone in ferie insieme, assenze incompatibili e periodi bloccati: gli operatori vedono i periodi consigliati.' },
-        riportare:    { title:'Da riportare su Excel', sub:'Modifiche fatte nell\u2019app che vanno inserite anche nel file infermieri.xlsx.' },
         storico:      { title:'Storico dei cambi', sub:'Chi ha cambiato cosa e quando: turni, reperibilità e impostazioni, con la possibilità di annullare.' },
         dati:         { title:'Dati e backup', sub:'Protezione dei turni: backup, copie automatiche, anni e origine dei dati.' },
         impostazioni: { title:'Impostazioni', sub:'Coordinatore designato, consigli sulle ore, ruota e sessione.' }
     };
     // 24/12/2026 (Mat): area coordinatore più snella. Nel menu del coordinatore restano otto voci;
     // le sezioni qui sotto servono solo a chi gestisce l'app e si aprono con l'Area admin.
-    const CC_ADMIN_SECS = ['bozza', 'ferie', 'coppie', 'importa', 'dati', 'impostazioni'];
+    const CC_ADMIN_SECS = ['bozza', 'ferie', 'coppie', 'dati', 'impostazioni'];
     const CC_SAME_NAV = { messaggi: 'note', offerte: 'reperibilita' };   // due schede sotto la stessa voce del menu
     const CC_TABS = { note: [['note', 'Note'], ['messaggi', 'Messaggi all’apertura']], reperibilita: [['offerte', 'Cedute'], ['reperibilita', 'Ore del mese']] };
     function ccTabsHtml(section) {
@@ -18527,7 +17981,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!CC_SECTIONS[section]) section = 'panoramica';
         if(CC_ADMIN_SECS.includes(section) && !adm2Ok()) { adm2After = section; section = 'panoramica'; setTimeout(() => adm2Open('altro'), 60); }   // serve l'Area admin
         if(section !== 'messaggi') cmDraft = null;
-        if(section === 'riportare' && dataSourceMode === 'firebase') section = 'panoramica';
         if(['modifica','operatori'].includes(section) && isViewingArchive()) section = 'panoramica';
         if(section !== 'ferie') frDraft = null;
         ccSection = section;
@@ -18542,8 +17995,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     function ccRenderSection() {
         const main = document.getElementById('cc-main'); if(!main) return;
-        if(!finalData.length) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Sto caricando il file dei turni…</div>`; return; }
-        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, importa:renderCcImport, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, automatiche:renderCcAuto, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, riportare:renderCcSync, storico:renderCcHistory, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
+        if(!finalData.length) { main.innerHTML = `<div class="cc-empty"><span class="msym">hourglass_top</span>Sto caricando i turni…</div>`; return; }
+        ({ panoramica:renderCcOverview, modifica:renderCcEdit, bozza:renderCcDraft, operatori:renderCcOperators, ore:renderCcHours, reperibilita:renderCcReperibilita, automatiche:renderCcAuto, coppie:renderCcPairs, note:renderCcNotes, messaggi:renderCcMessages, ferie:renderCcFerie, storico:renderCcHistory, dati:renderCcData, impostazioni:renderCcSettings })[ccSection]();
         ccUpdateNavCounts();
     }
     function ccRefreshIfOpen() {
@@ -18615,7 +18068,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
 
     // ── Modalità offline: senza rete l'app mostra l'ultimo calendario scaricato, in sola lettura ──
-    // La pagina, le librerie e l'Excel li tiene il service worker (sw.js); turni e impostazioni
+    // La pagina, e le librerie le tiene il service worker (sw.js); turni e impostazioni
     // li tiene Firestore sul dispositivo. Quando torna la rete Firestore si riallinea da solo.
     // Senza rete i salvataggi dei turni non partono (niente scritture in coda): restano "da salvare".
     const NET_SYNC_KEY = 'net_last_sync_' + DATA_NS;
@@ -18771,11 +18224,10 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         else hoursList = `<ul class="cc-list">${debt.map(balRow).join('')}${cred.map(balRow).join('')}</ul>`;
 
         // cose da fare
-        const pending = pendingChangesCount(), toSync = 0;
+        const pending = pendingChangesCount();
         const hiddenOps = drivers.filter(d => d.hidden && !d.test);
         const todo = [];
         if(pending) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">edit_note</span><span class="cc-grow">${pending} ${pending===1?'modifica non salvata':'modifiche non salvate'}<small>Visibili solo su questo dispositivo finché non salvi.</small></span><button class="cc-btn sm primary" onclick="coordConfirmChanges()">Salva</button></li>`);
-        if(toSync && dataSourceMode !== 'firebase') todo.push(`<li><span class="msym" style="color:var(--cc-accent)">task_alt</span><span class="cc-grow">${toSync} ${toSync===1?'modifica da riportare':'modifiche da riportare'} su Excel</span><button class="cc-link" onclick="ccGo('riportare')">Apri elenco</button></li>`);
         const chkN = isViewingArchive() ? 0 : chkOpenCount(), reqN = auTodo().length;
         if(chkN) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">fact_check</span><span class="cc-grow">${chkN} ${chkN===1?'casella da controllare':'caselle da controllare'}<small>Qualcosa nei turni o nei conteggi non torna.</small></span><button class="cc-btn sm" onclick="chkOpen()">Guarda</button></li>`);
         if(reqN) todo.push(`<li><span class="msym" style="color:var(--cc-warn)">task_alt</span><span class="cc-grow">${reqN} ${reqN===1?'richiesta da inserire':'richieste da inserire'}</span><button class="cc-btn sm" onclick="auTab='attesa';ccGo('automatiche')">Apri</button></li>`);
@@ -18862,7 +18314,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const overAll = drivers.filter(d => !d.hidden).map(d => ({ d, ov: absOverList(d) })).filter(x => x.ov.length);
         const overHtml = overAll.length ? `<div class="cc-check warn" style="margin-bottom:12px"><span class="msym">warning</span><div><b>Già oltre le spettanze del ${SHIFT_YEAR}:</b> ${overAll.map(x => `${esc(x.d.name)} (${esc(x.ov.join(', '))})`).join(' · ')}. Da sistemare in calendario: finché sono oltre non si possono aggiungere altri giorni dello stesso tipo.</div></div>` : '';
         const removedHtml = removed.length ? `
-            <div class="cc-panel" style="margin-top:18px"><div class="cc-panel-head"><h3>Rimossi dal calendario</h3><span class="cc-hint">Restano nel file Excel: puoi ripristinarli quando vuoi.</span></div>
+            <div class="cc-panel" style="margin-top:18px"><div class="cc-panel-head"><h3>Rimossi dal calendario</h3><span class="cc-hint">Puoi ripristinarli quando vuoi.</span></div>
                 <ul class="cc-list">${removed.map(o => `<li><span class="cc-grow">${esc(nameOverrides[o] || o)}</span><button class="cc-btn sm" onclick="ccOpRestore('${encodeURIComponent(o)}')"><span class="msym">undo</span>Ripristina</button></li>`).join('')}</ul></div>` : '';
         main.innerHTML = `
             ${overHtml}
@@ -18964,7 +18416,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function ccOpRename(i) {
         const orig = ccOpRows[i]; const box = document.getElementById('cc-op-name-' + i); if(!orig || !box) return;
         const cur = nameOverrides[orig] || orig;
-        box.innerHTML = `<input class="cc-input" maxlength="40" value="${esc(cur)}" aria-label="Nuovo nome"><small>Invio per salvare, Esc per annullare. Vuoto = nome del file Excel.</small>`;
+        box.innerHTML = `<input class="cc-input" maxlength="40" value="${esc(cur)}" aria-label="Nuovo nome"><small>Invio per salvare, Esc per annullare. Vuoto = nome originale.</small>`;
         const inp = box.querySelector('input'); inp.focus(); inp.select();
         let done = false;
         const finish = save => {
@@ -18991,7 +18443,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             operatorConfig.order = operatorConfig.order.filter(o => o !== orig);
             rebuildDataFromExcel();
         } else {
-            const ok = await ccConfirm(`Rimuovere ${name} dal calendario?`, 'La colonna non sarà più mostrata a nessuno. Il file Excel non viene toccato e potrai ripristinarlo dalla lista in fondo a questa pagina.', 'Rimuovi', 'solid-danger');
+            const ok = await ccConfirm(`Rimuovere ${name} dal calendario?`, 'La colonna non sarà più mostrata a nessuno. I suoi turni restano salvati e potrai ripristinarlo dalla lista in fondo a questa pagina.', 'Rimuovi', 'solid-danger');
             if(!ok) return;
             operatorConfig.removed[orig] = true;
         }
@@ -19209,100 +18661,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 <span>Le ore settimanali di ciascuno si cambiano in Operatori.</span>
             </div>`;
         if(ccHoursQuery) ccHoursSearch(ccHoursQuery);
-        document.getElementById('cc-top-actions').innerHTML = `<button class="cc-btn" onclick="ccExportHours()"><span class="msym">download</span>Esporta Excel</button>`;
-    }
-    async function ccExportHours() {
-        if(typeof ExcelJS === 'undefined') { ccToast('Esportazione non disponibile: libreria Excel non caricata.', true); return; }
-        const M = computeHoursMatrix();
-        await loadLib('excel');
-        const wb = new ExcelJS.Workbook();
-        const ws = wb.addWorksheet(ccHoursPeriod === 'settimana' ? 'Settimana' : ccHoursPeriod === 'mese' ? 'Mese' : 'Anno');
-        ws.addRow([`Conteggio ore \u2014 ${M.label}`]); ws.getRow(1).font = { bold:true, size:13 };
-        ws.addRow(['Ore in formato decimale (es. 7,5 = 7 ore e 30 minuti)']); ws.getRow(2).font = { italic:true, color:{ argb:'FF5C6776' } };
-        ws.addRow([]);
-        const head = ['Operatore', 'Ore/sett.'].concat(M.units.map(u => `${u.label} ${u.sub}`)).concat(['Lavorate', 'Contratto', 'Differenza', 'Saldo ad oggi', 'Giorni di assenza']);
-        const hr = ws.addRow(head); hr.font = { bold:true }; hr.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFE7EAEE' } };
-        const h2 = m => Math.round(m / 60 * 100) / 100;
-        M.rows.forEach(r => {
-            const vals = [r.d.name, r.ch];
-            r.cells.forEach(c => { if(ccHoursPeriod === 'settimana') vals.push(c.empty ? '' : (c.min ? h2(c.min) : (c.meta && c.meta.short) || '')); else vals.push(c.empty ? '' : h2(c.min)); });
-            vals.push(h2(r.total), h2(r.target), h2(r.diff), h2(r.balance), r.absDays);
-            ws.addRow(vals);
-        });
-        ws.columns.forEach((col, i) => { col.width = i === 0 ? 24 : 12; if(i > 0) col.numFmt = '0.00'; });
-        ws.views = [{ state:'frozen', xSplit:1, ySplit:4 }];
-        const buf = await wb.xlsx.writeBuffer();
-        const blob = new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-        const a = document.createElement('a');
-        const tag = ccHoursPeriod === 'settimana' ? ymd(getWeekRange(ccHoursAnchor).start) : ccHoursPeriod === 'mese' ? MONTH_NAMES_IT[ccHoursMonth] : SHIFT_YEAR;
-        a.href = URL.createObjectURL(blob); a.download = `conteggio-ore-${ccHoursPeriod}-${tag}.xlsx`;
-        document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-        ccToast('File Excel scaricato');
     }
 
-    // ═══ DA RIPORTARE SU EXCEL ════════════════════════════════════════════
-    function computePendingExcelSyncList() {
-        let list = [];
-        if(!rawFinalData.length) return list;
-        Object.keys(manualOverrides).forEach(key => {
-            const idx2 = key.indexOf('__'); if(idx2 === -1) return;
-            const orig = key.substring(0, idx2); const dateStr = key.substring(idx2 + 2);
-            const d = drivers.find(dr => (dr.originalName || dr.name) === orig);
-            if(!d) return; // operatore rimosso o eliminato
-            const overrideVal = manualOverrides[key];
-            const rawDisplay = describeRawExcelValue(orig, dateStr);
-            const newDisplay = describeOverrideValue(overrideVal);
-            if(rawDisplay === newDisplay) return;
-            if(excelSyncedMarks[key] === JSON.stringify(overrideVal)) return;
-            const ds = dateStr.split('@')[0]; const k = ds.lastIndexOf('-'); const mName = ds.substring(0, k); const dNum = parseInt(ds.substring(k + 1));
-            list.push({ key, driverName: d.name, virtual: d.virtual, dateLabel: dateStr, monthIdx: MONTH_MAP[mName] ?? 99, day: dNum, oldDisplay: rawDisplay, newDisplay });
-        });
-        list.sort((a,b) => (a.monthIdx - b.monthIdx) || (a.day - b.day) || a.driverName.localeCompare(b.driverName));
-        return list;
-    }
-    function renderCoordSyncList() { ccUpdateNavCounts(); if(ccSection === 'riportare') ccRefreshIfOpen(); }
-    function renderCcSync() {
-        const main = document.getElementById('cc-main');
-        const list = computePendingExcelSyncList();
-        if(!list.length) {
-            main.innerHTML = `<div class="cc-panel"><div class="cc-empty"><span class="msym">task_alt</span>Il file Excel è allineato: nessuna modifica da riportare.</div></div>`;
-            return;
-        }
-        const pretty = it => { if(it.monthIdx > 11) return it.dateLabel; const dt = new Date(SHIFT_YEAR, it.monthIdx, it.day); return dt.toLocaleDateString('it-IT', { weekday:'short', day:'numeric', month:'long' }); };
-        main.innerHTML = `
-            <div class="cc-table-wrap"><table class="cc-table">
-                <thead><tr><th>Giorno</th><th>Operatore</th><th>Nel file Excel</th><th>Nell\u2019app</th><th class="r">Riportato</th></tr></thead>
-                <tbody>${list.map((it, i) => `<tr>
-                    <td>${esc(pretty(it))}</td>
-                    <td class="cc-opname">${esc(it.driverName)}</td>
-                    <td style="color:var(--cc-muted)">${it.virtual ? 'operatore non presente nel file' : esc(it.oldDisplay || '\u2014')}</td>
-                    <td><b style="font-weight:500">${esc(it.newDisplay || '\u2014')}</b></td>
-                    <td class="r"><button class="cc-btn sm" onclick="confirmSyncItemDone(${i})"><span class="msym">check</span>Fatto</button></td>
-                </tr>`).join('')}</tbody>
-            </table></div>
-            <p class="cc-note" style="margin-top:10px">Premi Fatto dopo aver inserito la modifica nel file infermieri.xlsx. Se il turno cambia di nuovo, la voce ricompare.</p>`;
-        ccSyncCache = list;
-        document.getElementById('cc-top-actions').innerHTML = `<button class="cc-btn" onclick="confirmAllSyncDone()"><span class="msym">done_all</span>Segna tutto come riportato</button>`;
-    }
-    function confirmSyncItemDone(i) {
-        const it = ccSyncCache[i]; if(!it) return;
-        vibrate();
-        excelSyncedMarks[it.key] = JSON.stringify(manualOverrides[it.key] || null);
-        persistSyncMarks([it.key]); renderCcSync(); ccUpdateNavCounts();
-    }
-    async function confirmAllSyncDone() {
-        const list = computePendingExcelSyncList(); if(!list.length) return;
-        const ok = await ccConfirm(`Segnare ${list.length} modifiche come riportate?`, 'Fallo solo se le hai già inserite tutte nel file Excel.', 'Segna tutte');
-        if(!ok) return;
-        list.forEach(it => { excelSyncedMarks[it.key] = JSON.stringify(manualOverrides[it.key] || null); });
-        persistSyncMarks(list.map(it => it.key)); renderCcSync(); ccUpdateNavCounts(); ccToast('Elenco svuotato');
-    }
-    // "Riportato su Excel": si scrivono solo le voci toccate, senza riscrivere tutto l'elenco
-    function persistSyncMarks(keys) {
-        if(!fbReady || !keys.length) return Promise.resolve();
-        const marks = {}; keys.forEach(k => { marks[k] = excelSyncedMarks[k]; });
-        return cfgRef('settings').set({ excelSyncedMarks: marks }, { merge:true }).catch(e => { console.error('Errore salvataggio segni Excel:', e); ccToast('Salvataggio non riuscito: controlla la connessione.', true); });
-    }
 
     // ═══ IMPOSTAZIONI ═════════════════════════════════════════════════════
     function renderCcSettings() {
@@ -19390,7 +18750,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         let n = 0; keys.forEach(k => { if(JSON.stringify(manualOverrides[k] || null) !== JSON.stringify((coordEditBaseline || {})[k] || null)) n++; });
         return n + repPendingCount();
     }
-    // Aggiorna solo le celle toccate: ricalcola il valore dal dato Excel + modifica
+    // Aggiorna solo le celle toccate: ricalcola il valore dal dato di partenza + modifica
     // e ridisegna le righe interessate, invece di ricostruire tutto il calendario.
     function applyOverrideAt(row, col, key) {
         if(!finalData[row] || !rawFinalData[row]) return false;
@@ -20113,22 +19473,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(ov.perm && PERM_HOURLY[ov.perm.k] && Number(ov.perm.h) > 0) return `${ov.subV && SPECIAL_SUBCODES[ov.subV] ? SPECIAL_SUBCODES[ov.subV] : (ov.v || '')} ${PERM_HOURLY[ov.perm.k].short} ${permHFmt(ov.perm.h)}`.trim();
         if(ov.subV && SPECIAL_SUBCODES[ov.subV]) return SPECIAL_SUBCODES[ov.subV];
         return ov.v || "vuoto";
-    }
-    function describeRawExcelValue(orig, dateStr) {
-        const at = dateStr.indexOf('@'); const wantYear = at === -1 ? SHIFT_YEAR : parseInt(dateStr.slice(at + 1)); if(at !== -1) dateStr = dateStr.slice(0, at);
-        let idx1 = dateStr.lastIndexOf('-'); let mName = dateStr.substring(0, idx1); let dNum = dateStr.substring(idx1 + 1);
-        let headerRaw = rawFinalData[0]; let idx = headerRaw ? headerRaw.indexOf(orig) : -1;
-        if(idx === -1) return "vuoto (excel)";
-        for(let r=1; r<rawFinalData.length; r++) {
-            let row = rawFinalData[r];
-            if(row[0].v === mName && String(parseInt(row[1].v)) === String(parseInt(dNum)) && shiftRowYear(r) === wantYear) {
-                let c = row[idx] || {};
-                let sub = (c.subV || "").toString().trim().toLowerCase();
-                if(sub && SPECIAL_SUBCODES[sub]) return SPECIAL_SUBCODES[sub];
-                return (c.v || "").toString().trim() || "vuoto (excel)";
-            }
-        }
-        return "vuoto (excel)";
     }
 
     // ═══ RUOTA STRUMENTI ══════════════════════════════════════════════════
@@ -24867,7 +24211,7 @@ function openDerby() {
     }
     function coordListHtml() {
         try { if(typeof CC_SECTIONS !== 'object') return ''; } catch(e) { return ''; }
-        return `<div class="gd-leg" style="grid-template-columns:1fr">${Object.keys(CC_SECTIONS).filter(k => k !== 'riportare' && !CC_ADMIN_SECS.includes(k) && !CC_SAME_NAV[k]).map(k => `<div style="display:block"><b>${E(CC_SECTIONS[k].title)}</b> <small>· ${E(CC_SECTIONS[k].sub)}</small></div>`).join('')}</div>`;
+        return `<div class="gd-leg" style="grid-template-columns:1fr">${Object.keys(CC_SECTIONS).filter(k => !CC_ADMIN_SECS.includes(k) && !CC_SAME_NAV[k]).map(k => `<div style="display:block"><b>${E(CC_SECTIONS[k].title)}</b> <small>· ${E(CC_SECTIONS[k].sub)}</small></div>`).join('')}</div>`;
     }
     function adminListHtml() {
         try { if(typeof ADM_TABS !== 'object') return ''; } catch(e) { return ''; }
@@ -25666,84 +25010,9 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
 })();
 </script>
 <script>
-// ═══ VISTA "COME L'EXCEL" (29/11/2026, richiesta di Mat) ══════════════════════
-// Il calendario disegnato il più possibile come il foglio dei turni infermieri:
-// in alto ferie e permessi che restano, i nomi con un colore per persona, le sigle del file
-// (MAT, POM, NOTT, SM, R, matt, pome, ripo, MAT/R…), il giorno anche a destra e la colonna
-// della reperibilità con il titolare. Si sceglie da ☰ › Calendario › Vista.
-(function() {
-    CAL_VIEWS.push(['excel', 'Come l’Excel', 'grid_on', 'Come il file Excel dei turni: sigle del file, un colore per persona, reperibile a destra.']);
-    const XL_COLS = ['#e11d48', '#0891b2', '#c026d3', '#f59e0b', '#2563eb', '#64748b', '#7c3aed', '#0f172a', '#475569', '#16a34a', '#db2777', '#0d9488'];
-    const XL_WD = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
-    const XL_CODE = { M: ['MAT', 'xm'], P: ['POM', 'xp'], N: ['NOTT', 'xn'], S: ['SM', 'xs'], SM: ['SM', 'xs'], R: ['R', 'xr'],
-        m: ['matt', 'xm'], p: ['pome', 'xp'], r: ['ripo', 'xr'], 'M+N': ['MAT+N', 'xn'] };
-    // assenze (riga sotto il turno nel file): scritte intere e colore pieno come nell'Excel
-    const XL_ABS = { f: ['congedo', '#fde047'], v: ['ferie residue', '#fdba74'], m: ['malattia', '#f9a8d4'], p: ['permesso', '#86efac'],
-        pn: ['permesso notte', '#4ade80'], pl: ['permesso legge', '#5eead4'], r: ['recupero', '#f0abfc'], nl: ['festivo non lavorato', '#a5f3fc'],
-        ng: ['festivo non goduto', '#a5f3fc'], k: ['distacco', '#cbd5e1'], c: ['permesso studio', '#bbf7d0'], x: ['', '#e2e8f0'] };
-    function xlOn() { return !!(prefs && prefs.calView === 'excel') && !coordEditModeActive && !SERVER_MODE && !calOverview; }
-    function xlCell(c) {
-        let v = String((c && c.v) || '').trim(), sub = String((c && c.subV) || '').trim();
-        let rep = /\/R$/i.test(v); if(rep) v = v.replace(/\/R$/i, '').trim();
-        const ab = sub ? (XL_ABS[sub] || XL_ABS[sub.toLowerCase()] || [(typeof SPECIAL_SUBCODES !== 'undefined' && SPECIAL_SUBCODES[sub.toLowerCase()] || sub).toLowerCase(), '#e2e8f0']) : null;
-        if(ab) return { t: (ab[0] || '') + (rep ? '/R' : ''), cls: 'xa', bg: ab[1] };
-        if(!v || v === '-') return { t: '', cls: '' };
-        const k = XL_CODE[v] || XL_CODE[v.toUpperCase()] || [v, ''];
-        return { t: k[0] + (rep ? '/R' : ''), cls: k[1] + (rep ? ' xrep' : '') };
-    }
-    function xlRender() {
-        const box = document.getElementById('xl-body'); if(!box) return;
-        if(!finalData.length) { box.innerHTML = '<div style="padding:20px;text-align:center">Sto caricando i turni…</div>'; return; }
-        const me = prefMe();
-        let act = drivers.filter(d => !d.hidden);
-        if(selectedDrivers && selectedDrivers.size) act = act.filter(d => selectedDrivers.has(d.idx) || (me && d.idx === me.idx));
-        const all = buildDaysIndex(), R = repData(), today = ymd(new Date());
-        const col = (d, i) => XL_COLS[i % XL_COLS.length];
-        const n0 = v => Math.max(0, v | 0);
-        const counts = act.map(d => { try { const a = absCountFor(d, all); return { co: a.max.co - a.allow.co, pn: a.max.pn - a.allow.pn, sp: a.max.sp - a.allow.sp, pl: 14 - ((a.hours && a.hours.pl) || 0) }; } catch(e) { return null; } });
-        let h = `<table class="xl-t"><thead>
-            <tr class="xl-r1"><th class="xl-d xl-lab">FERIE</th>${act.map((d, i) => { const c = counts[i]; return `<th style="--pc:${col(d, i)}"><span class="xl-n">${c ? n0(c.co) : ''}</span><span class="xl-pn">pn ${c ? n0(c.pn) : ''}</span></th>`; }).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep"></th></tr>
-            <tr class="xl-r2"><th class="xl-d xl-lab">PERMES</th>${act.map((d, i) => { const c = counts[i]; return `<th style="--pc:${col(d, i)}"><span class="xl-h">h${c ? n0(c.pl) : ''}</span><span class="xl-gg">gg ${c ? n0(c.sp) : ''}</span></th>`; }).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep"></th></tr>
-            <tr class="xl-r3"><th class="xl-d"></th>${act.map((d, i) => `<th class="xl-name${me && d.idx === me.idx ? ' xl-me' : ''}" style="--pc:${col(d, i)}">${esc(d.name)}</th>`).join('')}<th class="xl-d xl-d2"></th><th class="xl-rep xl-rep-h">REPERIBILITÀ</th></tr>
-            </thead><tbody>`;
-        monthBlocks().forEach(b => {
-            h += `<tr class="xl-month" id="xl-m-${b.start}"><td colspan="${act.length + 3}"><span>${b.name}</span> ${shiftRowYear(b.start)}</td></tr>`;
-            for(let i = b.start; i <= b.end; i++) {
-                const row = finalData[i]; if(!row) continue;
-                const y = shiftRowYear(i), mi = MONTH_MAP[row[0].v], dn = parseInt(row[1].v), dt = new Date(y, mi, dn), wd = dt.getDay(), iso = ymd(dt);
-                const hol = HOLIDAYS[`${mi}-${dn}`], red = wd === 0 || wd === 6 || hol;
-                const nev = typeof noteEvDateAttrs === 'function' ? noteEvDateAttrs(iso) : null;   // 04/12: evento per tutti, lampeggia
-                const dcell = `<td class="xl-d${red ? ' xl-red' : ''}${hol ? ' xl-hol' : ''}${nev ? ' note-ev' : ''}"${nev ? nev.style + ` title="${esc(nev.title)}"` : hol ? ` title="${esc(hol)}"` : ''}><b>${dn}</b> <span>${XL_WD[wd]}</span>${nev ? nev.tag : ''}</td>`;
-                const tit = R.tit[iso] || '';
-                h += `<tr class="${iso === today ? 'xl-today' : ''}${wd === 0 ? ' xl-sun' : ''}" data-iso="${iso}">${dcell}${act.map((d, k) => { const c = xlCell(row[d.idx]);
-                    return `<td class="xl-c ${c.cls}${me && d.idx === me.idx ? ' xl-me' : ''}" style="--pc:${col(d, k)}${c.bg ? ';--ab:' + c.bg : ''}">${esc(c.t)}</td>`; }).join('')}${dcell.replace('class="xl-d', 'class="xl-d xl-d2')}<td class="xl-rep">${tit ? esc(repDisplayName(tit)) : ''}</td></tr>`;
-            }
-        });
-        box.innerHTML = h + '</tbody></table>';
-    }
-    function xlToday() { const sc = document.getElementById('xl-scroll'), r = document.querySelector('#xl-body tr.xl-today'); if(sc && r) { const th = document.querySelector('#xl-body thead'); sc.scrollTop = Math.max(0, r.offsetTop - (th ? th.offsetHeight : 74) - 2 * r.offsetHeight); } }
-    function xlSync() {
-        const v = document.getElementById('xl-view'); if(!v) return;
-        const on = xlOn(), was = v.classList.contains('open');
-        v.classList.toggle('open', on); document.body.classList.toggle('cal-xl', on);
-        if(on) { xlRender(); if(!was) setTimeout(xlToday, 30); }
-    }
-    const v = document.createElement('div'); v.id = 'xl-view'; v.setAttribute('aria-label', 'Calendario come l’Excel');
-    v.innerHTML = '<div class="xl-scroll" id="xl-scroll"><div id="xl-body"></div></div>';
-    document.body.appendChild(v);
-    const oldDd = window.ddSync;
-    window.ddSync = function() { const r = oldDd.apply(this, arguments); try { xlSync(); } catch(e) { console.warn(e); } return r; };
-    const oldToday = window.scrollToToday;
-    window.scrollToToday = function() { if(xlOn()) { xlToday(); return; } return oldToday.apply(this, arguments); };
-    window.xlRender = xlRender;
-    setTimeout(xlSync, 0);
-})();
-
-</script>
-<script>
 // ═══ Da js/20-vista-ancora.js dell'app autisti (03/12/2026) ═══
 // ═══ CAMBIO DI VISTA SENZA SALTI (02/12/2026, richiesta di Mat) ══════════════
-// Prima, cambiando vista (Tabella, Compatta, Giorni, Excel, Anno intero, vista compatta della
+// Prima, cambiando vista (Tabella, Compatta, Giorni, Anno intero, vista compatta della
 // modifica, testo più grande…) il calendario restava allo stesso numero di pixel: con caselle
 // di altezza diversa ci si ritrovava mesi più avanti, oppure si tornava a oggi. Ora prima del
 // cambio si guarda quale giorno è in cima e dopo il ridisegno si torna proprio a quel giorno.
@@ -25751,7 +25020,6 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
     const $ = id => document.getElementById(id);
     function calViewKind() {
         if(calOverview) return 'ov';
-        if(document.body.classList.contains('cal-xl')) return 'xl';
         if(document.body.classList.contains('cal-days')) return 'dd';
         return 'tab';
     }
@@ -25764,8 +25032,6 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
             const k = calViewKind();
             if(k === 'ov') { const sc = $('ov-scroll'), th = document.querySelector('#ov-table thead'); if(!sc) return null;
                 const el = firstBelow(sc.querySelectorAll('tr.ov-row'), sc.getBoundingClientRect().top + (th ? th.offsetHeight : 0)); return el ? +el.id.slice(5) : null; }
-            if(k === 'xl') { const sc = $('xl-scroll'), th = document.querySelector('#xl-body thead'); if(!sc) return null;
-                const el = firstBelow(sc.querySelectorAll('tr[data-iso]'), sc.getBoundingClientRect().top + (th ? th.offsetHeight : 0)); return el ? isoRow(el.dataset.iso) : null; }
             if(k === 'dd') { const sc = $('dd-scroll'), mh = document.querySelector('#dd-body .dd-mh'); if(!sc) return null;
                 const el = firstBelow(sc.querySelectorAll('.dd-day'), sc.getBoundingClientRect().top + (mh ? mh.offsetHeight : 0)); return el ? +el.id.slice(5) : null; }
             const th = document.querySelector('#main-table thead th'), mh = document.querySelector('#main-table .month-header');
@@ -25781,7 +25047,6 @@ body.dark-mode .av-row.sel { background:rgba(96,165,250,.16); }
             const k = calViewKind(), iso = repRowDate(r);
             const inBox = (sc, el, off) => { if(sc && el) sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - off; };
             if(k === 'ov') { const th = document.querySelector('#ov-table thead'); inBox($('ov-scroll'), $('ov-r-' + r), th ? th.offsetHeight : 0); return; }
-            if(k === 'xl') { const th = document.querySelector('#xl-body thead'); inBox($('xl-scroll'), document.querySelector(`#xl-body tr[data-iso="${iso}"]`), th ? th.offsetHeight : 0); return; }
             if(k === 'dd') {
                 const dt = repDateObj(iso);
                 if(ddFrom && dt < ddFrom) { ddFrom = new Date(dt.getFullYear(), dt.getMonth(), 1); ddRender(); }
@@ -26772,7 +26037,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
         const names = all.filter(n => { const d = sfDriver(n); return d && !d.hidden; });   // 06/12 (Mat): solo i colleghi di oggi, niente ex
         const cols = names.map(n => ({ n, lbl: sfLabel(n), m: D.days[n] || {}, cur: !!sfDriver(n) && !sfDriver(n).hidden }));
         const tot = c => Object.keys(c.m).length, H = holidaysFor(y), today = new Date(), MN = Object.keys(MONTH_MAP);
-        let h = `<div class="sf-info"><span><i style="background:var(--bg-cong)"></i>C.O. (ferie dell'anno)</span><span><i style="background:var(--bg-ferie)"></i>Ferie residue dell'anno prima</span><span class="sf-src">${sfLive(y) ? 'Dal calendario dell’app' : 'Dal file Excel Autisti ' + y}</span></div>`;
+        let h = `<div class="sf-info"><span><i style="background:var(--bg-cong)"></i>C.O. (ferie dell'anno)</span><span><i style="background:var(--bg-ferie)"></i>Ferie residue dell'anno prima</span><span class="sf-src">${sfLive(y) ? 'Dal calendario dell’app' : 'Dallo storico ' + y}</span></div>`;
         h += `<div class="sf-tots">${cols.map(c => `<span><b>${esc(c.lbl)}</b>${tot(c)} gg</span>`).join('')}</div>`;
         h += `<table class="sf-tab"><colgroup><col class="c-date">${cols.map(() => '<col>').join('')}<col class="c-ass"></colgroup><thead><tr><th class="h-date">Data</th>${cols.map(c => `<th title="${esc(c.lbl)}"><span class="vn">${esc(c.lbl)}</span></th>`).join('')}<th class="h-ass" title="Quanti in ferie quel giorno">Fer.</th></tr></thead><tbody>`;
         let lastM = -1;
@@ -28128,7 +27393,7 @@ const STORICO_SERVIZIO = {"2022":{"ANGELINI":["0101","1231"],"CAPICCHIONI":["010
     function adm2HtmlAltro() {
         return `<div class="bb-row"><span class="material-icons-round bb-ic">admin_panel_settings</span><div class="bb-t"><b>Pannello admin</b><small>Il pannello di sempre: accessi, errori, consumi, persone, copie, aspetto e testi.</small></div><div class="bb-act"><button class="cc-btn sm primary" onclick="adm2Close();openAdminPanel()">Apri</button></div></div>
             <div class="bb-grp" style="--lc:var(--primary)"><span class="material-icons-round">build</span>Strumenti<small>quelli tolti dal menu del coordinatore</small></div>
-            ${CC_ADMIN_SECS.map(k => `<div class="bb-row"><span class="material-icons-round bb-ic">${{ bozza: 'event_note', ferie: 'beach_access', coppie: 'diversity_3', importa: 'upload_file', dati: 'shield', impostazioni: 'settings' }[k]}</span><div class="bb-t"><b>${esc(CC_SECTIONS[k].title)}</b><small>${esc(CC_SECTIONS[k].sub)}</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole('${k}')">Apri</button></div></div>`).join('')}
+            ${CC_ADMIN_SECS.map(k => `<div class="bb-row"><span class="material-icons-round bb-ic">${{ bozza: 'event_note', ferie: 'beach_access', coppie: 'diversity_3', dati: 'shield', impostazioni: 'settings' }[k]}</span><div class="bb-t"><b>${esc(CC_SECTIONS[k].title)}</b><small>${esc(CC_SECTIONS[k].sub)}</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole('${k}')">Apri</button></div></div>`).join('')}
             <div class="bb-grp" style="--lc:var(--primary)"><span class="material-icons-round">open_in_new</span>Vai a</div>
             <div class="bb-row"><span class="material-icons-round bb-ic">space_dashboard</span><div class="bb-t"><b>Area coordinatore</b><small>Panoramica, richieste, note, reperibilità, ore, operatori e storico.</small></div><div class="bb-act"><button class="cc-btn sm" onclick="adm2Close();openCoordConsole()">Apri</button></div></div>
             <div class="bb-row"><span class="material-icons-round bb-ic">open_in_new</span><div class="bb-t"><b>Portale Admin 118</b><small>Lo stesso elenco della Bibbia e le stesse richieste automatiche, per tutte e due le squadre.</small></div><div class="bb-act"><a class="cc-btn sm" href="https://centrale118rsm-code.github.io/Gestionale-Turni-118-rsm/" target="_blank" rel="noopener">Apri</a></div></div>
@@ -28653,7 +27918,7 @@ const STORICO_FESTE = {"2022":{"GIANCECCHI":["S","R","P","P","P"],"CAPICCHIONI":
         const body = P.slice().sort((a, b) => a.d.name.localeCompare(b.d.name)).map(p => `<tr class="${p.d.idx === (prefMe() || {}).idx ? 'me' : ''}"><th>${esc(p.d.name)}</th>${p.cells.map(c => `<td class="${c.y === y1 ? 'now' : ''}">${cell(c.nat, 'nat')}${cell(c.cap, 'cap')}</td>`).join('')}<td class="fs-n">${p.natN}</td><td class="fs-n">${p.capN}</td></tr>`).join('');
         const next = order.slice(0, per), rest = order.slice(per);
         const lab = p => `${esc(p.d.name)} <small>${p.lastCap ? 'ultima ' + p.lastCap : 'mai fatta' + (p.first ? ' (dati dal ' + p.first + ')' : '')}</small>`;
-        return `<div class="nq-note"><span class="material-icons-round">info</span><div><b>Notte di Capodanno una volta per uno, a turno anno per anno</b> (regola della Bibbia «Capodanno a turno»). Nella tabella, per ogni anno: sopra Natale (notte del 24 o turno del 25), sotto Capodanno (notte del 31, o turno del 31 o dell’1 gennaio). In evidenza le notti. Anni passati dai file Excel, il ${y1} dal calendario.</div></div>
+        return `<div class="nq-note"><span class="material-icons-round">info</span><div><b>Notte di Capodanno una volta per uno, a turno anno per anno</b> (regola della Bibbia «Capodanno a turno»). Nella tabella, per ogni anno: sopra Natale (notte del 24 o turno del 25), sotto Capodanno (notte del 31, o turno del 31 o dell’1 gennaio). In evidenza le notti. Anni passati dallo storico, il ${y1} dal calendario.</div></div>
             <div class="fs-who"><div><small>Notte di Capodanno ${y1}</small><b>${now.length ? now.map(esc).join(', ') : 'ancora da mettere'}</b>${now.length ? '<em>già nei turni</em>' : ''}</div>
             <div><small>A chi tocca ${now.length ? 'il ' + (y1 + 1) : 'quest’anno'}</small><b>${next.map(lab).join('<br>') || '—'}</b><em>chi non la fa da più tempo</em></div></div>
             ${rest.length ? `<div class="fs-order"><small>Poi, in ordine:</small> ${rest.map(lab).join(' · ')}</div>` : ''}
