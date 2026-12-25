@@ -5,7 +5,7 @@
 // Il nome della cache è solo di questa app: le altre app dello stesso sito (autisti, infermieri
 // ufficiale) hanno le loro cache e non si toccano. Per buttare la copia vecchia basta cambiare v1.
 const CACHE_PREFIX = 'prova-infermieri-';
-const CACHE_NAME = CACHE_PREFIX + 'v160';
+const CACHE_NAME = CACHE_PREFIX + 'v161';
 const OLD_CACHES = [];
 
 const urlsToCache = [
@@ -77,7 +77,9 @@ self.addEventListener('push', (event) => {
   const title = d.title || 'Turni 118';
   event.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
-    icon: 'icon-118b-192.png',
+    icon: d.alert ? 'avviso-rosso.png' : 'icon-118b-192.png',
+    requireInteraction: !!d.alert,   // richiesta non autorizzata: resta finché non la tocchi
+    vibrate: d.alert ? [300, 120, 300, 120, 300] : undefined,
     badge: 'icon-118b-192.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
