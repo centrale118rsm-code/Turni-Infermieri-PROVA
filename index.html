@@ -2985,11 +2985,6 @@
         .wh-result span { display:block; font-size:0.8rem; font-weight:700; opacity:0.92; margin-top:3px; }
         .wh-result.auto { background:linear-gradient(135deg,#2563eb,#7c3aed); box-shadow:0 14px 30px -14px rgba(37,99,235,0.8); }
         @keyframes whPop { from { transform:scale(0.85); opacity:0; } to { transform:none; opacity:1; } }
-        .wh-eq { width:100%; max-width:420px; margin:6px 0 10px; } .wh-eq:empty { display:none; }
-        .wh-eq table { width:100%; border-collapse:collapse; font-size:0.8rem; font-weight:700; color:var(--text-main); }
-        .wh-eq th { font-size:0.68rem; font-weight:800; color:var(--text-sec); } .wh-eq th, .wh-eq td { padding:6px 4px; height:auto; text-align:center; border:0; border-bottom:1px solid var(--border); }
-        .wh-eq th:first-child, .wh-eq td:first-child { text-align:left; } .wh-eq .cur { background:rgba(249,115,22,0.12); }
-        .wh-eq tr.out { opacity:0.5; } .wh-eq p { margin:8px 0 0; font-size:0.74rem; font-weight:600; color:var(--text-sec); text-align:center; }
         .wh-confetti { position:absolute; inset:-20px; pointer-events:none; overflow:visible; z-index:7; }
         .wh-confetti i { position:absolute; top:40%; width:8px; height:12px; border-radius:2px; opacity:0; animation:whFall 1.9s cubic-bezier(0.2,0.7,0.4,1) forwards; }
         @keyframes whFall { 0% { opacity:1; transform:translate(0,0) rotate(0); } 100% { opacity:0; transform:translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
@@ -5391,7 +5386,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <svg class="spl-ecg" viewBox="-562.5 0 1500 380" preserveAspectRatio="none" aria-hidden="true"><path class="g" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/><path class="l" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/><path class="h" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/></svg>
         </div>
         <div class="spl-team">Infermieri</div>
-        <div class="spl-ver" id="splash-ver">Versione 2026.12.27</div>
+        <div class="spl-ver" id="splash-ver">Versione 2026.12.28</div>
     </div>
     <div id="manual-upload"></div>
 </div>
@@ -6033,7 +6028,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                         <div class="wm-icon"><span class="material-icons-round">schedule</span></div>
                         <div>
                             <div class="wm-title">Smista le fasce orarie</div>
-                            <div class="wm-desc">Inserisci solo l'orario di inizio (la fine è sempre le 06:30): la ruota divide il turno in 3 fasce e le assegna, con più probabilità a chi quella fascia l'ha fatta di meno.</div>
+                            <div class="wm-desc">Inserisci solo l'orario di inizio (la fine è sempre le 06:30): la ruota divide il turno in 3 fasce e decide chi tocca per ognuna.</div>
                         </div>
                     </div>
                     <div class="wheel-mode-card mode-b" onclick="chooseWheelMode('random')">
@@ -6075,7 +6070,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                         <button class="wh-hub" id="wh-hub" onclick="doSpin()" aria-label="Gira la ruota"><span class="material-icons-round">casino</span><b>GIRA</b></button>
                     </div>
                     <div class="wh-result" id="wh-result"></div>
-                    <div class="wh-eq" id="wh-eq"></div>
                 </div>
                 <button class="btn-spin" id="wheel-spin-btn" onclick="doSpin()">GIRA LA RUOTA!</button>
                 <div id="wheel-assign-list" class="wheel-assign-list"></div>
@@ -8607,7 +8601,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const box = document.getElementById('adm-desiderate'); if(!box) return;
         if(!admData) { box.innerHTML = admLoadingHtml(); return; }
         const y = admDesYear(), by = {}; (admData.des || []).forEach(x => by[admKey(x.name)] = x);
-        const rows = (drivers || []).filter(d => !d.virtual).map(d => { const x = by[admKey(d.originalName || d.name)] || by[admKey(d.name)], c = x ? desCount(x.days || {}, y) : { f: 0, p: 0, auto: 0, s: 0 }, A = desAllow(d);
+        const rows = (drivers || []).filter(d => !d.virtual).map(d => { const x = by[admKey(d.originalName || d.name)] || by[admKey(d.name)], c = x ? desCount(x.days || {}, y) : { f: 0, p: 0, auto: 0, s: 0 }, A = desAllow(d, y);
             return { d, x, c, A, notes: x ? Object.keys(x.notes || {}).length : 0, ok: x ? Object.keys(x.ok || {}).length : 0 }; });
         const started = rows.filter(r => r.c.f || r.c.p || r.c.s), over = rows.filter(r => r.c.f > r.A.co || r.c.p > r.A.sp);
         box.innerHTML = `<div class="adm-kpis">
@@ -11617,9 +11611,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         return out;
     }
     // spettanze della persona per le desiderate: ferie nuove (co), permessi (sp), ferie residue (res)
-    function desLimits(d) { const al = desAllow(d); return { co: al.co, sp: al.sp, res: desResidueMax(d) }; }
+    function desLimits(d) { const al = desAllow(d); return { co: al.co, sp: al.sp, res: desResidueMax(d), pIn: desPermOnlyIn(d) }; }
     // true se il passaggio da b ad c supera una spettanza (solo se quel conto è cresciuto)
-    function desOverLim(b, c, L) { return (c.f > L.co && c.f > b.f) || (c.p > L.sp && c.p > b.p) || (L.res != null && c.s > L.res && c.s > b.s); }
+    function desOverLim(b, c, L) { return (c.f > L.co && c.f > b.f) || (c.p + (L.pIn || 0) > L.sp && c.p > b.p) || (L.res != null && c.s > L.res && c.s > b.s); }
     // Massimo in ferie insieme = DES_MAX_FERIE (3 dal 07/12; era 2) insieme (06/12/2026, Mat): chi mette le ferie per terzo (o oltre) in un giorno
     // in cui ce ne sono già 2 ha la casella con il contorno rosso. L'ordine è quello di inserimento
     // (desAt); le ferie residue già nei turni e i giorni messi prima di questa funzione contano come
@@ -11710,6 +11704,11 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const isAbs = i => { if(i < 0 || i >= yd.length) return false; const o = out[yd[i].key]; return (o && o.t !== 'NG') || DES_ABS_SUB.includes(fsub(i)); };
         const linked = i => [-1, 1].some(dir => { for(let j = i + dir, n = 0; n < 4 && j >= 0 && j < yd.length; j += dir, n++) { if(isFest(j) || (!out[yd[j].key] && desShiftRest(d, yd[j].key, y))) continue; return isAbs(j); } return false; });
         yd.forEach(({ key }, i) => { if(isFest(i) && linked(i)) out[key] = { t: 'NG', nl: fsub(i) === 'nl', asked: out[key] ? out[key].t : '' }; });
+        // 28/12/2026 (Mat): anche permessi, recuperi e tutte le altre assenze messe nei turni si vedono qui, con la
+        // barretta verde. Vince il turno; i festivi restano con la regola qui sopra
+        yd.forEach(({ key }, i) => { const s = fsub(i); if(!DES_OTH_SUB.includes(s)) return;
+            const asked = out[key] ? out[key].t : '';
+            out[key] = s === 'p' ? { t: 'P', ins: true, asked, nc: desAbsIsRest(d, key, y) } : { t: 'A', sub: s, ins: true, asked }; });
         // 07/12/2026 16:31 (Mat): la barretta la vedono tutti (prima solo l'Admin)
         yd.forEach(({ key }) => { const o = out[key]; if(o && desInShifts(d, key, y)) out[key] = Object.assign({}, o, { ins: true }); });
         // 12/12/2026 (Mat, Bianchi e Sarti): le ferie su un festivo non scalano le ferie (desCount): si scrive nella casella
@@ -11717,6 +11716,15 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         return out;
     }
     const DES_ABS_SUB = ['f', 'v', 'p', 'pn', 'r', 'c', 'm', 'gr', 'e', 'l', 's', 'a', 'k', 'pl', 'ps'];
+    // assenze dei turni che non sono ferie né festivi (28/12/2026)
+    const DES_OTH_SUB = DES_ABS_SUB.filter(s => s !== 'f' && s !== 'v');
+    function desOthName(s) { const n = SPECIAL_SUBCODES[s] || s; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); }
+    function desOthShort(s) { return ABS_SHORT[s] || s.toUpperCase(); }
+    function desOthStyle(s) { const c = SUB_CODE_COLORS[s]; return c ? `background:var(${c.bg});color:var(${c.fg})` : 'background:var(--bg-perm);color:var(--t-perm)'; }
+    // il giorno di assenza che nei turni cade sul riposo del ciclo: i conteggi non lo contano
+    function desAbsIsRest(d, key, y) { try { const r = repRowOfDate(y + '-' + key); return !!r && absRestDay(r, d.idx); } catch(e) { return false; } }
+    // permessi già nei turni ma non chiesti nelle desiderate: contano anche loro sulla spettanza
+    function desPermOnlyIn(d) { const days = desDaysOf(d); return desYearDays(desYear).filter(({ key }) => days[key] !== 'P' && desShiftSub(d, key, desYear) === 'p' && !desAbsIsRest(d, key, desYear)).length; }
     function desShiftSub(d, key, y) {
         if(!d || !finalData.length) return '';
         const r = repRowOfDate(y + '-' + key); if(!r || shiftRowYear(r) !== y) return '';
@@ -11743,7 +11751,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(info.t === 'S') return `<div class="cell spec-ferie" title="Ferie residue del ${desYear - 1} (contano sulle ferie rimaste del ${desYear - 1})">${box(`FERIE RES.<span class="des-auto">${info.hol ? 'festivo: non conta' : desYear - 1}</span>`)}</div>`;
         if(info.t === 'R' && info.manual) return `<div class="cell t-R" title="Riposo messo a mano dal coordinatore">${box('RIPOSO<span class="des-auto">a mano</span>')}</div>`;
         if(info.t === 'R') return `<div class="cell t-R" title="Quinto giorno di ferie di fila: è un riposo, non scala le ferie">${box(`RIPOSO<span class="des-auto">${info.n}° giorno ferie</span>`)}</div>`;
-        return `<div class="cell spec-perm">${box('PERMESSO')}</div>`;
+        if(info.t === 'A') return `<div class="cell" style="${desOthStyle(info.sub)}" title="${esc(desOthName(info.sub))}, già nei turni">${box(esc(desOthName(info.sub).toUpperCase()))}</div>`;
+        return `<div class="cell spec-perm"${info.ins ? ' title="Permesso, già nei turni"' : ''}>${box('PERMESSO')}</div>`;
     }
     function desCols() {
         const me = desMe();
@@ -11955,8 +11964,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 if(td.classList.contains('c')) {
                     const idx = +td.dataset.col, r = R.get(idx)[key], nt = N.get(idx)[key], okd = r && O.get(idx)[key];
                     if(r) ass++;
-                    const cls = 'c' + (td.classList.contains('me') ? ' me' : '') + (r ? ' ' + r.t : '') + (nt ? ' nt' : '') + (okd ? ' ok' : '') + (r && r.ins ? ' ins' : '') + (r && T3[key] && T3[key].has(idx) ? ' x3' : '');
-                    if(td.className !== cls) { td.className = cls; td.innerHTML = (r && (r.t === 'V' || r.t === 'S') ? '<span class="des-fr"><b class="fl">FERIE<br>RES.</b><b class="fs">RES</b></span>' : r && r.t === 'NG' ? '<span class="des-fr"><b class="fl">FESTIVO</b><b class="fs">FEST</b></span>' : r ? (r.t === 'VR' ? 'R' : r.t + (r.hol ? '<sup>fest</sup>' : '')) : '') + (nt ? '<span class="des-nt">nota<i></i></span>' : ''); td.title = nt || (r && r.hol ? 'Ferie su un festivo: non scalano le ferie' : r && r.t === 'V' ? 'Ferie residue (già nei turni)' : r && r.t === 'S' ? 'Ferie residue del ' + (y - 1) : r && r.t === 'VR' ? 'Riposo (ferie residue)' : r && r.t === 'NG' ? (r.nl ? 'Festivo non lavorato' : 'Festivo non goduto') + ' (già nei turni)' : ''); }
+                    const cls = 'c' + (td.classList.contains('me') ? ' me' : '') + (r ? ' ' + r.t : '') + (r && r.sub ? ' a-' + r.sub : '') + (nt ? ' nt' : '') + (okd ? ' ok' : '') + (r && r.ins ? ' ins' : '') + (r && T3[key] && T3[key].has(idx) ? ' x3' : '');
+                    if(td.className !== cls) { td.className = cls; td.style.cssText = r && r.t === 'A' ? desOthStyle(r.sub) : ''; td.innerHTML = (r && r.t === 'A' ? `<span class="des-fr"><b>${esc(desOthShort(r.sub))}</b></span>` : r && (r.t === 'V' || r.t === 'S') ? '<span class="des-fr"><b class="fl">FERIE<br>RES.</b><b class="fs">RES</b></span>' : r && r.t === 'NG' ? '<span class="des-fr"><b class="fl">FESTIVO</b><b class="fs">FEST</b></span>' : r ? (r.t === 'VR' ? 'R' : r.t + (r.hol ? '<sup>fest</sup>' : '')) : '') + (nt ? '<span class="des-nt">nota<i></i></span>' : ''); td.title = nt || (r && r.hol ? 'Ferie su un festivo: non scalano le ferie' : r && r.t === 'V' ? 'Ferie residue (già nei turni)' : r && r.t === 'S' ? 'Ferie residue del ' + (y - 1) : r && r.t === 'VR' ? 'Riposo (ferie residue)' : r && r.t === 'A' ? desOthName(r.sub) + ' (già nei turni)' : r && r.t === 'P' && r.ins ? 'Permesso (già nei turni)' : r && r.t === 'NG' ? (r.nl ? 'Festivo non lavorato' : 'Festivo non goduto') + ' (già nei turni)' : ''); }
                 } else if(td.classList.contains('a')) {
                     const cls = 'a' + (ass >= 4 ? ' a3' : ass >= 3 ? ' a2' : ass ? ' a1' : '');
                     if(td.className !== cls) td.className = cls;
@@ -11976,7 +11985,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const c = who ? desCount(desDaysOf(who), y) : { f:0, p:0, auto:0, s:0, hol:0 }, S = who ? desSumFor(who) : null;   // 12/12/2026: stessi numeri dei riquadri in alto
         const MN = Object.keys(MONTH_MAP), WD = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
         let html = `<div class="yg-who">Calendario di <select onchange="desYgWho = +this.value; desRenderYearGrid()">${cols.map(d => `<option value="${d.idx}"${d === who ? ' selected' : ''}>${esc(d.name)}${d === me ? ' (tu)' : ''}</option>`).join('')}</select>${mine ? (desAdmin && who !== me ? '<span class="des-adm-tag">ADMIN</span>' : desIsPS() ? '<span class="des-ps-tag">PC PS</span>' : '') : '<span>solo da vedere</span>'}</div>`;
-        html += `<div class="yg-legend"><span><i style="background:var(--bg-ferie)"></i>Ferie residue ${y - 1}: ${S ? S.sAll : c.s}</span><span><i style="background:var(--bg-cong)"></i>Ferie ${y}: ${S ? S.fEff : c.f}</span><span><i style="background:var(--bg-perm)"></i>Permessi ${c.p}</span><span><i style="background:var(--c-R)"></i>Riposo al 5° giorno ${c.auto}</span>${c.hol ? `<span title="Ferie su un giorno festivo: valgono come festivo, non scalano le ferie"><i style="background:#dc2626"></i>Su festivi (non contano) ${c.hol}</span>` : ''}${mine ? '<span>Tocca un giorno: usa lo strumento della ruota</span>' : ''}</div>`;
+        html += `<div class="yg-legend"><span><i style="background:var(--bg-ferie)"></i>Ferie residue ${y - 1}: ${S ? S.sAll : c.s}</span><span><i style="background:var(--bg-cong)"></i>Ferie ${y}: ${S ? S.fEff : c.f}</span><span><i style="background:var(--bg-perm)"></i>Permessi ${S ? S.pAll : c.p}</span><span><i style="background:var(--c-R)"></i>Riposo al 5° giorno ${c.auto}</span>${c.hol ? `<span title="Ferie su un giorno festivo: valgono come festivo, non scalano le ferie"><i style="background:#dc2626"></i>Su festivi (non contano) ${c.hol}</span>` : ''}${mine ? '<span>Tocca un giorno: usa lo strumento della ruota</span>' : ''}</div>`;
         for(let m = 0; m < 12; m++) {
             const first = new Date(y, m, 1), n = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
             let cells = WD.map((w, i) => `<div class="yg-wd${i > 4 ? ' r' : ''}">${w}</div>`).join('');
@@ -11986,11 +11995,11 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
                 const dt = new Date(y, m, d), key = String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), r = res[key];
                 const hol = H[m + '-' + d], wd = dt.getDay();
                 const isToday = y === today.getFullYear() && m === today.getMonth() && d === today.getDate();
-                if(r) { if(r.hol) mh++; else if(r.t === 'F') mf++; else if(r.t === 'P') mp++; else if(r.t === 'S' || r.t === 'V') ms++; }   // 12/12/2026: anche le residue già nei turni (V); le ferie sui festivi a parte
+                if(r) { if(r.hol) mh++; else if(r.t === 'F') mf++; else if(r.t === 'P') { if(!r.nc) mp++; } else if(r.t === 'S' || r.t === 'V') ms++; }   // 12/12/2026: anche le residue già nei turni (V); le ferie sui festivi a parte
                 const cls = ['yg-d', r ? r.t : '', r && oks[key] ? 'ok' : '', r && r.ins ? 'ins' : '', r && T3[key] && T3[key].has(who.idx) ? 'x3' : '', (wd === 0 || wd === 6 || hol) && !r ? 'red' : '', hol ? 'hol' : '', isToday ? 'today' : '', mine ? '' : 'ro'].filter(Boolean).join(' ');
-                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? (r.hol ? 'Ferie su festivo: non scalano le ferie' : 'Ferie') : r.t === 'S' ? 'Ferie residue del ' + (y - 1) : r.t === 'P' ? 'Permesso' : r.t === 'V' ? 'Ferie residue del ' + (y - 1) + ' (già nei turni)' : r.t === 'VR' ? 'Riposo (ferie residue)' : r.t === 'NG' ? (r.nl ? 'Festivo non lavorato' : 'Festivo non goduto') + ' (già nei turni)' : r.manual ? 'Riposo (messo a mano)' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
+                const tip = (hol ? hol + ' · ' : '') + (r ? (r.t === 'F' ? (r.hol ? 'Ferie su festivo: non scalano le ferie' : 'Ferie') : r.t === 'S' ? 'Ferie residue del ' + (y - 1) : r.t === 'P' ? 'Permesso' + (r.ins ? ' (già nei turni)' : '') : r.t === 'A' ? desOthName(r.sub) + ' (già nei turni)' : r.t === 'V' ? 'Ferie residue del ' + (y - 1) + ' (già nei turni)' : r.t === 'VR' ? 'Riposo (ferie residue)' : r.t === 'NG' ? (r.nl ? 'Festivo non lavorato' : 'Festivo non goduto') + ' (già nei turni)' : r.manual ? 'Riposo (messo a mano)' : 'Riposo (' + r.n + '° giorno di ferie)') : '');
                 const nt = notes[key];
-                cells += `<button class="${cls}"${tip || nt ? ` title="${esc([tip, nt].filter(Boolean).join(' · '))}"` : ''}${mine ? ` data-key="${key}"` : ''} onclick="desCellTap('${key}',${who.idx})">${d}${r ? `<small>${r.t === 'F' ? (r.hol ? 'FER·F' : 'FER') : r.t === 'P' ? 'PERM' : r.t === 'V' || r.t === 'S' ? 'RES' : r.t === 'NG' ? 'FEST' : 'RIP'}</small>` : ''}${nt ? '<span class="des-nt">nota<i></i></span>' : ''}</button>`;
+                cells += `<button class="${cls}"${tip || nt ? ` title="${esc([tip, nt].filter(Boolean).join(' · '))}"` : ''}${mine ? ` data-key="${key}"` : ''}${r && r.t === 'A' ? ` style="${desOthStyle(r.sub)}"` : ''} onclick="desCellTap('${key}',${who.idx})">${d}${r ? `<small>${r.t === 'F' ? (r.hol ? 'FER·F' : 'FER') : r.t === 'P' ? 'PERM' : r.t === 'V' || r.t === 'S' ? 'RES' : r.t === 'NG' ? 'FEST' : r.t === 'A' ? esc(desOthShort(r.sub)) : 'RIP'}</small>` : ''}${nt ? '<span class="des-nt">nota<i></i></span>' : ''}</button>`;
             }
             const sub = [ms ? ms + ' res.' : '', mf ? mf + ' ferie' : '', mh ? mh + ' su fest.' : '', mp ? mp + ' perm.' : ''].filter(Boolean).join(' · ');
             html += `<div class="yg-m${y === today.getFullYear() && m === today.getMonth() ? ' cur' : ''}"><h4>${MN[m]}<small>${sub}</small></h4><div class="yg-g">${cells}</div></div>`;
@@ -12005,10 +12014,10 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const rRes = desResolve(desDaysOf(me), desYear), dupS = Object.keys(rRes).filter(k => rRes[k].t === 'S' && rIn.has(k)).length, fIn = Object.keys(rRes).filter(k => rRes[k].t === 'F' && !desIsHol(k, desYear) && (rIn.has(k) || desNgOn(me, k, desYear) || desRestInShifts(me, k, desYear))).length;
         // 12/12/2026 (Mat, Bianchi e Sarti): i numeri sono quelli delle caselle che si vedono (vince quello che c'è nei
         // turni; le ferie sui festivi e i riposi non contano), così il conto torna sempre con il calendario
-        const show = desResolveShow(me, desYear); let sVis = 0, fVis = 0;
-        Object.values(show).forEach(o => { if(!o || o.hol) return; if(o.t === 'V' || o.t === 'S') sVis++; else if(o.t === 'F') fVis++; });
+        const show = desResolveShow(me, desYear); let sVis = 0, fVis = 0, pAll = 0;
+        Object.values(show).forEach(o => { if(!o || o.hol) return; if(o.t === 'V' || o.t === 'S') sVis++; else if(o.t === 'F') fVis++; else if(o.t === 'P' && !o.nc) pAll++; });
         const sAll = sVis, fEff = fVis, rLeft = desResidueLeft(me), rAll = rLeft != null ? rLeft + rIn.size : null;   // 12/12/2026: residue rimaste + quelle già nei turni
-        return { c, al, rmax, rIn, fIn, sAll, fEff, rAll };
+        return { c, al, rmax, rIn, fIn, sAll, fEff, rAll, pAll };
     }
     function desRenderSum() {
         if(typeof sfBadge === 'function') sfBadge();   // numero dei periodi con più di 3 in ferie sul tasto Storico
@@ -12023,15 +12032,15 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             return;
         }
         if(!me) { el.innerHTML = `<span>Per scrivere le tue ferie desiderate scegli chi sei.</span><span class="des-who"><button onclick="requestChangeIdentityDirect()">Scegli chi sei</button></span>`; return; }
-        const { c, al, rIn, fIn, sAll, fEff, rAll } = desSumFor(me);
+        const { c, al, rIn, fIn, sAll, fEff, rAll, pAll } = desSumFor(me);
         const save = { ok:['cloud_done', 'Salvato'], saving:['sync', 'Salvo…'], err:['cloud_off', 'Non salvato'], offline:['cloud_off', 'Solo su questo telefono'] }[desSaveState] || ['cloud_done', 'Salvato'];
         el.innerHTML = (desIsPS() ? `<span class="des-mebox"><span class="des-pill des-me"><b class="des-ps-tag">${desPSTag()}</b> <span class="an">a nome di</span> <b class="nm">${esc(me.name)}</b></span><span class="des-who"><button onclick="desPSPick()">cambia</button> · <button onclick="desLogOpen()">Storico</button></span></span>` : '')
             + `<span class="des-pill${rAll != null && sAll > rAll ? ' over' : ''}" title="Ferie residue del ${desYear - 1} programmate nel ${desYear}${rIn.size ? ': ' + rIn.size + ' già nei turni' : ''}"><span class="pl"><i style="background:var(--bg-ferie)"></i>Residue ${desYear - 1}</span> <span class="pv"><b>${sAll}</b>${rAll != null ? '/' + rAll : ''}</span>${rIn.size ? ` <small class="pn"><span class="pp">(</span>${rIn.size} nei turni<span class="pp">)</span></small>` : ` <small class="pn pn0">già nei turni</small>`}</span>`
             + `<span class="des-pill${fEff > al.co ? ' over' : ''}" title="Ferie nuove del ${desYear}${fIn ? ' (' + fIn + ' giorni chiesti come ' + desYear + ' sono residue nei turni)' : ''}"><span class="pl"><i style="background:var(--bg-cong)"></i>Ferie ${desYear}</span> <span class="pv"><b>${fEff}</b>/${al.co}</span></span>`
-            + `<span class="des-pill${c.p > al.sp ? ' over' : ''}"><span class="pl"><i style="background:var(--bg-perm)"></i>Permessi</span> <span class="pv"><b>${c.p}</b>/${al.sp}</span></span>`
+            + `<span class="des-pill${pAll > al.sp ? ' over' : ''}"><span class="pl"><i style="background:var(--bg-perm)"></i>Permessi</span> <span class="pv"><b>${pAll}</b>/${al.sp}</span></span>`
             + (c.auto ? `<span class="des-pill"><span class="pl"><i style="background:var(--c-R)"></i>Riposi 5° giorno</span> <span class="pv"><b>${c.auto}</b></span></span>` : '')
             + (c.hol ? `<span class="des-pill" title="Ferie messe su un giorno festivo: valgono come festivo, non scalano le ferie"><span class="pl"><i style="background:#dc2626"></i>Su festivi</span> <span class="pv"><b>${c.hol}</b></span></span>` : '')
-            + `<span class="des-pill des-leg" title="Le caselle con il trattino verde a sinistra sono ferie già inserite nei turni"><i style="width:16px;height:14px;border-radius:3px;background:var(--bg-ferie);box-shadow:inset 4px 0 0 #14532d"></i>Ferie già nei turni</span>`
+            + `<span class="des-pill des-leg" title="Le caselle con il trattino verde a sinistra sono assenze già inserite nei turni: ferie, permessi, recuperi e tutte le altre"><i style="width:16px;height:14px;border-radius:3px;background:var(--bg-ferie);box-shadow:inset 4px 0 0 #14532d"></i>Già nei turni</span>`
             + `<span class="des-save${desSaveState === 'err' || desSaveState === 'offline' ? ' err' : ''}" title="${save[1]}"><span class="material-icons-round">${save[0]}</span><span class="des-save-t">${save[1]}</span></span>`;
     }
 
@@ -12158,7 +12167,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 
     // ── modifica: tocco sulle caselle o periodo "dal… al…" ──
     // Ognuno scrive nella sua colonna; con l'accesso admin (riunione) si scrive in tutte.
-    function desAllow(d) { return typeof absAllowFor === 'function' ? absAllowFor(d) : { co:31, sp:6 }; }
+    // 28/12/2026 (Mat, Beinat): le spettanze ridotte in Area coordinatore › Operatori valgono solo per l'anno aperto;
+    // all'apertura dell'anno nuovo tornano intere, quindi per le desiderate dell'anno dopo si parte già da quelle intere
+    function desAllow(d, y) { if((y || desYear) > SHIFT_YEAR && typeof ABS_ALLOW !== 'undefined') return Object.assign({}, ABS_ALLOW); return typeof absAllowFor === 'function' ? absAllowFor(d) : { co:31, sp:6 }; }
     function desRestOk() { return desAdmin || (typeof isCoordinator !== 'undefined' && !!isCoordinator); }
     function desCanEdit(d) { const me = desMe(); return !!d && (desAll() || (!!me && d === me)); }
     function desDriverByIdx(idx) { return idx == null ? desMe() : drivers.find(x => x.idx === +idx) || null; }
@@ -12167,9 +12178,10 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const d = who || desMe(); if(!desCanEdit(d)) return 0;
         const k = desDKey(d), days = Object.assign({}, desData[k] || {}), ok = desOkOf(d);
         // blocco: non si va oltre le spettanze dell'operatore (ferie = C.O., permessi straordinari)
-        const al = desLimits(d); let n = 0, blocked = 0, locked = 0, bRes = 0; const logged = [], unbar = [], res0 = desResolve(days, desYear);
+        const al = desLimits(d); let n = 0, blocked = 0, locked = 0, bRes = 0, oth = ''; const logged = [], unbar = [], res0 = desResolve(days, desYear);
         changes.forEach(([key, val]) => {
             if(ok[key] && !desAdmin) { if((days[key] || null) !== (val || null)) locked++; return; }   // già inserito nei turni dal coordinatore
+            { const s = val && !days[key] ? desShiftSub(d, key, desYear) : ''; if(DES_OTH_SUB.includes(s)) { oth = s; return; } }   // nei turni c'è già un'altra assenza (28/12/2026)
             if(val && days[key] !== val) {
                 const was = days[key], before = desCount(days, desYear); days[key] = val;
                 const c = desCount(days, desYear);
@@ -12179,6 +12191,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         });
         if(blocked) { desToast(bRes ? `Ferie residue finite: ${(() => { try { const s = desSumFor(d); return s.rAll != null ? (d === desMe() ? 'hai già messo ' : d.name + ' ha già messo ') + s.sAll + ' giorni su ' + s.rAll : 'nessun giorno rimasto'; } catch(e) { return 'nessun giorno rimasto'; } })()} di ferie del ${desYear - 1}${blocked > 1 ? ` (${blocked} giorni non inseriti)` : ''}` : `Limite raggiunto: ${d === desMe() ? 'hai' : d.name + ' ha'} ${al.co} giorni di ferie e ${al.sp} permessi${blocked > 1 ? ` (${blocked} giorni non inseriti)` : ''}`); if(navigator.vibrate) try { navigator.vibrate([30, 40, 30]); } catch(e) {} }
         else if(locked) desToast('Giorno barrato: è già nei turni. Lo toglie solo l’admin (riunione), con Barra o con Cancella');
+        else if(oth && !n) desToast('Quel giorno nei turni c’è già: ' + desOthName(oth).toLowerCase());
         if(!n) return 0;
         desData[k] = days;
         { const at = Object.assign({}, desAt[k] || {}), fer = v => v === 'F' || v === 'S', now = Date.now();
@@ -21591,7 +21604,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 
     // ── EQUITÀ DELLE FASCE (26/12/2026, Mat) ────────────────────────────────
     // La ruota ricorda quante volte ognuno ha già avuto la prima fascia, la mezza e l'ultima (campo
-    // "wheelLog" delle sessioni) e dà spicchi più larghi a chi quella fascia l'ha fatta di meno.
+    // "wheelLog" delle sessioni) e dà più probabilità a chi quella fascia l'ha fatta di meno.
+    // Il conteggio NON si mostra (28/12, Mat): vedendolo, si rigirerebbe la ruota finché non conviene.
+    // Gli spicchi restano tutti uguali, come prima. I conteggi si guardano dal Portale Admin.
     // Si pesa l'ordine completo delle tre fasce, così è giusta anche l'ultima, che va a chi rimane.
     const WH_EQ_FORZA = 0.5;   // quanto conta una fascia fatta in più o in meno (0 = puro caso)
     const WH_EQ_CASO = 0.1;    // parte sempre a caso: nessuno è mai escluso né sicuro
@@ -21630,7 +21645,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         }));
         return out;
     }
-    // storia delle estrazioni; null = non disponibile (senza rete): la ruota gira a caso e lo dice
+    // storia delle estrazioni; null = non disponibile (senza rete): la ruota gira a caso
     async function whLoadHist() {
         try {
             if(!fbReady) return null;
@@ -21661,25 +21676,13 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const p = names.map(n => left.reduce((s, x) => s + (x.seq[k] === n ? x.p : 0), 0)), tot = p.reduce((a, b) => a + b, 0);
         return tot > 0 ? p.map(x => x / tot) : even;
     }
-    // tabella sotto la ruota: quante volte ognuno ha fatto ogni fascia e che probabilità ha adesso
-    function whEquityBox(names) {
-        const box = document.getElementById('wh-eq'); if(!box) return;
-        if(wheelMode !== 'slots' || wheelCurrentSlotIdx >= wheelSlots.length) { box.innerHTML = ''; return; }
-        if(!whPlan) { box.innerHTML = '<p>Non riesco a leggere le fasce già fatte: stavolta la ruota gira a caso, uguale per tutti.</p>'; return; }
-        const pr = whProbs(names), k = wheelCurrentSlotIdx, cur = i => i === k ? ' class="cur"' : '';
-        box.innerHTML = `<table><tr><th>Già fatte</th>${['Prima', 'Mezza', 'Ultima'].map((x, i) => `<th${cur(i)}>${x}</th>`).join('')}<th>Adesso</th></tr>
-            ${wheelSelectedNurses.map(n => { const c = whHist[whKey(n)] || [0, 0, 0], j = names.indexOf(n);
-                return `<tr${j < 0 ? ' class="out"' : ''}><td>${esc(n)}</td>${c.map((x, i) => `<td${cur(i)}>${x}</td>`).join('')}<td><b>${j < 0 ? 'fatto' : Math.round(pr[j] * 100) + '%'}</b></td></tr>`; }).join('')}</table>
-            <p>Chi una fascia l'ha fatta di meno ha lo spicchio più largo.</p>`;
-    }
-
-    let wheelExpandedSegments = [], wheelSegEnds = [];   // nome e angolo finale di ogni spicchio
+    let wheelExpandedSegments = [];
 
     function buildWheelLayout(uniqueNames) {
         if(!uniqueNames || uniqueNames.length === 0) return [];
         const targetTotal = 10;
         let repeat = Math.max(2, Math.round(targetTotal/uniqueNames.length));
-        if(uniqueNames.length > 6 || (wheelMode === 'slots' && whPlan)) repeat = 2;   // con l'equità gli spicchi sono di larghezza diversa: meglio pochi e leggibili
+        if(uniqueNames.length > 6) repeat = 2;
         const segments = [];
         for(let r = 0; r < repeat; r++) { uniqueNames.forEach(nm => segments.push(nm)); }
         return segments;
@@ -21688,12 +21691,10 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     function buildWheelSVG(uniqueNames) {
         const segments = buildWheelLayout(uniqueNames);
         wheelExpandedSegments = segments;
-        const n = segments.length, cx=150, cy=150, r=150; let paths = '', at = 0;
-        const probs = whProbs(uniqueNames), widths = segments.map(nm => 360 * probs[uniqueNames.indexOf(nm)] * uniqueNames.length / n);
-        wheelSegEnds = widths.map(w => at += w); wheelSegEnds[n - 1] = 360;
+        const n = segments.length, seg = 360/n, cx=150, cy=150, r=150; let paths = '';
         const fontSize = n > 14 ? 11 : n > 10 ? 12.5 : n > 6 ? 14.5 : 17;
         segments.forEach((name, i) => {
-            const seg = widths[i], end = -90 + wheelSegEnds[i], start = end - seg;
+            const start = -90 + i*seg, end = -90 + (i+1)*seg;
             const sr = start*Math.PI/180, er = end*Math.PI/180;
             const x1 = cx + r*Math.cos(sr), y1 = cy + r*Math.sin(sr);
             const x2 = cx + r*Math.cos(er), y2 = cy + r*Math.sin(er);
@@ -21703,7 +21704,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             const textRadius = r * 0.66;
             let label = name.length > 14 ? name.substring(0,13) + '…' : name;
             paths += n === 1 ? `<circle class="wh-seg" data-i="0" cx="${cx}" cy="${cy}" r="${r}" fill="${color}"/>` : `<path class="wh-seg" data-i="${i}" d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${largeArc} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${color}" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>`;
-            paths += `<text x="${textRadius.toFixed(2)}" y="0" transform="translate(${cx},${cy}) rotate(${mid.toFixed(2)})" fill="#fff" font-size="${Math.min(fontSize, seg * 1.5, 140 / label.length).toFixed(1)}" font-weight="800" text-anchor="middle" dominant-baseline="middle" font-family="'Plus Jakarta Sans',sans-serif" style="letter-spacing:0.3px;paint-order:stroke;stroke:rgba(0,0,0,0.28);stroke-width:2.5px;">${label}</text>`;
+            paths += `<text x="${textRadius.toFixed(2)}" y="0" transform="translate(${cx},${cy}) rotate(${mid.toFixed(2)})" fill="#fff" font-size="${fontSize}" font-weight="800" text-anchor="middle" dominant-baseline="middle" font-family="'Plus Jakarta Sans',sans-serif" style="letter-spacing:0.3px;paint-order:stroke;stroke:rgba(0,0,0,0.28);stroke-width:2.5px;">${label}</text>`;
         });
         // luce e ombra sopra gli spicchi: la ruota sembra in rilievo
         const shade = `<defs><radialGradient id="whShade" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.28"/></radialGradient></defs>`;
@@ -21714,7 +21715,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const holder = document.getElementById('wheel-svg-holder');
         whAngle = 0; holder.style.transform = 'rotate(0deg)';
         holder.innerHTML = buildWheelSVG(names);
-        whLights(); whProgress(); whEquityBox(names);
+        whLights(); whProgress();
         const res = document.getElementById('wh-result'); if(res && !keepResult) { res.className = 'wh-result'; res.innerHTML = ''; }
         const hub = document.getElementById('wh-hub'); if(hub) hub.disabled = false;
     }
@@ -21768,23 +21769,24 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const res = document.getElementById('wh-result'); if(res) { res.className = 'wh-result'; res.innerHTML = ''; }
         document.querySelectorAll('#wheel-svg-holder .wh-win').forEach(x => x.classList.remove('wh-win'));
         const holder = document.getElementById('wheel-svg-holder'), pointer = document.getElementById('wh-pointer'), wheel = document.getElementById('wh-wheel');
-        // esce lo spicchio dove cade un punto a caso del cerchio: chi ha più spazio ha più probabilità
-        const segAt = deg => { const i = wheelSegEnds.findIndex(e => deg < e); return i < 0 ? segments.length - 1 : i; };
-        const winnerIndex = segAt(Math.random() * 360), winnerName = segments[winnerIndex];
-        const segStart = winnerIndex ? wheelSegEnds[winnerIndex - 1] : 0, seg = wheelSegEnds[winnerIndex] - segStart;
+        const total = segments.length, seg = 360 / total;
+        // prima il nome, con la probabilità dell'equità, poi uno a caso dei suoi spicchi
+        const names = [...new Set(segments)], probs = whProbs(names); let u = Math.random(), w = 0;
+        while(w < names.length - 1 && (u -= probs[w]) >= 0) w++;
+        const winnerName = names[w], own = segments.map((n, i) => n === winnerName ? i : -1).filter(i => i >= 0);
+        const winnerIndex = own[Math.floor(Math.random() * own.length)];
         // si ferma in un punto a caso dentro lo spicchio (non sempre al centro)
         const within = seg * (0.18 + Math.random() * 0.64);
-        const start = whAngle, targetMod = (360 - (segStart + within) % 360) % 360;
+        const start = whAngle, targetMod = (360 - (winnerIndex * seg + within) % 360) % 360;
         const target = start - (start % 360) + 360 * (6 + Math.floor(Math.random() * 3)) + targetMod;
         const dur = 5200 + Math.random() * 900, t0 = performance.now();
         const ease = t => 1 - Math.pow(1 - t, 4);
-        const under = a => segAt((360 - a % 360) % 360);   // spicchio sotto il puntatore
-        let lastSeg = under(start), kick = 0;
+        let lastSeg = Math.floor(start / seg), kick = 0;
         if(wheel) wheel.classList.add('spinning');
         const frame = now => {
             const t = Math.min(1, (now - t0) / dur), a = start + (target - start) * ease(t);
             holder.style.transform = `rotate(${a.toFixed(2)}deg)`;
-            const sNow = under(a);
+            const sNow = Math.floor(a / seg);
             if(sNow !== lastSeg) { lastSeg = sNow; kick = 1; wheelTickSound(); }
             kick *= 0.8; if(pointer) pointer.style.transform = `rotate(${(-22 * kick).toFixed(1)}deg)`;
             if(t < 1) { requestAnimationFrame(frame); return; }
@@ -21810,7 +21812,6 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             wheelCurrentSlotIdx++;
             whProgress(); renderWheelAssignList();
             if(wheelCurrentSlotIdx >= wheelSlots.length) {
-                whEquityBox([]);
                 document.getElementById('wheel-spin-btn').style.display = 'none';
                 document.getElementById('wheel-current-slot-label').style.display = 'none';
                 document.getElementById('wheel-done-banner').style.display = 'block';
@@ -24246,7 +24247,7 @@ function openDerby() {
         sub:'Estrai a sorte chi tocca.',
         steps:['<b>' + mp('wheel') + '</b>.',
             '<b>Chi partecipa?</b> Spunta almeno 2 colleghi e tocca <b>AVANTI</b>.',
-            'Scegli: <b>Smista le fasce orarie</b> (metti l’ora d’inizio, la fine è sempre alle 06:30: il turno si divide in 3 fasce uguali e la ruota assegna chi tocca, dando spicchi più larghi a chi quella fascia l’ha fatta di meno) oppure <b>Estrazione a caso, per ridere</b>.',
+            'Scegli: <b>Smista le fasce orarie</b> (metti l’ora d’inizio, la fine è sempre alle 06:30: il turno si divide in 3 fasce uguali e la ruota assegna chi tocca) oppure <b>Estrazione a caso, per ridere</b>.',
             'Tocca <b>GIRA</b> e scopri chi ha scelto la sfiga!'],
         anim:[MENU(['svago', 'wheel'], 0), SCR({ title:'La ruota della sfiga', icon:'casino', col:'#db2777', st:1, say:'Chi partecipa?', body:[{ opts:['ANNA', 'LUCA', 'SARA', 'MARCO'], on:[0, 1, 3], sq:true }, { btn:'AVANTI', ic:'arrow_forward', hit:true }] }),
             SCR({ title:'La ruota della sfiga', icon:'casino', col:'#db2777', st:2, say:'Fasce orarie o per ridere', body:[row('schedule', 'Smista le fasce orarie', 'Il turno diviso in 3 fasce', '#2563eb'), row('theater_comedy', 'Estrazione a caso, per ridere', 'Con battuta finale', '#db2777', { hit:true })] }),
