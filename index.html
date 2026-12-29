@@ -26066,7 +26066,7 @@ function cesMoreToggle(e, force) {
         if(typeof fbAuth !== 'undefined' && fbAuth && !fbAuth.currentUser) { actTimer = setTimeout(actFlush, 8000); return; }   // aspetta l'accesso a Firebase
         actDirty = false;
         let who = null; try { who = userIdentity || null; } catch(e) {}
-        actRef().doc(sessionId).set({ acts: sessionActs.slice(), actCount: sessionActs.length, app: (typeof DATA_NS !== 'undefined' && DATA_NS) ? 'prova' : 'ufficiale', identity: who, via: actVia(),
+        actRef().doc(sessionId).set({ acts: sessionActs.slice(), actCount: sessionActs.length, app: (typeof DATA_NS !== 'undefined' && DATA_NS) ? 'prova' : 'ufficiale', sito: typeof ACCT_SITE !== 'undefined' ? ACCT_SITE : '', identity: who, via: actVia(),   // sito: dice al Portale Admin se è la prova (i dati sono gli stessi dell'ufficiale)
             lastActive: firebase.firestore.FieldValue.serverTimestamp() }, { merge:true }).catch(() => { actDirty = true; });
     }
     // Chi c'è dietro un "Ospite": l'account con cui si è entrati (autista nell'app infermieri e viceversa, familiare)
