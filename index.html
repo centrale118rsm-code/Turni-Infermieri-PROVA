@@ -17993,7 +17993,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     async function goYear(y) {
         const iso = y + '-01-01';
         if(y === SHIFT_YEAR) { yearGoIso(iso); return; }
-        if(y === SHIFT_YEAR + 1 && !isViewingArchive()) { goNextYear(); return; }
+        if(y === SHIFT_YEAR + 1 && !isViewingArchive()) { if(calOverview) goNextYear(); else yearGoIso(iso); return; }
         await switchToYear(y, iso);
     }
     function yearGoIso(iso) {
