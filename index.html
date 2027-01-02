@@ -32,7 +32,7 @@
         :root {
             --safe-top: env(safe-area-inset-top, 0px);
             --header-base-h: 60px;
-            --header-h: calc(var(--header-base-h) + var(--safe-top));
+            --header-h: calc(var(--header-base-h) + var(--safe-top) + var(--ybar, 0px));
             --primary: #1d4ed8;
             --bg: #e9edf3;
             --bg-card: #ffffff;
@@ -3848,7 +3848,7 @@
 .hdr-btn:hover .hdr-as { color: #fff; }
 .hdr-sep { display: none; }
 #as-ticker { height: 24px; font-size: 11px; line-height: 21px; border-bottom-width: 2px; }
-body.as-has-ticker { --header-h: calc(var(--header-base-h) + var(--safe-top) + 24px); }
+body.as-has-ticker { --header-h: calc(var(--header-base-h) + var(--safe-top) + 24px + var(--ybar, 0px)); }
 @media (max-width: 560px) {
     :root { --header-base-h: 46px; }
     .header-main { padding: 0 2px 0 8px; gap: 4px; }
@@ -4103,10 +4103,10 @@ body.dark-mode { --wk-gap-a: #1e3a8a; --wk-gap-b: #3b82f6; }
     /* la barra in alto sparisce: resta solo la striscia dei turni di adesso (28/11/2026).
        Il coordinatore la tiene, perché lì ha Esci da coordinatore e Modifica turni. */
     .app-actions > .hdr-btn, .app-actions > .hdr-btn.hdr-link.acct-link { display: none !important; }
-    body:not(.coord-session) { --header-base-h: 0px; --header-h: calc(var(--safe-top) + var(--top-gap)); }
+    body:not(.coord-session) { --header-base-h: 0px; --header-h: calc(var(--safe-top) + var(--top-gap) + var(--ybar, 0px)); }
     /* 04/12/2026 (Mat): su iPhone il bordo in alto sfuma ciò che c'è vicino: la riga dei nomi scende un pelo */
     :root { --top-gap: 10px; }
-    body.as-has-ticker:not(.coord-session) { --header-h: calc(var(--safe-top) + var(--top-gap) + 24px); }
+    body.as-has-ticker:not(.coord-session) { --header-h: calc(var(--safe-top) + var(--top-gap) + 24px + var(--ybar, 0px)); }
     body:not(.coord-session) .header-main { height: 0; padding: 0; overflow: visible; }
     body:not(.coord-session) .app-brand { display: none; }
     body:not(.coord-session) header { border-bottom: none; box-shadow: none; }
@@ -5413,7 +5413,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             <svg class="spl-ecg" viewBox="-562.5 0 1500 380" preserveAspectRatio="none" aria-hidden="true"><path class="g" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/><path class="l" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/><path class="h" pathLength="1000" d="M-600 133 H164 L174 155 L194.5 100 L200 166 L219.7 111 L222.3 163 L228 135 L237 111.5 L241.6 132.5 H1000"/></svg>
         </div>
         <div class="spl-team">Infermieri</div>
-        <div class="spl-ver" id="splash-ver">Versione 2026.12.28</div>
+        <div class="spl-ver" id="splash-ver">Versione 2027.01.02</div>
     </div>
     <div id="manual-upload"></div>
 </div>
@@ -6165,7 +6165,8 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     </div>
     <div id="year-banner" onclick="switchToYear(activeYear)" role="button">
         <span class="material-icons-round">history</span>
-        <span id="year-banner-text"></span>
+        <span id="year-banner-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+        <button type="button" id="year-banner-edit" style="display:none;margin-left:auto;border:0;border-radius:999px;background:#fff;color:#92400e;font:inherit;font-weight:800;padding:4px 14px;min-height:26px;cursor:pointer" onclick="event.stopPropagation();enterCoordEdit()">Modifica</button>
         <span class="material-icons-round">chevron_right</span>
     </div>
 </header>
@@ -7748,8 +7749,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             if(data.nameOverrides) { nameOverrides = data.nameOverrides; applyNameOverrides(); }
             if(data.operatorConfig !== undefined && !(teamLoaded() && !((data.operatorConfig || {}).baseNames || []).length)) {   // un elenco senza squadra non sostituisce quello buono
                 const prevAdded = JSON.stringify(operatorConfig.added || []);
-                operatorConfig = normalizeOperatorConfig(data.operatorConfig);
-                if(excelParsedData.length) {
+                if(isViewingArchive()) { ccArchiveBackup.operatorConfig = normalizeOperatorConfig(data.operatorConfig); ccArchiveBackup.cfgNew = true; }   // si applica tornando all'anno aperto
+                else operatorConfig = normalizeOperatorConfig(data.operatorConfig);
+                if(excelParsedData.length && !isViewingArchive()) {
                     if(JSON.stringify(operatorConfig.added) !== prevAdded) rebuildDataFromExcel();
                     refreshAfterOperatorChange();
                 }
@@ -10780,7 +10782,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
 
     function applyManualOverrides() {
-        if(!rawFinalData.length) return;
+        if(!rawFinalData.length || (isViewingArchive() && !archEdit)) return;   // nell'anno chiuso le caselle dell'anno aperto non c'entrano
         finalData = JSON.parse(JSON.stringify(rawFinalData));
         let header = finalData[0]; if(!header) return;
         for(let r=1; r<finalData.length; r++) {
@@ -17207,6 +17209,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     // Una casella cambiata da un altro coordinatore arriva subito; una casella che qui è ancora
     // da salvare resta com'è (e al salvataggio si scrive solo lei, senza toccare le altre).
     function mergeRemoteOverrides(remote, inScope) {
+        if(archEdit) return archOnLive(() => mergeRemoteOverrides(remote, inScope));
         // 04/12/2026 (velocità): si guardano solo le caselle del mese arrivato (prima tutte, per ognuno dei 16 mesi)
         const base = coordEditBaseline || {}, keys = new Set();
         [remote, base, manualOverrides].forEach(o => Object.keys(o).forEach(k => { if(!inScope || inScope(k)) keys.add(k); }));
@@ -17281,7 +17284,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             const byMonth = {};
             changes.forEach(c => {
                 const m = keyMonthIdx(c.key); if(m < 0) return;
-                const at = c.key.indexOf('@'), y = at >= 0 ? parseInt(c.key.slice(at + 1)) : activeYear, k = at >= 0 && y !== activeYear ? c.key.slice(0, at) : c.key;
+                const at = c.key.indexOf('@'), y = at >= 0 ? parseInt(c.key.slice(at + 1)) : editYear(), k = at >= 0 && y !== editYear() ? c.key.slice(0, at) : c.key;
                 const g = byMonth[y + '-' + m] = byMonth[y + '-' + m] || { y, m, cells: {} }; g.cells[k] = cellWriteValue(c.next);
             });
             Object.values(byMonth).forEach(g => batch.set(cfgRef(monthDocName(g.y, g.m)), { cells: g.cells, updatedAt: now }, { merge:true }));
@@ -17295,7 +17298,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const now = new Date(), id = now.getTime().toString(36) + Math.random().toString(36).slice(2, 6);
         const slim = v => (v === undefined ? null : v);
         batch.set(cfgRef('log_' + ymd(now)), { entries: { [id]: {
-            t: now.toISOString(), who: whoAmI(), note: note || '', year: activeYear, mode: dataSourceMode,
+            t: now.toISOString(), who: whoAmI(), note: note || '', year: editYear(), mode: dataSourceMode,
             items: items.map(it => ({ k: it.k, key: it.key, prev: slim(it.prev), next: slim(it.next) }))
         } } }, { merge:true });
     }
@@ -17311,12 +17314,12 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     let saveInFlight = false;
     async function saveAllPendingChanges(quiet) {
-        if(isViewingArchive()) { ccToast('Anno archiviato: sola lettura.', true); return false; }
+        if(isViewingArchive() && !archEdit) { ccToast('Anno archiviato: sola lettura.', true); return false; }
         if(saveInFlight) { ccToast('Salvataggio già in corso…'); return false; }
         if(!(await coordResolveConflicts())) return false;
         const changes = [...pendingKeySet()].map(k => ({ key: k, prev: (coordEditBaseline || {})[k] || null, next: manualOverrides[k] || null }));
         const rep = repBuildPayload();
-        if(!changes.length && !rep) { if(sospTs) sospClear(); ccToast('Non ci sono modifiche da salvare.'); return true; }
+        if(!changes.length && !rep) { if(archEdit && archEdit.redo) await archAfterSave(); if(sospTs) sospClear(); ccToast('Non ci sono modifiche da salvare.'); return true; }
         if(!fbReady) { ccToast('Firebase non disponibile: le modifiche restano su questo dispositivo.', true); return false; }
         if(netBlockWrite('Senza rete i turni non si salvano: le modifiche restano qui, salvale appena torna la connessione.')) { draftSaveNow(); return false; }
         vibrate(); saveInFlight = true; ccToast('Salvataggio in corso…');
@@ -17353,12 +17356,13 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             ccToast('Salvato: le modifiche sono visibili a tutti.');
         }
         logInvalidateToday(); maybeDailySnapshot(); publishSaldiSoon();
+        if(archEdit) await archAfterSave();
         return true;
     }
     function markLastSave() { try { localStorage.setItem('coord_last_save_' + DATA_NS, new Date().toISOString()); } catch(e) {} }
 
     // ── Bozza sul dispositivo: le modifiche non ancora salvate sopravvivono a chiusure e ricariche ──
-    function draftKey() { return 'coord_draft_v1_' + DATA_NS + activeYear; }
+    function draftKey() { return 'coord_draft_v1_' + DATA_NS + editYear(); }
     let draftTimer = null;
     function draftSaveSoon() { clearTimeout(draftTimer); draftTimer = setTimeout(draftSaveNow, 600); }
     function draftSaveNow() {
@@ -17863,7 +17867,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     async function switchToYear(rawYear, goIso) {
         const year = parseInt(rawYear, 10);
-        if(!year || year === activeYear) { returnToActiveYear(goIso); return; }
+        if(!year || year === activeYear) { await returnToActiveYear(goIso); return; }
         if(year === SHIFT_YEAR) return;
         if(coordEditModeActive) { const ok = await exitCoordEdit(true); if(!ok) return; }
         try {
@@ -17960,7 +17964,11 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     // tocco su un giorno dell'anno chiuso: si apre quell'anno, sullo stesso giorno, con la casella toccata
     async function pastTap(iso, idx) {
         const y = +iso.slice(0, 4);
-        if(coordEditModeActive) { ccToast(`Il ${y} è chiuso: si può solo guardare.`, true); return; }
+        if(coordEditModeActive) {
+            if(!archCanEdit()) { ccToast(`Il ${y} è chiuso: si può solo guardare.`, true); return; }
+            await switchToYear(y, iso); if(SHIFT_YEAR === y && !coordEditModeActive) setTimeout(enterCoordEdit, 450);   // il TESTER passa a modificare quell'anno
+            return;
+        }
         const d = idx === undefined ? null : getDriverByIdx(idx), name = d && (d.originalName || d.name);
         await switchToYear(y, iso); if(SHIFT_YEAR !== y) return;
         const r = repRowOfDate(iso); if(!r) return;
@@ -17992,6 +18000,74 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         const ok = await pastLoad(k) && pastStateOf(k); if(SHIFT_YEAR !== yr || -ddPast - 1 !== k) return;
         if(!ok) ccToast('Mese non caricato: controlla la connessione.', true);
         const sc = document.getElementById('dd-scroll'), h = sc.scrollHeight; if(ok) ddPast++; ddRender(); if(ok) sc.scrollTop += sc.scrollHeight - h;
+    }
+    // ── Modifica di un anno chiuso, solo per il TESTER con funzioni illimitate (02/01/2027, Mat) ──
+    // Mentre si modifica, manualOverrides e coordEditBaseline sono quelli dell'anno chiuso (riletti da Firebase); quelli dell'anno
+    // aperto stanno in archEdit.live, dove continuano ad arrivare le modifiche degli altri, e tornano al loro posto uscendo.
+    // Si toccano solo i giorni dell'anno chiuso. Dopo ogni Salva si correggono saldo ore e riassunto in anno_AAAA della sola
+    // differenza, così l'anno aperto riparte dal saldo e dalle ferie residue giusti.
+    let archEdit = null, archBusy = false, archToastAt = 0;
+    function editYear() { return archEdit ? archEdit.y : activeYear; }
+    function archCanEdit() { return !SERVER_MODE && dataSourceMode === 'firebase' && userIdentity === TEST_OP && testerMode() !== 'dip' && !/acct-(ro|fam)\b/.test(document.documentElement.className); }
+    function archMeasure() { return { saldo: yearEndSaldi(), rias: yearSummary() }; }
+    async function archStart() {
+        if(!isViewingArchive() || archEdit) return !!archEdit;
+        if(!archCanEdit()) { ccToast(`Il ${SHIFT_YEAR} è chiuso: lo può modificare solo il TESTER.`, true); return false; }
+        if(archBusy || netBlockWrite()) return false;
+        if(pendingChangesCount()) { ccToast(`Prima salva o scarta le modifiche del ${activeYear}.`, true); return false; }
+        const y = SHIFT_YEAR; archBusy = true;
+        try {
+            const D = await fetchYearDocs(y); if(!D || !isViewingArchive() || SHIFT_YEAR !== y) return false;
+            applyYearState(y, D); repInvalidate(); serviceSpanVer++;
+            archEdit = { y, m: D.m, live: { manualOverrides, coordEditBaseline, coordConflicts }, offered: draftOffered, before: archMeasure() };
+            manualOverrides = JSON.parse(JSON.stringify(D.cells)); coordEditBaseline = JSON.parse(JSON.stringify(D.cells)); coordConflicts = {};
+            coordUndoStack = []; coordRedoStack = []; draftOffered = false;
+            return true;
+        } catch(e) { console.error(e); ccToast(`Il ${y} non si è caricato: riprova. (${e.code || e.message})`, true); return false; }
+        finally { archBusy = false; }
+    }
+    function archEnd() {
+        if(!archEdit) return;
+        const E = archEdit; archEdit = null;
+        ({ manualOverrides, coordEditBaseline, coordConflicts } = E.live); draftOffered = E.offered;
+        coordUndoStack = []; coordRedoStack = []; updateYearUi();
+    }
+    // le modifiche degli altri all'anno aperto arrivano anche mentre si lavora su quello chiuso
+    function archOnLive(fn) {
+        const E = archEdit, mine = { manualOverrides, coordEditBaseline, coordConflicts };
+        ({ manualOverrides, coordEditBaseline, coordConflicts } = E.live); archEdit = null;
+        try { return fn(); } finally { E.live = { manualOverrides, coordEditBaseline, coordConflicts }; ({ manualOverrides, coordEditBaseline, coordConflicts } = mine); archEdit = E; }
+    }
+    function archOtherYear(key) {
+        if(!archEdit || !/@\d{4}$/.test(key)) return false;
+        if(Date.now() - archToastAt > 3000) { archToastAt = Date.now(); ccToast(`Qui si modifica solo il ${archEdit.y}: per i giorni dopo torna al ${activeYear}.`, true); }
+        return true;
+    }
+    function archDiffSaldo(stored, a, b) { const out = Object.assign({}, stored); Object.keys(b).forEach(n => { const d = b[n] - (a[n] || 0); if(d) out[n] = Math.round((Number(out[n]) || 0) + d); }); return out; }
+    function archDiffRias(stored, a, b) {
+        const out = JSON.parse(JSON.stringify(stored));
+        Object.keys(b).forEach(s => { const A = a[s] || {}, B = b[s] || {}, O = out[s] = out[s] || {};
+            new Set(Object.keys(A).concat(Object.keys(B))).forEach(n => {
+                if(stableJson(A[n] === undefined ? null : A[n]) === stableJson(B[n] === undefined ? null : B[n])) return;
+                if(s === 'co' && A[n] && B[n] && O[n]) O[n] = Object.assign({}, O[n], { used: (+O[n].used || 0) + B[n].used - A[n].used, max: (+O[n].max || 0) + B[n].max - A[n].max });
+                else if(B[n] === undefined) delete O[n]; else O[n] = B[n];
+            }); });
+        return out;
+    }
+    async function archAfterSave() {
+        const E = archEdit; if(!E) return;
+        const now = archMeasure(), before = E.before, cells = JSON.parse(JSON.stringify(coordEditBaseline)), y = E.y;
+        E.before = now; pastSt = {}; pastDocs[y] = { D: { m: E.m, cells }, at: Date.now() };
+        const I = yearInfo[y]; if(I && I.dic) I.dic = Object.fromEntries(Object.entries(cells).filter(([k]) => !k.includes('@') && keyMonthIdx(k) === 11));
+        if(stableJson(now) === stableJson(before)) return;
+        try {
+            const doc = await cfgRef('anno_' + y).get({ source: 'server' }), x = doc.exists ? doc.data() : null; if(!x) throw new Error('anno_' + y + ' manca');
+            const val = { saldoFine: archDiffSaldo(x.saldoFine || {}, before.saldo, now.saldo), rias: x.rias ? archDiffRias(x.rias, before.rias, now.rias) : now.rias, saldoFineAt: new Date().toISOString() };
+            await cfgRef('anno_' + y).update(val);
+            E.m = Object.assign({}, E.m, val); if(pastDocs[y]) pastDocs[y].D.m = E.m;
+            if(I) { I.saldo = val.saldoFine; I.rias = val.rias; I.m = E.m; }
+        } catch(e) { console.error(e); if(archEdit === E) E.before = before; ccToast(`Turni salvati, ma saldo ore e residue del ${y} non aggiornati: premi di nuovo Salva.`, true); E.redo = true; return; }
+        E.redo = false;
     }
     // ── Scelta dell'anno in cima al menu ☰ e in "Vai a un mese": porta a gennaio di quell'anno ──
     function yearChoices() {
@@ -18058,12 +18134,14 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         await switchToYear(y);
         yearBarSync();
     }
-    function returnToActiveYear(goIso) {
+    async function returnToActiveYear(goIso) {
         if(!isViewingArchive()) return;
+        if(coordEditModeActive && (!(await exitCoordEdit(true)) || !isViewingArchive())) return;
         const b = ccArchiveBackup; ccArchiveBackup = null;
         finalData = b.finalData; rawFinalData = b.rawFinalData; drivers = b.drivers; operatorConfig = b.operatorConfig;
         excelParsedData = b.excelParsedData; selectedDrivers = b.selectedDrivers; setShiftYear(b.SHIFT_YEAR);
-        applyManualOverrides();
+        if(b.cfgNew) { rebuildDataFromExcel(); rebuildDrivers(); } else applyManualOverrides();
+        publishSaldiSoon();
         refreshAfterYearSwitch();
         if(goIso) yearGoIso(goIso); else setTimeout(scrollToToday, 300);
     }
@@ -18075,7 +18153,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         updateYearUi();
         Object.keys(YEAR_BAR_MODALS).forEach(id => { const m = document.getElementById(id); if(m && m.classList.contains('open')) YEAR_BAR_MODALS[id](); });
         const el = document.getElementById('coord-console');
-        if(el && el.classList.contains('open')) { if(isViewingArchive() && ['modifica','operatori'].includes(ccSection)) ccGo('panoramica'); else ccRenderSection(); }
+        if(el && el.classList.contains('open')) { if(isViewingArchive() && !archEdit && ['modifica','operatori'].includes(ccSection)) ccGo('panoramica'); else ccRenderSection(); }
     }
     function updateYearUi() {
         const item = document.getElementById('menu-year-picker');
@@ -18085,8 +18163,9 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(banner) {
             const on = isViewingArchive();
             banner.style.display = on ? 'flex' : 'none';
-            if(on) document.getElementById('year-banner-text').textContent = `Stai guardando il ${SHIFT_YEAR} (sola lettura) · tocca per tornare al ${activeYear}`;
-            document.documentElement.style.setProperty('--header-h', on ? 'calc(var(--header-base-h) + var(--safe-top) + 34px)' : 'calc(var(--header-base-h) + var(--safe-top))');
+            if(on) document.getElementById('year-banner-text').textContent = `${archEdit ? 'Modifichi' : 'Guardi'} il ${SHIFT_YEAR} · torna al ${activeYear}`;
+            document.documentElement.style.setProperty('--ybar', on ? '34px' : '0px');   // 02/01/2027: prima scriveva --header-h, che sul telefono body ridefinisce: la fascia copriva la riga dei nomi
+            const ed = document.getElementById('year-banner-edit'); if(ed) ed.style.display = on && archCanEdit() && !coordEditModeActive ? '' : 'none';
         }
         const ccb = document.getElementById('cc-archive-banner');
         if(ccb) {
@@ -18094,7 +18173,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             else if(archivedYears.length) { ccb.style.display = 'flex'; ccb.innerHTML = `<span class="msym">history</span><span>Anno ${activeYear}. Anni chiusi:</span>${archivedYears.slice().sort((a, b) => b - a).map(y => `<button class="cc-btn sm" onclick="switchToYear(${y})">Guarda il ${y}</button>`).join('')}`; }
             else { ccb.style.display = 'none'; ccb.innerHTML = ''; }
         }
-        document.querySelectorAll('#cc-nav button[data-sec="modifica"], #cc-nav button[data-sec="operatori"]').forEach(b => b.style.display = isViewingArchive() ? 'none' : '');
+        document.querySelectorAll('#cc-nav button[data-sec="modifica"], #cc-nav button[data-sec="operatori"]').forEach(b => b.style.display = isViewingArchive() && !(b.dataset.sec === 'modifica' && archCanEdit()) ? 'none' : '');
     }
     async function openYearPicker() {
         const m = document.getElementById('menu-dropdown'); if(m && m.style.display === 'flex') toggleMenu();
@@ -18285,6 +18364,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         ccRefreshIfOpen();
     }
     function saveOperatorConfig(msg) {
+        if(isViewingArchive()) { ccToast(`Operatori e ore di contratto si cambiano dal ${activeYear}.`, true); return Promise.resolve(); }   // qui operatorConfig è quello dell'anno chiuso
         if(!teamLoaded()) { ccToast('Elenco operatori non arrivato: chiudi e riapri l’app.', true); return Promise.resolve(); }
         return saveSettingsFields({ operatorConfig })
             .then(() => { if(msg) { ccToast(msg); logNote('Operatori: ' + msg); } })
@@ -18392,7 +18472,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         if(!CC_SECTIONS[section]) section = 'panoramica';
         if(CC_ADMIN_SECS.includes(section)) section = 'panoramica';
         if(section !== 'messaggi') cmDraft = null;
-        if(['modifica','genera','operatori'].includes(section) && isViewingArchive()) section = 'panoramica';
+        if((archEdit ? ['genera','operatori'] : ['modifica','genera','operatori']).includes(section) && isViewingArchive()) section = 'panoramica';
         if(section !== 'ferie') frDraft = null;
         ccSection = section;
         document.querySelectorAll('#cc-nav button').forEach(b => b.classList.toggle('active', b.dataset.sec === (CC_SAME_NAV[section] || section)));
@@ -19148,6 +19228,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
     function setOverride(key, value) {
         let prev = manualOverrides[key] !== undefined ? Object.assign({}, manualOverrides[key]) : null;
+        if(archOtherYear(key)) return prev;
         // C.O. dell'anno dopo messo a gennaio-marzo (dalle ferie desiderate): finché resta C.O. si tiene l'anno
         if(value && prev && prev.coY && value.coY === undefined && String(value.subV || '').trim().toLowerCase() === 'f') value = Object.assign({}, value, { coY: prev.coY });
         if(value && typeof absNoRUnderFerie === 'function') { const ym = /@(\d{4})$/.exec(key); value = absNoRUnderFerie(value, ym ? +ym[1] : SHIFT_YEAR); }   // 12/12/2026: niente R sotto le ferie
@@ -19245,8 +19326,12 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
     }
 
     function enterCoordEdit() {
-        if(isViewingArchive()) { ccToast(`Il ${SHIFT_YEAR} è archiviato: si può solo consultare. Torna al ${activeYear} per modificare.`, true); return; }
-        closeCoordConsole();
+        if(isViewingArchive() && !archEdit) {   // anno chiuso: solo il TESTER
+            const r = calTopRow();
+            archStart().then(ok => { if(!ok) return; closeCoordConsole(); toggleCoordEditMode(true); updateYearUi(); setTimeout(() => calGoRow(r), 250); });
+            return;
+        }
+        closeCoordConsole(); if(archEdit) return;
         if(!coordEditModeActive) toggleCoordEditMode(true);
         setTimeout(() => { scrollToToday(); }, 200);
     }
@@ -19256,7 +19341,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             const choice = await ccDialog(`Hai ${n} ${n===1?'modifica non salvata':'modifiche non salvate'}`, 'Salvale per renderle visibili a tutti, oppure mettile in sospeso e prosegui più tardi: le vedrà solo il coordinatore. Se le scarti si torna alla versione salvata.', [
                 { label:'Continua a modificare', kind:'ghost', value:null },
                 { label:'Scarta', kind:'danger', value:'discard' },
-                { label:'Prosegui più tardi', value:'later' },
+                ...(archEdit ? [] : [{ label:'Prosegui più tardi', value:'later' }]),
                 { label:'Salva ed esci', kind:'primary', value:'save' }
             ]);
             if(!choice) return false;
@@ -19277,7 +19362,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
         document.getElementById('tool-wheel').classList.toggle('show', active);
         if(active) {
             if(!coordUndoStack.length && !pendingChangesCount()) coordEditBaseline = JSON.parse(JSON.stringify(manualOverrides));
-            setTimeout(sospEnter, 400);   // lavoro in sospeso e bozza del dispositivo
+            setTimeout(() => archEdit ? draftOfferRestore() : sospEnter(), 400);   // lavoro in sospeso e bozza del dispositivo
             setTimeout(mnCleanLeftovers, 700);   // 15/12/2026: N rimaste dopo un M+N → S (da salvare)
             attachCellEditHandlers();
             setCoordTool('select', null, null, true);
@@ -19286,7 +19371,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
             coordPaintTool = null; coordSwapMode = false; coordSwapFirst = null;
             coordSeqTool = null; coordRepTool = null; coordRepMoveFirst = null;
             document.body.classList.remove('paint-active', 'swap-active', 'select-active');
-            detachCellEditHandlers();
+            detachCellEditHandlers(); archEnd();
         }
         if(finalData.length) renderTable();   // ridisegno completo: in modifica compaiono gli avvisi di copertura e regole
         if(!active) clearTimeout(rtHeadTimer);
@@ -22597,7 +22682,7 @@ body.dark-mode .wk-sal b { background: #0f172a; color: #e2e8f0; } body.dark-mode
 <style>
 /* Striscia fissa sotto la barra in alto: chi fa mattina, pomeriggio e notte oggi (come nelle autisti PROVA, 27/11/2026) */
 #as-ticker { display:none; position:fixed; left:0; right:0; top:calc(var(--header-base-h) + var(--safe-top)); z-index:1001; height:24px; overflow:hidden; background:#0a1128; color:#fff; font:600 11px/21px 'Plus Jakarta Sans',sans-serif; white-space:nowrap; border-bottom:2px solid #3b6bcc; }
-body.as-has-ticker { --header-h: calc(var(--header-base-h) + var(--safe-top) + 24px); }
+body.as-has-ticker { --header-h: calc(var(--header-base-h) + var(--safe-top) + 24px + var(--ybar, 0px)); }
 body.as-has-ticker header { border-bottom: none; }
 body.coord-edit-mode #as-ticker, body.cal-overview #as-ticker { display:none !important; }
 </style>
